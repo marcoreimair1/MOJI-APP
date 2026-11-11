@@ -454,11 +454,22 @@ ok('Jedes Zeichen kennt seinen Platz',
 ok('Die Leerzeichen bleiben stehen', el('hallo-t').textContent === 'Hi Anna!', el('hallo-t').textContent);
 ok('Der Name bleibt in einer Huelle beisammen',
    !!el('hallo-t').querySelector('i .hw') && el('hallo-t').querySelector('i .hw').textContent === 'Anna');
-ok('Die Farbflaeche ist eine eigene Lage', !!document.querySelector('#hallo > .hallo-grund.aurahg'));
+/* Seit 11.11.2026 derselbe Grund wie hinter der App: die Grundfarbe und
+   eine zweite Ausgabe der fuenf Farbwolken, keine eigene Verlaufsflaeche. */
+ok('Der Grund ist eine eigene Lage', !!document.querySelector('#hallo > .hallo-grund > .bg'));
+ok('Mit denselben fuenf Wolken wie die App',
+   document.querySelectorAll('#hallo .hallo-grund .bg .blob > span').length === 5
+   && document.querySelectorAll('body > .bg .blob > span').length === 5);
+ok('Und ohne eigene Verlaufsflaeche', !document.querySelector('#hallo .aurahg'));
+ok('Die Kopie uebernimmt den Stand der echten Wolken', typeof halloWolken === 'function');
 ok('Die Buehne selbst traegt sie nicht mehr', !el('hallo').classList.contains('aurahg'));
 ok('Das Licht liegt hinter dem Bild', !!document.querySelector('#hallo .hallo-rahmen > .hallo-licht'));
-ok('Der Lichtstreif hat Kopf und Schweif',
-   document.querySelectorAll('#hallo .hallo-komet rect').length === 4);
+/* Der Lichtstreif stand als heller Stummel am Bildrand — seit 11.11.2026
+   schliesst sich nur noch der Reif. */
+ok('Kein Lichtstreif mehr', !document.querySelector('#hallo .hallo-komet'));
+ok('Hinter dem Bild liegt sein Pastell',
+   el('hallo').style.getPropertyValue('--hallo-bg').charAt(0) === '#',
+   el('hallo').style.getPropertyValue('--hallo-bg'));
 /* Der Lichtstaub ist am 26.09.2026 wieder rausgeflogen — die violetten
    Punkte passten nicht zur Flaeche. Dafuer ziehen grosse Lichter im Grund. */
 ok('Kein Lichtstaub mehr', !el('hstaub') && typeof window.halloStaub === 'undefined');
@@ -624,13 +635,26 @@ roh('Der Gruss macht das Bild nicht mehr rund',
 roh('Der Reif laeuft ueber den gemessenen Umfang',
     /stroke-dasharray:331; stroke-dashoffset:331/.test(HTML));
 /* ─── 26.09.2026: der neue Auftritt ─── */
-roh('Das Bild wird scharf, statt zu federn',
-    /@keyframes halloBild\{\s*0%\{opacity:0;transform:translateY\(22px\) scale\(\.82\);filter:blur\(18px\)\}/.test(HTML));
-roh('Die Zeichen steigen einzeln aus der Unschaerfe',
+/* ─── 11.11.2026: das Medaillon ─── */
+roh('Das Bild steigt herauf, ohne Weichzeichner',
+    /@keyframes grussBild\{from\{opacity:0;transform:translateY\(28px\) scale\(\.9\)\}\}/.test(HTML)
+    && /\.hallo-bild\{[\s\S]{0,400}animation:grussBild \.72s var\(--bild-start\)/.test(HTML));
+roh('Es bleibt so klein, dass es scharf ist',
+    /\.hallo-rahmen\{position:relative;width:clamp\(104px,31vw,124px\)/.test(HTML));
+roh('Und traegt den hellen Rand, mit dem es in der Leiste landet',
+    /\.hallo-bild\{[\s\S]{0,260}box-shadow:0 0 0 6px rgba\(var\(--s-hoch\),\.96\)/.test(HTML));
+roh('Die Zeichen steigen einzeln herauf',
     /\.hallo-in b \.hz\{[\s\S]{0,120}animation:halloZeichen [\d.]+s calc\(var\(--hz-start\) \+ var\(--i\) \* 34ms\)/.test(HTML)
-    && /\.hallo\{--hz-start:\.5s;/.test(HTML));
-roh('Der Schweif endet dort, wo der Kopf ist',
-    /\.kg\{--l:22;--k:40;[\s\S]{0,200}\.k3\{--l:62;--k:0;[\s\S]{0,200}\.k2\{--l:34;--k:28;[\s\S]{0,200}\.kl\{--l:5;--k:57;/.test(HTML));
+    && /\.hallo\{--bild-start:\.1s;--hz-start:\.36s;/.test(HTML));
+roh('Im Gruss wird nichts mehr weichgezeichnet', (function(){
+  var a = HTML.indexOf('/* ─── Begrüßung nach dem Anmelden'), b = HTML.indexOf('/* ═══ JAHRESRÜCKBLICK');
+  var teil = HTML.slice(a, b).replace(/@keyframes halloBild\{[\s\S]*?\n\}/, '');
+  return a > -1 && b > a && teil.indexOf('filter:blur') === -1;
+})());
+roh('Nach dem Vorspann wartet der Gruss, bis das Maennchen Platz gemacht hat',
+    /\.hallo\.nachspann\{--bild-start:\.34s;/.test(HTML)
+    && /hallo\.classList\.add\('nachspann'\)/.test(HTML)
+    && /classList\.remove\('weg','ab','neu','fertig','fliegt','kommt','nachspann'\)/.test(HTML));
 /* Am 27.09.2026 wieder raus: die Lichtkegel waren zu kraeftig. Der Grund
    traegt nur die Farbwolken der Hauptseite. */
 roh('Der Grund traegt nur die Farbwolken der Hauptseite',
@@ -644,12 +668,19 @@ roh('Beim Abflug blitzt kein Haken auf, wo keiner stand',
     && /\.hallo\.neu\.fliegt \.hallo-haken\{opacity:1/.test(HTML)
     && !/\.hallo\.fertig[^{]*\.hallo-haken\{/.test(HTML));
 /* ─── Registrierung und Abschied im neuen Kleid ─── */
-roh('Der Lichtstreif zeichnet den Reif: gleiche Zeit, gleiche Kurve',
-    /\.hallo-komet rect\{[\s\S]{0,160}kometLauf 1\.6s \.75s cubic-bezier\(\.45,\.05,\.35,1\)/.test(HTML)
-    && /\.hallo-ring \.rg\{[\s\S]{0,200}ringZieh 1\.6s cubic-bezier\(\.45,\.05,\.35,1\) \.75s/.test(HTML));
-roh('Und liegen auf derselben Form',
-    /\.hallo-komet\{position:absolute;inset:-6%/.test(HTML) && /\.hallo-ring\{ display:none; position:absolute; inset:-6%/.test(HTML));
-roh('Beim Anlegen laeuft der Lichtstreif mit', !/\.hallo\.fertig \.hallo-komet/.test(HTML));
+roh('Der Reif schliesst sich bei jedem Gruss',
+    /\.hallo-ring \.rg\{[\s\S]{0,220}ringZieh \.95s cubic-bezier\(\.45,\.05,\.35,1\) var\(--ring-start\)/.test(HTML)
+    && !/\.hallo-ring\{ display:none/.test(HTML));
+roh('Am Ende der Registrierung laesst er sich Zeit',
+    /\.hallo\.fertig \.hallo-ring \.rg\{[\s\S]{0,80}ringZieh 1\.6s cubic-bezier\(\.45,\.05,\.35,1\) \.75s/.test(HTML));
+roh('Er wartet unsichtbar, sonst steht sein Ende als Punkt da',
+    /stroke-dashoffset:331; opacity:0;/.test(HTML) && /@keyframes ringZieh\{ from\{ opacity:1 \}/.test(HTML));
+roh('Reif und Wellen liegen auf derselben Form',
+    /\.hallo-ring\{ position:absolute; inset:-14%/.test(HTML) && /\.hallo-welle\{display:none;position:absolute;inset:-14%/.test(HTML));
+roh('Beim Abschied steht er geschlossen da und geht zum Schluss auf',
+    /\.hallo\.ab \.hallo-ring \.rg\{ stroke-dashoffset:0; opacity:1; animation:none \}/.test(HTML)
+    && /\.hallo\.ab\.weg \.hallo-ring \.rg\{ animation:ringAuf/.test(HTML));
+roh('Der Lichtstreif ist ganz weg', HTML.indexOf('hallo-komet') === -1 && HTML.indexOf('kometLauf') === -1);
 roh('Die Wellen kommen, wenn der Reif zu ist',
     /\.hallo\.fertig \.hallo-welle\{display:block;animation:halloWelle [\d.]+s 2\.3s/.test(HTML));
 roh('Die Wellen stehen nicht schon vor ihrem Einsatz da',
@@ -657,11 +688,11 @@ roh('Die Wellen stehen nicht schon vor ihrem Einsatz da',
 roh('Der Abschied kommt aus der Leiste', /function halloAnflug\(von\)\{/.test(HTML)
     && /const von = art === 'ab' \? halloZiel\(\) : null;/.test(HTML));
 roh('Dabei blendet nur der Grund auf, nicht das Bild',
-    /\.hallo\.kommt\{animation:none;/.test(HTML) && /\.hallo\.kommt \.hallo-grund\{animation:var\(--aura-anim\), halloRein \.62s/.test(HTML));
+    /\.hallo\.kommt\{animation:none;/.test(HTML) && /\.hallo\.kommt \.hallo-grund\{animation:halloRein \.62s/.test(HTML));
 roh('Der Grund deckt so schnell wie bisher — das Abmelden wartet darauf',
     /\.hallo\.kommt \.hallo-grund\{[^}]*halloRein \.62s/.test(HTML));
-roh('Zum Schluss schlaeft das Bild ein',
-    /@keyframes halloEinschlafen\{to\{opacity:0;transform:translateY\(10px\) scale\(\.9\);filter:blur\(14px\)\}\}/.test(HTML));
+roh('Zum Schluss sinkt das Bild und loest sich auf — ohne Weichzeichner',
+    /@keyframes halloEinschlafen\{to\{opacity:0;transform:translateY\(12px\) scale\(\.9\)\}\}/.test(HTML));
 roh('Das Schweben bleibt dabei in der Liste',
     /\.hallo\.ab\.weg \.hallo-rahmen\{animation:halloSchweben [^}]*halloEinschlafen/.test(HTML));
 roh('Beim Abmelden greift der Cloud-Zuhoerer nicht vor',
@@ -673,8 +704,8 @@ roh('Das Bild fliegt in die Leiste', /function halloFlug\(ziel\)\{/.test(HTML));
 roh('Die Bahn laeuft ueber eine eigene Zeitkurve', /const zeit = kurve\(\.5, 0, \.14, 1\);/.test(HTML));
 roh('Solange es fliegt, ist sein Platz leer',
     /body\.halloflug \.tabbar \.avatar, body\.halloflug #av-zaehler\{opacity:0;transition:none\}/.test(HTML));
-roh('Die Farbflaeche wandert beim Abflug weiter',
-    /\.hallo\.fliegt \.hallo-grund\{ animation:var\(--aura-anim\), halloGrundWeg/.test(HTML));
+roh('Der Grund blendet beim Abflug ab',
+    /\.hallo\.fliegt \.hallo-grund\{ animation:halloGrundWeg \.8s \.2s/.test(HTML));
 /* Eine Klasse, die #v-cal eine Animation gibt, ersetzt viewIn — und wenn
    sie geht, laeuft viewIn von vorn: der Kalender sprang nach der Landung
    14 px hinunter und glitt wieder hoch. */
@@ -686,8 +717,9 @@ roh('Das Hereinfahren am Funnelende laeuft ueber Web Animations',
     /function kalenderRein\(\)\{[\s\S]{0,200}v\.animate\(/.test(HTML));
 roh('Und wartet nicht auf den Flug', /if\(!\$\('#hallo'\)\.classList\.contains\('fliegt'\)\) kalenderRein\(\);/.test(HTML));
 roh('Weniger Bewegung: kein Flug', /function halloZiel\(\)\{[\s\S]{0,400}prefers-reduced-motion: reduce/.test(HTML));
-roh('Das Maennchen verschwimmt bei der Uebergabe',
-    /@keyframes uebergabeMark\{ to\{ opacity:0; transform:scale\(\.9\); filter:blur\(14px\) \} \}/.test(HTML));
+roh('Das Maennchen zieht sich bei der Uebergabe rasch zusammen',
+    /@keyframes uebergabeMark\{ to\{ opacity:0; transform:scale\(\.72\) \} \}/.test(HTML)
+    && /#splash\[data-uebergabe\] \.mark-wrap\{ animation:uebergabeMark \.34s/.test(HTML));
 roh('Ruhige Geraete bekommen nichts davon',
     /#za-inhalt > \.za-wahl > button, #za-inhalt > \.za-tage > button,\s*\n\s*#v-zeitassi\.on \.za-moji\{ animation:none \}/.test(HTML));
 

@@ -1093,6 +1093,47 @@ lagen in einem Blatt, das man erst antippen musste. Jetzt steht alles offen in d
   „Sonstiges" abgeschnitten. So seit Marcos zweiter Rückmeldung am 27.09.2026; davor wechselte
   die Anordnung mit der Zahl der Arten.
 
+### Vorspann, Gruß und Abschied neu gezeichnet *(11. November 2026)*
+
+Marco: *„schaut nicht sauber aus"* — Start, Anmelden, Abmelden, überall wo das Profilbild dabei
+ist. Am Bild nachgesehen (Vorschau im Handy-Format, Animationen an festen Zeitpunkten
+angehalten), lagen vier Dinge übereinander:
+
+| Was störte | Woran es lag | Jetzt |
+|---|---|---|
+| Das Profilbild war weich | 212 px breit gezeigt, die Motive sind **192 px** breit — am Handy mehr als dreifach hochgezogen | ein **Medaillon** mit höchstens 124 px (`clamp(104px,31vw,124px)`) |
+| Verwischte Flecken | Männchen, Profilbild und Buchstaben kamen aus 18 px Unschärfe und gingen in 14 px Unschärfe; bei der Übergabe lagen zwei unscharfe Formen eine halbe Sekunde ineinander | **kein Weichzeichner mehr** auf dieser Bühne — alles steigt herauf (`translateY` + `scale`), scharf von Anfang an |
+| Der Schirm wechselte die Farbe | der Grund des Grußes (`.aurahg`) war dichter gefärbt als die Wolken hinter der App | **derselbe Grund**: Grundfarbe plus eine zweite Ausgabe der fünf Farbwolken (`.hallo-grund > .bg`); `halloWolken()` stellt sie auf den Stand der echten, damit beim Blenden keine Wolke springt |
+| Zu viel Licht auf einmal | Lichtstreif (stand als heller Stummel am Rand), Lichthof, Glanz, breiter Schatten | **ein Zeichen: der Reif.** Der Lichtstreif (`.hallo-komet`) ist weg |
+
+**Der Reif** (`.hallo-ring`, bisher nur am Ende der Registrierung) gehört jetzt zu jedem Gruß:
+beim Anmelden schließt er sich einmal um das Bild (0,95 s), beim Abmelden steht er geschlossen
+da und geht zum Schluss in derselben Richtung wieder auf (`ringAuf`). Er wartet unsichtbar —
+sonst schaut das runde Strichende schon in der Wartezeit als Punkt heraus.
+
+**Das Medaillon** trägt denselben hellen Rand wie das Profilbild in der Leiste unten (ein
+Schatten ohne Weichzeichnung, 6 px bei 124 px — im Flug schrumpft er mit und kommt als die
+2,3 px an, die das Bild dort trägt) und dahinter das Pastell des Motivs (`--hallo-bg`).
+
+**Der Vorspann:** Das Männchen kommt **zuerst** (`LOGO_AB` 140 ms), die Linie wächst danach
+darunter aus der Mitte (`BALKEN_AB` 620 ms, bis zur Hälfte in `BALKEN_HALB`). Vorher stand fast
+eine Sekunde lang nur ein Strich auf dem Schirm. Die Linie ist schlicht: satt in der
+Markenfarbe, ohne Schweif, Funke und Aufblitzen (`.voll` ist entfallen). Beim Ende ohne Gruß
+blendet der Schirm nur ab, das Männchen geht selbst ein Stück hinauf (`markRaus`) — kein
+Vergrößern, keine Unschärfe über den ganzen Schirm.
+
+**Die Übergabe** an den Gruß ist ein Wechsel in zwei Zügen statt einer Überblendung: das
+Männchen zieht sich in 0,34 s zusammen, erst dann steigt das Profilbild herauf. Dafür trägt der
+Gruß nach dem Vorspann die Klasse `.nachspann` (gesetzt in `endIntro()`), die seine Uhr um drei
+Zehntel verschiebt (`--bild-start`, `--hz-start`, `--zeile-start`, `--ring-start`).
+
+Unverändert: die Zeiten (`INTRO_MIN`, `GRUSS.*.dauer`, `GRUSS_REIN`, `UEBERGABE`), der Flug in
+die Leiste und der Anflug beim Abschied, Glanz und leises Licht hinter dem Bild, Konfetti und
+Wellen bei der Registrierung. `halloBild`, `funkePuls` und `funkeBlitz` gibt es weiter — sie
+gehören jetzt nur noch dem Blatt beim Export (`.exblatt`, `.exspur`), das nicht Teil dieses
+Umbaus war. Was die Abschnitte vom 26. und 27. September unten über Lichtstreif, Lichtspur und
+Unschärfe sagen, ist damit überholt.
+
 ### Der Vorspann in der Handschrift des Grußes *(27. September 2026)*
 
 Der Vorspann spricht jetzt dieselbe Sprache wie Gruß, Abschied und Registrierung:

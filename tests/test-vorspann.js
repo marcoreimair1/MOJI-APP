@@ -34,8 +34,11 @@ ok('Das Licht liegt hinter dem Maennchen', !!document.querySelector('#splash .ma
 ok('Und steht im gesicherten Markup', INTRO_HTML.indexOf('sp-bar') > -1);
 ok('Das Bild liegt im Vorspann',  !!document.querySelector('#splash .mark-logo #mark-img'));
 ok('Der Glanz liegt darueber',    !!document.querySelector('#splash .mark-logo #mark-glanz'));
-ok('Der Balken kommt nach dem Hintergrund', BALKEN_AB > 0 && BALKEN_AB < LOGO_AB,
-   BALKEN_AB + ' < ' + LOGO_AB);
+/* Seit 11.11.2026 kommt das Zeichen zuerst, die Linie waechst danach. */
+ok('Das Zeichen kommt nach dem Hintergrund und vor der Linie', LOGO_AB > 0 && LOGO_AB < BALKEN_AB,
+   LOGO_AB + ' < ' + BALKEN_AB);
+ok('Die Linie ist vor dem Ende bei der Haelfte', BALKEN_AB + BALKEN_HALB < INTRO_MIN,
+   (BALKEN_AB + BALKEN_HALB) + ' < ' + INTRO_MIN);
 ok('Das Zeichen kommt vor dem Ende', LOGO_AB < INTRO_MIN, LOGO_AB + ' < ' + INTRO_MIN);
 /* Der Vorspann soll ein Moment sein, kein Warten: wer ihn wieder
    verlaengert, faellt hier auf. */
@@ -249,20 +252,25 @@ setTimeout(() => {
       darunter nimmt weiter die Textfarbe der Fassung. */
    ['Die Schiene nimmt die Textfarbe der Fassung',
     /\.sp-lade\{[\s\S]{0,200}background:rgba\(var\(--tx-rgb\),\.09\)/],
-   ['Die Spur laeuft als Schweif in der Markenfarbe aus',
-    /\.sp-lade i\{[\s\S]{0,200}linear-gradient\(90deg,rgba\(var\(--butter-rgb\),0\)/],
-   ['Der Kopf ist ein weisser Funke mit Hof',
-    /\.sp-lade i::after\{[\s\S]{0,200}background:#fff;[\s\S]{0,120}box-shadow:0 0 6px 2px rgba\(var\(--butter-rgb\)/],
-   ['Ein Glanz wandert durch die Spur', /\.sp-lade i::before\{[\s\S]{0,300}animation:spurGlanz/],
-   ['Angekommen leuchtet der Funke auf', /\.sp-lade\.voll i::after\{ animation:funkeBlitz/],
-   ['Und balkenZug meldet die Ankunft', /if\(auf === '100%'\)\{[\s\S]{0,200}classList\.add\('voll'\)/],
-   ['Das Maennchen kommt aus der Unschaerfe wie das Profilbild',
-    /@keyframes markRein\{\s*0%\{opacity:0;transform:translateY\(22px\) scale\(\.82\);filter:blur\(18px\)\}/],
+   /* Seit 11.11.2026 eine schlichte Linie: satt in der Markenfarbe, ohne
+      Schweif, ohne Funken. Sie waechst aus der Mitte. */
+   ['Die Linie ist satt in der Markenfarbe',
+    /\.sp-lade i\{[\s\S]{0,200}linear-gradient\(90deg,var\(--butter-2\),var\(--butter\)\)/],
+   ['Sie traegt keinen Funken mehr', (roh) => roh.indexOf('.sp-lade i::after') === -1],
+   ['Und leuchtet am Ende nicht auf',
+    (roh) => roh.indexOf('.sp-lade.voll') === -1 && roh.indexOf("classList.add('voll')") === -1],
+   ['Sie waechst aus der Mitte', /\.sp-lade\{[\s\S]{0,260}transform:scaleX\(\.5\)[\s\S]{0,160}\.sp-lade\.da\{ opacity:1; transform:none \}/],
+   ['Ein Glanz wandert durch die Linie', /\.sp-lade i::before\{[\s\S]{0,300}animation:spurGlanz/],
+   ['Das Maennchen steigt herauf wie das Profilbild, ohne Weichzeichner',
+    /@keyframes markRein\{from\{opacity:0;transform:translateY\(26px\) scale\(\.9\)\}\}/],
+   ['Der Vorspann blendet nur ab — kein Vergroessern, keine Unschaerfe',
+    /@keyframes splashOut\{to\{opacity:0;visibility:hidden\}\}/],
+   ['Das Maennchen geht dabei selbst', /#splash\.done \.mark-wrap\{animation:markRaus/],
    ['Dahinter derselbe leise Schimmer wie im Gruss',
     /\.mark-wrap\.da \.mark-licht\{[\s\S]{0,80}lichtAuf [\s\S]{0,60}lichtAtmen/],
    ['Es schwebt ueber translate, nicht transform', /@keyframes markSchweben\{ to\{ translate:0 -5px \} \}/],
    ['Weniger Bewegung: kein Auftritt, keine Spur-Effekte',
-    /\.mark-wrap\.da, \.mark-wrap\.da \.mark-logo, \.mark-wrap\.da \.mark-licht,\s*\n\s*\.sp-lade i::before, \.sp-lade i::after\{ animation:none \}/],
+    /\.mark-wrap\.da, \.mark-wrap\.da \.mark-logo, \.mark-wrap\.da \.mark-licht,\s*\n\s*\.sp-lade i::before\{ animation:none \}/],
    ['Der Glanz laeuft genau einmal',
     /\.mark-wrap\.da \.mark-glanz::after\{[\s\S]{0,120}kartenGlanz [\d.]+s [\d.]+s var\(--ease\) 1 both/],
    ['Das Zeichen ist erst mit dem Vermerk zu sehen',

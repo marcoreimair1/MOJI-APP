@@ -683,24 +683,27 @@ body.nurhandy #splash,body.nurhandy #app,body.nurhandy .bg,body.nurhandy .grain{
 /* Weicher als frueher: 1,1 s statt 0,9, und deutlich weniger Bewegung.
    Vergroessern auf 1,07 plus 14 px Unschaerfe war ein Ruck — jetzt loest
    sich der Vorspann eher auf, als dass er wegfaehrt. */
+/* Seit 11.11.2026 ohne Weichzeichner und ohne Vergroessern: ein ganzer
+   Schirm, der unscharf wird, ruckelt am Handy und liest sich als
+   Schliere. Der Schirm blendet nur noch ab, und das Maennchen geht dabei
+   selbst — ein Stueck hinauf und kleiner, siehe markRaus. */
 #splash.done{animation:splashOut 1.1s var(--ease-blend) forwards}
-@keyframes splashOut{to{opacity:0;transform:scale(1.03);filter:blur(7px);visibility:hidden}}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+#splash.done .mark-wrap{animation:markRaus .5s cubic-bezier(.4,0,.9,.5) forwards}
+#splash.done .sp-lade{animation:uebergabeRaus .3s var(--ease-blend) forwards}
+@keyframes markRaus{to{opacity:0;transform:translateY(-14px) scale(.92)}}
 .sp-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:0}
 /* Die Huelle behaelt ihren Platz, das Zeichen darin kommt spaeter —
    so rueckt beim Erscheinen nichts. Sichtbar wird es erst, wenn es
    wirklich dekodiert ist, siehe playIntro(). */
-/* Seit 27.09.2026 in der Handschrift des Grusses: aus der Unschaerfe,
-   von leicht unten und etwas kleiner, ohne Ueberschwingen — dieselbe
-   Bewegung, mit der dort das Profilbild erscheint. Vorher wuchs es nur
-   und blendete auf. */
+/* Dieselbe Bewegung, mit der im Gruss das Profilbild erscheint: von
+   leicht unten und etwas kleiner, ohne Ueberschwingen. Bis 11.11.2026
+   kam es dazu aus 18 px Unschaerfe — auf 184 px Breite ein verwischter
+   Fleck, der erst nach einer halben Sekunde ein Bild wurde. */
 .mark-wrap{position:relative;display:grid;place-items:center;
-  opacity:0;transform:scale(.82)}
-.mark-wrap.da{opacity:1;transform:none;animation:markRein 1.25s var(--ease-out) both}
-@keyframes markRein{
-  0%{opacity:0;transform:translateY(22px) scale(.82);filter:blur(18px)}
-  55%{opacity:1;filter:blur(0)}
-  100%{opacity:1;transform:none;filter:blur(0)}
-}
+  opacity:0;transform:scale(.9)}
+.mark-wrap.da{opacity:1;transform:none;animation:markRein .8s var(--ease-out) both}
+@keyframes markRein{from{opacity:0;transform:translateY(26px) scale(.9)}}
 /* Das App-Symbol: tiefes Blau wie die App selbst, weiße Schrift darauf.
    Kein Gold hier — das Warme bleibt dem Slogan und dem Flimmern. */
 .mark-logo{position:relative;z-index:2;display:grid;place-items:center;
@@ -2963,13 +2966,24 @@ body.locked #tabbar{
 @keyframes neuvBalken{to{width:100%}}
 
 /* ─── Begrüßung nach dem Anmelden ──────────────────────────────────────
-   Seit 26. September 2026 ein Auftritt in vier Zeilen statt eines
-   Federns. Das Maennchen des Vorspanns verschwimmt, und an seiner Stelle
-   wird das Profilbild scharf — man sieht keinen Schnitt, nur wie das
-   eine Bild zum anderen wird. Dahinter geht ein Licht in der
-   Markenfarbe auf, ein Lichtstreif laeuft einmal um das Bild, ein Glanz
-   wandert darueber, und der Name setzt sich Zeichen fuer Zeichen
-   zusammen, jedes aus der Unschaerfe.
+   Neu gezeichnet am 11. November 2026 (Marco: "schaut nicht sauber aus").
+   Was am Bild zu sehen war:
+
+   - Das Profilbild stand 212 px breit da. Die Motive sind 192 px breit —
+     am Handy also mehr als dreifach hochgezogen und entsprechend weich.
+   - Bild und Zeichen kamen aus 18 px Unschaerfe und gingen in 14 px
+     Unschaerfe: grosse verwischte Flaechen, die ineinander blendeten.
+   - Der Grund war kraeftiger gefaerbt als die App dahinter; beim Auf-
+     und Abblenden wechselte der ganze Schirm die Farbe.
+   - Lichtstreif, Lichthof, Glanz und ein breiter Schatten lagen
+     uebereinander, der Lichtstreif stand als heller Stummel am Rand.
+
+   Jetzt ein Medaillon. Das Profilbild ist so gross, wie es scharf
+   bleibt, und traegt denselben hellen Rand wie in der Leiste unten —
+   dort landet es ja. Es steigt herauf, ohne Weichzeichner; ein feiner
+   Reif schliesst sich einmal darum, ein Glanz wandert darueber, und der
+   Name setzt sich Zeichen fuer Zeichen. Der Grund ist derselbe wie
+   hinter der App, siehe .hallo-grund.
 
    Zum Schluss blendet nicht alles gemeinsam aus: das Bild fliegt in
    einem Bogen an seinen Platz in der Leiste unten, und der Kalender
@@ -2979,28 +2993,35 @@ body.locked #tabbar{
    Sie faengt Beruehrungen ab, damit niemand blind in den Kalender
    tippt — ein Tippen darauf beendet sie sofort. */
 .hallo{position:fixed;inset:0;z-index:60;display:none;place-items:center;cursor:pointer}
-/* Der Gruss blendet ueber dem noch stehenden Vorspann auf — beide tragen
-   dieselbe Farbflaeche, man sieht also nur, wie das Symbol zum Profilbild
-   wird. Siehe endIntro(). */
+/* Der Gruss blendet ueber dem noch stehenden Vorspann auf — beide stehen
+   auf demselben Grund, man sieht also nur, wie das Symbol dem Profilbild
+   Platz macht. Siehe endIntro(). */
 .hallo.on{display:grid;animation:halloRein .62s var(--ease-blend)}
-/* Die Farbflaeche ist eine eigene Lage. Waere sie der Hintergrund der
-   Buehne selbst, ginge das Profilbild beim Ausblenden mit — es soll aber
-   bleiben und fliegen. */
-.hallo-grund{position:absolute;inset:0;z-index:0;overflow:hidden}
-/* Der Grund traegt nur die Farbwolken der Hauptseite. Vom 26. auf den
-   27.09.2026 zogen darueber drei violette Lichtkegel — zu kraeftig, es
-   sah billig aus. Die Flaeche soll derselbe Ort sein wie die App. */
-}
+/* Der Grund ist eine eigene Lage. Waere er der Hintergrund der Buehne
+   selbst, ginge das Profilbild beim Ausblenden mit — es soll aber
+   bleiben und fliegen.
+
+   Er zeigt genau, was hinter der App liegt: die Grundfarbe und darauf
+   eine zweite Ausgabe der Farbwolken (.bg). Bis 11.11.2026 lag hier eine
+   eigene Verlaufsflaeche (.aurahg) aus denselben Toenen, aber dichter —
+   der Schirm wurde beim Gruss sichtbar bunter und danach wieder blasser.
+   halloWolken() stellt die zweite Ausgabe auf den Stand der echten,
+   damit beim Blenden auch keine Wolke springt. */
+.hallo-grund{position:absolute;inset:0;z-index:0;overflow:hidden;background:var(--ink)}
+.hallo-grund .bg{position:absolute}
 /* Ohne Leiste darunter (beim Abmelden, oder wenn sie nicht zu sehen ist)
-   loest sich alles gemeinsam auf, wie bisher. */
+   loest sich alles gemeinsam auf. Ohne Vergroessern: das zoge den Grund
+   mit, und der soll stillstehen. */
 .hallo.weg{animation:halloWeg .9s var(--ease-blend) forwards}
 @keyframes halloRein{from{opacity:0}}
-@keyframes halloWeg{to{opacity:0;transform:scale(1.03)}}
+@keyframes halloWeg{to{opacity:0}}
 .hallo-in{text-align:center;padding:24px;position:relative;z-index:1}
 /* Beim Anlegen steigen Raketen — dasselbe Konfetti wie am Geburtstag,
    nur auf dieser Leinwand und mit kürzerem Programm. */
 #hkanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.hallo-rahmen{position:relative;width:min(62vw,212px);margin:0 auto 28px;
+/* 124 px am groessten: bei 192 px Vorlage bleibt das auch am dreifachen
+   Schirm ein Bild und kein Brei. */
+.hallo-rahmen{position:relative;width:clamp(104px,31vw,124px);margin:0 auto 32px;
   animation:halloSchweben 4.2s 1.4s ease-in-out infinite alternate}
 /* Solange es wartet, atmet das Bild: fuenf Pixel auf und ab. Ueber
    translate statt transform — transform gehoert dem Flug. */
@@ -3012,12 +3033,23 @@ body.locked #tabbar{
   animation:lichtAuf 1.7s .1s var(--ease-out) both, lichtAtmen 3.4s 1.8s ease-in-out infinite alternate}
 @keyframes lichtAuf{from{opacity:0;transform:scale(.45)}}
 @keyframes lichtAtmen{to{transform:scale(1.1);opacity:.78}}
+/* Das Medaillon. Der helle Rand ist ein Schatten ohne Weichzeichnung:
+   er folgt der Ecke, waechst und schrumpft mit dem Bild und kommt im
+   Flug deshalb genau als der Rand an, den das Bild in der Leiste traegt
+   (6 px bei 124 sind 2,3 px bei 48). Dahinter liegt das Pastell des
+   Motivs (--hallo-bg, gesetzt in zeigeGruss) — vorher Weiss, das beim
+   Laden kurz durchblitzte. */
 .hallo-bild{position:relative;width:100%;aspect-ratio:1;border-radius:30%;
-  overflow:hidden;background:#fff;border:1px solid rgba(var(--s-auf),.22);
-  box-shadow:0 34px 70px -26px rgba(var(--s-schatten),.8),0 0 60px -18px rgba(var(--butter-rgb),.3);
-  animation:halloBild 1.25s .12s var(--ease-out) both}
-/* Aus der Unschaerfe, von leicht unten und etwas kleiner — und ohne
-   Ueberschwingen: es federt nicht, es wird scharf. */
+  overflow:hidden;background:var(--hallo-bg,#fff);
+  box-shadow:0 0 0 6px rgba(var(--s-hoch),.96),0 0 0 7px rgba(var(--s-auf),.07),
+    0 22px 40px -18px rgba(var(--s-schatten),.62);
+  animation:grussBild .72s var(--bild-start) var(--ease-out) both}
+/* Von leicht unten und etwas kleiner, ohne Ueberschwingen und ohne
+   Weichzeichner. */
+@keyframes grussBild{from{opacity:0;transform:translateY(28px) scale(.9)}}
+/* halloBild gehoert seit 11.11.2026 nur noch dem Blatt beim Export
+   (.exblatt.vorn) — dort liegt es auf einer kleinen Flaeche und darf
+   aus der Unschaerfe kommen. */
 @keyframes halloBild{
   0%{opacity:0;transform:translateY(22px) scale(.82);filter:blur(18px)}
   55%{opacity:1;filter:blur(0)}
@@ -3026,35 +3058,15 @@ body.locked #tabbar{
 /* Der Glanz wandert einmal darueber, wie ueber die Mitgliedskarte. */
 .hallo-bild::after{content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(112deg,transparent 32%,rgba(255,255,255,.62) 49%,rgba(255,255,255,.18) 55%,transparent 68%);
-  transform:translateX(-135%);animation:halloGlanz 1.3s 1.05s var(--ease-blend) forwards}
+  transform:translateX(-135%);animation:halloGlanz 1.1s calc(var(--bild-start) + .75s) var(--ease-blend) forwards}
 @keyframes halloGlanz{to{transform:translateX(135%)}}
-/* Der Lichtstreif, einmal rundherum. Dieselbe Form wie der Reif am Ende
-   des Funnels, nur ein kurzes Stueck davon, das wandert. */
-.hallo-komet{position:absolute;inset:-6%;pointer-events:none;opacity:0;
-  animation:kometSicht 1.6s .75s ease-in-out both}
-.hallo-komet svg{display:block;width:100%;height:100%;overflow:visible}
-/* Ein Kopf und ein Schweif, der auslaeuft: vier Striche verschiedener
-   Laenge, deren vordere Enden aufeinander liegen. --k schiebt jeden so
-   weit zurueck, dass er dort endet, wo der laengste endet. */
-.hallo-komet rect{fill:none;stroke-linecap:round;stroke-dasharray:var(--l) 400;
-  animation:kometLauf 1.6s .75s cubic-bezier(.45,.05,.35,1) both}
-.hallo-komet .kg{--l:22;--k:40;stroke:var(--butter-2);stroke-width:9;opacity:.55;filter:blur(4px)}
-.hallo-komet .k3{--l:62;--k:0;stroke:var(--butter-2);stroke-width:1.6;opacity:.28}
-.hallo-komet .k2{--l:34;--k:28;stroke:var(--butter-2);stroke-width:2.2;opacity:.62}
-.hallo-komet .kl{--l:5;--k:57;stroke:#fff;stroke-width:3.2}
-@keyframes kometLauf{
-  from{stroke-dashoffset:calc(var(--k) * -1px)}
-  to{stroke-dashoffset:calc(-331px - var(--k) * 1px)}
-}
-@keyframes kometSicht{0%{opacity:0}18%{opacity:1}72%{opacity:1}100%{opacity:0}}
-.hallo.ab .hallo-komet{display:none}
 /* Der Haken erscheint nur nach dem Anlegen — er sitzt außerhalb des
    beschnittenen Bildfelds, sonst würde ihn die runde Ecke abschneiden. */
-.hallo-haken{position:absolute;right:-6px;top:-6px;width:54px;height:54px;border-radius:50%;
+.hallo-haken{position:absolute;right:-11px;top:-11px;width:38px;height:38px;border-radius:50%;
   background:var(--butter);color:var(--on-primary);display:grid;place-items:center;opacity:0;
-  /* Stand fest auf Dunkelblau und war im Hellen ein dunkler Fleck auf
-     Pastell — der Rand traegt jetzt die Farbe der Flaeche darunter. */
-  border:4px solid rgba(var(--s-tief),.92);box-shadow:0 14px 28px -12px rgba(var(--s-schatten),.85)}
+  /* Der Rand traegt die Farbe des Medaillonrands, auf dem er sitzt. */
+  border:3px solid rgba(var(--s-hoch),.96);box-shadow:0 10px 20px -10px rgba(var(--s-schatten),.8)}
+.hallo-haken svg{width:19px;height:19px}
 .hallo.neu .hallo-haken{animation:hakenRein .58s .9s var(--ease-out) both}
 @keyframes hakenRein{
   0%{opacity:0;transform:scale(.3) rotate(-25deg)}
@@ -3069,24 +3081,25 @@ body.locked #tabbar{
 .hallo-in b{display:block;font-family:var(--font-dis);font-weight:400;
   font-size:clamp(27px,7.6vw,40px);letter-spacing:-.015em;line-height:1.1}
 .hallo-in b i{font-style:normal;color:var(--butter)}
-/* Zeichen fuer Zeichen: jedes steigt aus der Unschaerfe, 34 ms nach dem
-   vorigen. Die Woerter bleiben zusammen, damit nichts mitten im Namen
-   umbricht. Siehe halloZerlegen(). */
+/* Zeichen fuer Zeichen: jedes steigt ein Stueck herauf, 34 ms nach dem
+   vorigen — scharf von Anfang an. Die Woerter bleiben zusammen, damit
+   nichts mitten im Namen umbricht. Siehe halloZerlegen(). */
 .hallo-in b .hw{display:inline-block;white-space:nowrap}
 .hallo-in b .hz{display:inline-block;
-  animation:halloZeichen .95s calc(var(--hz-start) + var(--i) * 34ms) var(--ease-out) both}
-@keyframes halloZeichen{from{opacity:0;transform:translateY(.45em) scale(.94);filter:blur(9px)}}
-/* Der Satz darunter zieht sich zusammen, wie ein Blick, der scharf
-   stellt. */
+  animation:halloZeichen .7s calc(var(--hz-start) + var(--i) * 34ms) var(--ease-out) both}
+@keyframes halloZeichen{from{opacity:0;transform:translateY(.5em)}}
+/* Der Satz darunter kommt hinterher, dieselbe Bewegung in klein. Bis
+   11.11.2026 zog er sich aus gesperrter Schrift zusammen — dabei
+   wanderte jedes Wort einzeln, das las sich als Zittern. */
 .hallo-s{display:block;margin-top:12px;font-size:clamp(14px,4vw,16px);color:var(--tx-2);
-  animation:halloZeile 1.2s var(--zeile-start) var(--ease-out) both}
-@keyframes halloZeile{from{opacity:0;letter-spacing:.16em;filter:blur(5px)}}
+  animation:halloZeile .8s var(--zeile-start) var(--ease-out) both}
+@keyframes halloZeile{from{opacity:0;transform:translateY(9px)}}
 
 /* ─── Geschafft: das Ende der Registrierung ───
    Ist der Reif zu, gehen zwei Lichtwellen in seiner Form vom Bild aus,
    das Bild atmet einmal auf und das Licht dahinter blitzt kurz. Das ist
    die ganze Feier — leiser als Konfetti, und in der Sprache der Flaeche. */
-.hallo-welle{display:none;position:absolute;inset:-6%;border-radius:32%;pointer-events:none;opacity:0;
+.hallo-welle{display:none;position:absolute;inset:-14%;border-radius:32%;pointer-events:none;opacity:0;
   border:2px solid rgba(var(--butter-rgb),.75);
   box-shadow:0 0 22px rgba(var(--butter-rgb),.55),inset 0 0 14px rgba(var(--butter-rgb),.3)}
 .hallo.fertig .hallo-welle{display:block;animation:halloWelle 1.4s 2.3s cubic-bezier(.2,.7,.3,1) both}
@@ -3094,43 +3107,50 @@ body.locked #tabbar{
 /* Das erste Bild ist unsichtbar: mit "both" steht es schon waehrend der
    Wartezeit da — sonst laege von Anfang an ein dicker Rahmen um das Bild. */
 @keyframes halloWelle{0%{opacity:0;transform:scale(1)}8%{opacity:.95}100%{opacity:0;transform:scale(1.8)}}
-.hallo.fertig .hallo-bild{animation:halloBild 1.25s .12s var(--ease-out) both, halloPuls .75s 2.22s var(--ease-out)}
+.hallo.fertig .hallo-bild{animation:grussBild .72s var(--bild-start) var(--ease-out) both, halloPuls .75s 2.22s var(--ease-out)}
 @keyframes halloPuls{40%{transform:scale(1.045)}}
 .hallo.fertig .hallo-licht{animation:lichtAuf 1.7s .1s var(--ease-out) both,
   lichtAtmen 3.4s 1.8s ease-in-out infinite alternate, lichtBlitz 1.3s 2.22s ease-out}
 @keyframes lichtBlitz{30%{transform:scale(1.3);opacity:1}}
 
+/* ─── Die Uhr der Buehne ───
+   Wann Bild, Name und Satz kommen. Nach dem Vorspann (.nachspann, gesetzt
+   in endIntro) wartet alles drei Zehntel laenger: so lange braucht das
+   Maennchen, um Platz zu machen. */
+.hallo{--bild-start:.1s;--hz-start:.36s;--zeile-start:.82s;--ring-start:.42s}
+.hallo.nachspann{--bild-start:.34s;--hz-start:.62s;--zeile-start:1.06s;--ring-start:.68s}
+
 /* ─── Der Abschied ───
    Die Anmeldung, rueckwaerts: das Bild hebt aus der Leiste ab und
-   fliegt in die Mitte (halloAnflug()), dahinter geht die Flaeche auf.
+   fliegt in die Mitte (halloAnflug()), dahinter geht der Grund auf.
    Die Buehne blendet dafuer nicht als Ganzes auf — sonst kaeme das Bild
    halb durchsichtig an —, nur ihr Grund. Name und Satz warten, bis das
-   Bild fast da ist. */
-.hallo{--hz-start:.5s;--zeile-start:1.05s}
-.hallo.kommt{animation:none;--hz-start:.8s;--zeile-start:1.3s}
-.hallo.kommt .hallo-grund{animation:var(--aura-anim), halloRein .62s var(--ease-blend) both}
+   Bild fast da ist, und der Reif steht dann schon geschlossen. */
+.hallo.kommt{animation:none;--hz-start:.8s;--zeile-start:1.25s;--ring-start:.9s}
+.hallo.kommt .hallo-grund{animation:halloRein .62s var(--ease-blend) both}
 .hallo.kommt .hallo-bild{animation:none}
-/* Zum Schluss schlaeft das Bild ein: es wird unscharf, sinkt ein wenig
-   und loest sich auf. Erst danach geht die Flaeche. Das Schweben bleibt
-   in der Liste, sonst spraenge das Bild um seine fuenf Pixel zurueck. */
+/* Zum Schluss geht der Reif wieder auf, das Bild sinkt ein wenig und
+   loest sich auf — ohne Weichzeichner. Erst danach geht der Grund. Das
+   Schweben bleibt in der Liste, sonst spraenge das Bild um seine fuenf
+   Pixel zurueck. */
 .hallo.ab.weg{animation:halloAbWeg 1s var(--ease-blend) forwards}
 @keyframes halloAbWeg{0%,30%{opacity:1}100%{opacity:0}}
 .hallo.ab.weg .hallo-rahmen{animation:halloSchweben 4.2s 1.4s ease-in-out infinite alternate,
-  halloEinschlafen .8s var(--ease-blend) forwards}
-@keyframes halloEinschlafen{to{opacity:0;transform:translateY(10px) scale(.9);filter:blur(14px)}}
-.hallo.ab.weg .hallo-in b, .hallo.ab.weg .hallo-s{animation:halloTextWeg .55s ease-in forwards}
+  halloEinschlafen .6s .16s cubic-bezier(.4,0,.8,.5) forwards}
+@keyframes halloEinschlafen{to{opacity:0;transform:translateY(12px) scale(.9)}}
+.hallo.ab.weg .hallo-in b, .hallo.ab.weg .hallo-s{animation:halloTextWeg .45s ease-in forwards}
 
 /* ─── Der Flug in die Leiste ─── */
 .hallo.fliegt{cursor:default;pointer-events:none}
 @keyframes halloGrundWeg{to{opacity:0}}
-.hallo.fliegt .hallo-in b, .hallo.fliegt .hallo-s{animation:halloTextWeg .42s ease-in forwards}
-@keyframes halloTextWeg{to{opacity:0;transform:translateY(-10px);filter:blur(6px)}}
+.hallo.fliegt .hallo-in b, .hallo.fliegt .hallo-s{animation:halloTextWeg .36s ease-in forwards}
+@keyframes halloTextWeg{to{opacity:0;transform:translateY(-10px)}}
 /* Nur wo der Haken wirklich stand, blendet er beim Abflug aus. Eine
    erste Fassung galt fuer jede Buehne — bei der Anmeldung, die keinen
    Haken hat, blitzte er so vor dem Flug eine Viertelsekunde auf. */
 .hallo.neu.fliegt .hallo-haken{opacity:1;animation:halloAus .25s ease-in forwards}
-.hallo.fliegt .hallo-ring, .hallo.fliegt .hallo-komet, .hallo.fliegt .hallo-welle,
-.hallo.fliegt .hallo-licht, .hallo.fliegt canvas{animation:halloAus .4s ease-in forwards}
+.hallo.fliegt .hallo-ring, .hallo.fliegt .hallo-welle,
+.hallo.fliegt .hallo-licht, .hallo.fliegt canvas{animation:halloAus .3s ease-in forwards}
 @keyframes halloAus{to{opacity:0}}
 /* Solange das Bild fliegt, ist sein Platz in der Leiste leer — sonst
    stuende es dort schon, bevor es ankommt. */
@@ -3143,14 +3163,13 @@ body.halloflug .tabbar .avatar, body.halloflug #av-zaehler{opacity:0;transition:
    viewIn auf section.view.on, und als die Klasse bei der Landung ging,
    lief viewIn von vorn: der Kalender sprang 14 px hinunter und glitt
    wieder hoch. Nachgemessen am 26.09.2026. Jetzt steht er einfach da,
-   und die Farbflaeche loest sich ueber ihm auf. */
+   und der Grund loest sich ueber ihm auf. */
 
 @media (prefers-reduced-motion:reduce){
-  .hallo-rahmen, .hallo-licht, .hallo-bild::after, .hallo-komet, .hallo-komet rect,
+  .hallo-rahmen, .hallo-licht, .hallo-bild::after,
   .hallo-in b .hz, .hallo-s, .hallo-welle{animation:none}
   .hallo-welle{display:none!important}
   .hallo-bild{animation:halloAb .4s ease-out both}
-  .hallo-komet{display:none}
 }
 
 /* ═══ JAHRESRÜCKBLICK ═══════════════════════════════════════════════
@@ -4407,6 +4426,10 @@ body.halloflug .tabbar .avatar, body.halloflug #av-zaehler{opacity:0;transition:
   box-shadow:0 0 6px 2px rgba(var(--butter-rgb),.7),0 0 16px 5px rgba(var(--butter-rgb),.28);
   animation:funkePuls 1.5s ease-in-out infinite}
 .exdone.fertig .exspur i::after{animation:funkeBlitz .7s var(--ease-out) forwards}
+/* Der Funke gehoert seit 11.11.2026 nur noch hierher — der Vorspann
+   traegt eine schlichte Linie, siehe .sp-lade. */
+@keyframes funkePuls{ 50%{ transform:scale(.72); opacity:.8 } }
+@keyframes funkeBlitz{ 35%{ transform:scale(1.9); opacity:1 } 100%{ transform:scale(1); opacity:.9 } }
 /* Am Ende zwei Knoepfe: teilen und fertig. */
 .exwahl{display:flex;gap:10px;margin-top:12px;width:min(88vw,340px);
   animation:fadeUp .5s var(--ease-out) both}
@@ -5208,7 +5231,7 @@ section#v-onboard.on > #ob-nav{margin-top:auto}
 /* Die Farbflaeche des Grusses wandert beim Abflug weiter. Ohne das
    Wandern in der Liste sprang der Verlauf zurueck auf Anfang, mitten im
    Ausblenden. */
-.hallo.fliegt .hallo-grund{ animation:var(--aura-anim), halloGrundWeg .8s .2s var(--ease-blend) forwards }
+.hallo.fliegt .hallo-grund{ animation:halloGrundWeg .8s .2s var(--ease-blend) forwards }
 #geb.aurahg.on    { animation:var(--aura-anim), qdoneIn .3s var(--ease-blend) }
 #bleib.aurahg.on  { animation:var(--aura-anim), bleibRein .3s var(--ease-blend) both }
 #bleib.aurahg.weg { animation:var(--aura-anim), bleibRaus .5s ease-in both }
@@ -5294,7 +5317,7 @@ section#v-onboard.on > #ob-nav{margin-top:auto}
 /* Einmal, wenn das Zeichen erscheint — nicht in Schleife. Der Vorspann
    ist ein Moment, keine Dauerschleife. */
 .mark-wrap.da .mark-glanz::after{
-  animation:kartenGlanz 1.4s .7s var(--ease) 1 both;
+  animation:kartenGlanz 1.4s .45s var(--ease) 1 both;
 }
 @keyframes kartenGlanz{
   0%,10%  { transform:rotate(45deg) translateX(-300%) }
@@ -5316,52 +5339,47 @@ section#v-onboard.on > #ob-nav{margin-top:auto}
 .mark-wrap.da .mark-logo{ animation:markSchweben 4.2s 1.3s ease-in-out infinite alternate }
 @keyframes markSchweben{ to{ translate:0 -5px } }
 
-/* ─── Die Lichtspur ──────────────────────────────────────────────
-   Bis 26.09.2026 ein leiser grauer Strich in der Textfarbe, der nicht
-   auffallen wollte. Jetzt spricht er dieselbe Sprache wie der
-   Lichtstreif um das Profilbild: ein Schweif in der Markenfarbe, der
-   nach hinten ausläuft, ein weisser Funke mit Hof als Kopf, und ein
-   Glanz, der durch die Spur wandert. Ist sie voll, leuchtet der Funke
-   einmal auf (.voll, gesetzt von balkenZug()).
+/* ─── Die Ladelinie ──────────────────────────────────────────────
+   Vom 27.09. bis 11.11.2026 eine Lichtspur: Schweif, weisser Funke mit
+   Hof als Kopf, Pulsieren, Aufblitzen am Ende. Sie sprach die Sprache
+   des Lichtstreifs um das Profilbild — der ist mit demselben Umbau
+   einem ruhigen Reif gewichen, und die Linie folgt ihm: eine schmale,
+   satte Linie in der Markenfarbe, sonst nichts. Nur ein leiser Glanz
+   wandert durch, damit sie lebt, auch wenn sie steht.
 
-   Er zeigt weiter den echten Start, keine Uhr: bis zur Haelfte laeuft
-   er von selbst (dort erscheint das Zeichen), dann bis 86 %, und die
-   letzten Prozent erst, wenn eine Ansicht wirklich steht. */
+   Sie kommt NACH dem Maennchen (vorher davor — der Schirm war dann fast
+   eine Sekunde lang nur ein Strich) und waechst dabei aus der Mitte.
+
+   Sie zeigt weiter den echten Start, keine Uhr: bis zur Haelfte laeuft
+   sie von selbst, dann bis 86 %, und die letzten Prozent erst, wenn
+   eine Ansicht wirklich steht. */
 .sp-lade{
-  position:relative; width:min(42vw,150px); height:3px; margin-top:34px;
-  border-radius:99px; overflow:visible;
+  position:relative; width:min(34vw,124px); height:3px; margin-top:36px;
+  border-radius:99px; overflow:hidden;
   background:rgba(var(--tx-rgb),.09);
-  opacity:0; transition:opacity .5s var(--ease-out);
+  opacity:0; transform:scaleX(.5);
+  transition:opacity .5s var(--ease-blend), transform .7s var(--ease-out);
 }
-.sp-lade.da{ opacity:1 }
+.sp-lade.da{ opacity:1; transform:none }
 .sp-lade i{
   position:relative; display:block; width:0; height:100%; border-radius:inherit;
-  background:linear-gradient(90deg,rgba(var(--butter-rgb),0),rgba(var(--butter-rgb),.5) 55%,var(--butter-2));
+  background:linear-gradient(90deg,var(--butter-2),var(--butter));
   transition:width 1s cubic-bezier(.24,.68,.32,1);
 }
-/* Der Glanz in der Spur: ein heller Fleck, der von hinten nach vorn
-   laeuft, immer wieder — das Laden lebt, auch wenn die Spur steht. */
+/* Der Glanz in der Linie: ein heller Fleck, der von hinten nach vorn
+   laeuft, immer wieder. */
 .sp-lade i::before{
   content:""; position:absolute; inset:0; border-radius:inherit; overflow:hidden;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent) no-repeat;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent) no-repeat;
   background-size:45% 100%;
   animation:spurGlanz 1.7s ease-in-out infinite;
 }
 @keyframes spurGlanz{ from{ background-position:-80% 0 } to{ background-position:180% 0 } }
-/* Der Kopf: weisser Funke mit violettem Hof, der leise pulsiert. */
-.sp-lade i::after{
-  content:""; position:absolute; right:-3.5px; top:50%; width:7px; height:7px; margin-top:-3.5px;
-  border-radius:50%; background:#fff;
-  box-shadow:0 0 6px 2px rgba(var(--butter-rgb),.7),0 0 16px 5px rgba(var(--butter-rgb),.28);
-  animation:funkePuls 1.5s ease-in-out infinite;
-}
-@keyframes funkePuls{ 50%{ transform:scale(.72); opacity:.8 } }
-.sp-lade.voll i::after{ animation:funkeBlitz .7s var(--ease-out) forwards }
-@keyframes funkeBlitz{ 35%{ transform:scale(1.9); opacity:1 } 100%{ transform:scale(1); opacity:.9 } }
 @media (prefers-reduced-motion:reduce){
   .mark-glanz{ display:none!important }
   .mark-wrap.da, .mark-wrap.da .mark-logo, .mark-wrap.da .mark-licht,
-  .sp-lade i::before, .sp-lade i::after{ animation:none }
+  .sp-lade i::before{ animation:none }
+  .sp-lade{ transform:none }
 }
 
 /* ─── Die Kurve fuer Ueberblendungen ─────────────────────────────
@@ -5373,22 +5391,20 @@ section#v-onboard.on > #ob-nav{margin-top:auto}
    Kurve, die in der Mitte am schnellsten ist. */
 :root{ --ease-blend:cubic-bezier(.4,0,.6,1) }
 
-/* Bei der Uebergabe bleibt die Farbflaeche des Vorspanns stehen, nur
-   sein Inhalt weicht. Der laeuft aber nicht in einem Stueck ab:
+/* Bei der Uebergabe an den Gruss weicht nur der Inhalt des Vorspanns —
+   der Grund ist bei beiden derselbe.
 
-   Das Symbol sitzt fast genau dort, wo gleich das Profilbild steht —
-   nachgemessen 195 px an y 254 gegen 212 px an y 255. Es blendet
-   deshalb ueber dieselben 0,62 s ab, ueber die der Gruss aufblendet:
-   was das eine verliert, gewinnt das andere, die Deckung bleibt
-   durchgehend gleich. Das liest sich als ein Bild, das sich wandelt.
+   Bis 11.11.2026 verschwamm das Maennchen ueber 0,7 s, waehrend darueber
+   das Profilbild aus der Unschaerfe kam: zwei verwischte Flecken
+   verschiedener Form, die eine halbe Sekunde lang ineinander lagen.
+   Jetzt ist es ein Wechsel in zwei Zuegen. Das Maennchen zieht sich
+   rasch zusammen und ist weg (0,34 s, beschleunigend), und erst dann
+   steigt an seiner Stelle das Profilbild herauf — dafuer wartet es im
+   Gruss ein paar Zehntel laenger, siehe .hallo.nachspann.
 
-   Wortmarke, Unterzeile und Balken raeumen dagegen in 0,3 s. Blieben
-   sie so lange wie das Symbol, laegen sie eine halbe Sekunde lang ueber
-   "Hallo <Name>" — nur 13 px daneben, das wird Matsch. */
-/* Das Maennchen verschwimmt, waehrend darueber das Profilbild scharf
-   wird — so liest sich die Uebergabe als ein Bild, das sich wandelt. */
-#splash[data-uebergabe] .mark-wrap{ animation:uebergabeMark .7s var(--ease-blend) forwards }
-@keyframes uebergabeMark{ to{ opacity:0; transform:scale(.9); filter:blur(14px) } }
+   Die Linie raeumt in 0,3 s: sie laege sonst ueber dem Namen. */
+#splash[data-uebergabe] .mark-wrap{ animation:uebergabeMark .34s cubic-bezier(.5,0,.9,.6) forwards }
+@keyframes uebergabeMark{ to{ opacity:0; transform:scale(.72) } }
 #splash[data-uebergabe] .sp-lade{ animation:uebergabeRaus .3s var(--ease-blend) forwards }
 @keyframes uebergabeRaus{ to{ opacity:0 } }
 
@@ -5669,26 +5685,44 @@ body.blattoffen #lg-start{ transform:scale(.93); opacity:.5 }
    des Reifs sitzt genau am Ende des Schweifs. Der Reif ist dafuer duenn
    und leuchtet, statt als dicker Strich dazustehen. Der Haken und das
    Konfetti sind weg — ist der Reif zu, gehen zwei Lichtwellen vom Bild
-   aus. Siehe .hallo-welle. */
-.hallo-ring{ display:none; position:absolute; inset:-6%; pointer-events:none;
-  filter:drop-shadow(0 0 3px rgba(var(--butter-rgb),.85)) }
-.hallo.fertig .hallo-ring{ display:block }
+   aus. Siehe .hallo-welle.
+
+   Seit 11.11.2026 gehoert der Reif zu jedem Gruss, nicht nur zum Ende
+   der Registrierung — der Lichtstreif, der ihn zeichnete, ist weg (er
+   stand als heller Stummel am Bildrand). Der Reif ist das eine Zeichen
+   der Buehne: beim Anmelden schliesst er sich einmal um das Bild, beim
+   Abmelden steht er geschlossen da und geht zum Schluss wieder auf.
+   Er liegt weiter draussen als frueher (14 statt 6 %), weil das Bild
+   jetzt einen hellen Rand traegt, und leuchtet nur noch bei der
+   Registrierung — dort ist er die Feier. */
+.hallo-ring{ position:absolute; inset:-14%; pointer-events:none }
+.hallo.fertig .hallo-ring{ filter:drop-shadow(0 0 3px rgba(var(--butter-rgb),.85)) }
 .hallo-ring svg{ display:block; width:100%; height:100%; overflow:visible }
 /* 331 ist der Umfang des weichen Vierecks: zweimal 34 gerade Strecke je
    Achse plus der volle Kreis aus den vier Ecken (2π·31) — am Geraet mit
    getTotalLength() nachgemessen: 330,46. pathLength waere eleganter,
    wird auf <rect> aber nicht ueberall gerechnet. */
-.hallo-ring .rg{ fill:none; stroke:var(--butter-2); stroke-width:1.5; stroke-linecap:round;
-  stroke-dasharray:331; stroke-dashoffset:331;
-  animation:ringZieh 1.6s cubic-bezier(.45,.05,.35,1) .75s forwards }
-@keyframes ringZieh{ to{ stroke-dashoffset:0 } }
+.hallo-ring .rg{ fill:none; stroke:var(--butter); stroke-width:1.5; stroke-linecap:round;
+  stroke-dasharray:331; stroke-dashoffset:331; opacity:0;
+  animation:ringZieh .95s cubic-bezier(.45,.05,.35,1) var(--ring-start) forwards }
+/* Unsichtbar, bis er losgeht: das runde Ende des Strichs schaut sonst
+   schon in der Wartezeit als Punkt am Bildrand heraus. */
+@keyframes ringZieh{ from{ opacity:1 } to{ stroke-dashoffset:0; opacity:1 } }
+/* Am Ende der Registrierung laesst er sich Zeit: die Wellen warten auf ihn. */
+.hallo.fertig .hallo-ring .rg{ stroke:var(--butter-2); animation:ringZieh 1.6s cubic-bezier(.45,.05,.35,1) .75s forwards }
+/* Beim Abschied steht er fertig da, sobald das Bild angekommen ist … */
+.hallo.ab .hallo-ring{ animation:halloRein .5s var(--ring-start) var(--ease-blend) both }
+.hallo.ab .hallo-ring .rg{ stroke-dashoffset:0; opacity:1; animation:none }
+/* … und geht zum Schluss in derselben Richtung wieder auf. */
+.hallo.ab.weg .hallo-ring .rg{ animation:ringAuf .5s cubic-bezier(.5,0,.8,.5) forwards }
+@keyframes ringAuf{ from{ stroke-dashoffset:0; opacity:1 } 85%{ opacity:1 } to{ stroke-dashoffset:-331; opacity:0 } }
 
 @media(max-width:520px){
   .ein{ padding-left:0; padding-right:0 }
   .fassung{ right:2px }
 }
 @media(prefers-reduced-motion:reduce){
-  .hallo-ring .rg{ stroke-dashoffset:0; animation:none }
+  .hallo-ring .rg{ stroke-dashoffset:0; opacity:1; animation:none }
 }
 
 
@@ -7166,13 +7200,19 @@ body.blattoffen #lg-start{ transform:scale(.93); opacity:.5 }
 <!-- Begrüßung nach dem Anmelden. Hier darf der Charakter groß und
      unbeschnitten auftreten — 3:4 Feld auf 3:4 Motiv. -->
 <div class="hallo" id="hallo" aria-hidden="true">
-  <div class="hallo-grund aurahg"></div>
+  <!-- Der Grund: die Grundfarbe und eine zweite Ausgabe der Farbwolken
+       hinter der App — derselbe Ort, nur deckend. Siehe .hallo-grund. -->
+  <div class="hallo-grund"><div class="bg" aria-hidden="true">
+    <div class="blob b1"><span></span></div>
+    <div class="blob b2"><span></span></div>
+    <div class="blob b3"><span></span></div>
+    <div class="blob b4"><span></span></div>
+    <div class="blob b5"><span></span></div>
+  </div></div>
   <div class="hallo-in">
     <div class="hallo-rahmen" id="hallo-rahmen">
       <i class="hallo-licht" aria-hidden="true"></i>
-      <!-- Der Lichtstreif, der einmal um das Bild laeuft. -->
-      <div class="hallo-komet" aria-hidden="true"><svg viewBox="0 0 100 100"><rect class="kg" x="2" y="2" width="96" height="96" rx="31"/><rect class="k3" x="2" y="2" width="96" height="96" rx="31"/><rect class="k2" x="2" y="2" width="96" height="96" rx="31"/><rect class="kl" x="2" y="2" width="96" height="96" rx="31"/></svg></div>
-      <!-- Nur am Ende des Funnels: der Reif zieht sich um das Profilbild. -->
+      <!-- Der Reif: schliesst sich beim Anmelden, geht beim Abmelden auf. -->
       <div class="hallo-ring" aria-hidden="true"><svg viewBox="0 0 100 100"><rect class="rg" x="2" y="2" width="96" height="96" rx="31"/></svg></div>
       <!-- Nur am Ende der Registrierung: zwei Lichtwellen, wenn der Reif zu ist. -->
       <i class="hallo-welle" aria-hidden="true"></i><i class="hallo-welle w2" aria-hidden="true"></i>
@@ -7427,7 +7467,7 @@ function toast(msg, bleib){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-11-02-1600';
+const APP_STAND = '2026-11-11-1930';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -8866,8 +8906,12 @@ const INTRO_LANG = 2950;   /* nicht angemeldet — es folgt nichts mehr   */
 const INTRO_MAX  = 9000;   /* Notbremse: haengt der Start, geht es weiter */
 const INTRO_WEG  = 1100;   /* Ausblenden, wenn kein Gruss folgt          */
 const UEBERGABE  = 700;    /* ... folgt einer: so lange blendet er auf   */
-const BALKEN_AB  = 240;    /* erst der Hintergrund, dann der Balken      */
-const LOGO_AB    = 820;    /* bei etwa der Haelfte kommt das Zeichen     */
+/* Seit 11.11.2026 kommt das Zeichen zuerst und die Linie danach. Vorher
+   stand fast eine Sekunde lang nur ein Strich auf dem Schirm, und das
+   Maennchen kam erst bei der Haelfte dazu. */
+const LOGO_AB    = 140;    /* erst der Hintergrund, dann gleich das Zeichen */
+const BALKEN_AB  = 620;    /* steht es, waechst darunter die Linie          */
+const BALKEN_HALB = 520;   /* so lange laeuft sie bis zur Haelfte           */
 const BALKEN_VOR = 300;    /* voll, kurz bevor geblendet wird            */
 const BALKEN_MIN = 380;    /* so lange braucht der letzte Zug mindestens */
 
@@ -8942,12 +8986,6 @@ function balkenZug(stufe, ms, auf){
   b.style.transitionDuration = ms + 'ms';
   void b.offsetWidth;      /* sonst fasst der Browser beide Zuege zusammen */
   b.style.width = auf;
-  /* Angekommen leuchtet der Funke einmal auf. */
-  if(auf === '100%'){
-    const voll = () => { const l = $('#sp-lade'); if(l) l.classList.add('voll'); };
-    b.addEventListener('transitionend', voll, { once:true });
-    setTimeout(voll, ms + 60);   /* falls transitionend ausbleibt */
-  }
 }
 
 /* ═══ Bausteine fuer den PDF-Export ═════════════════════════════════
@@ -9036,23 +9074,24 @@ function playIntro(){
   _appSteht = false; _angemeldet = false; _nachIntro = [];
   window.__introEnde = 0;
 
-  /* Der Ablauf: erst steht nur der Hintergrund. Dann kommt der Balken
-     und laeuft bis zur Haelfte. Dort erscheint das Zeichen und der
-     Glanz wandert einmal darueber. Den Rest bestimmt der echte Start. */
+  /* Der Ablauf: erst steht nur der Hintergrund. Dann erscheint das
+     Zeichen und der Glanz wandert einmal darueber. Steht es, waechst
+     darunter die Linie und laeuft bis zur Haelfte, dann bis 86 %. Den
+     Rest bestimmt der echte Start. */
   _balkenZug = 0;
   const lade = $('#sp-lade');
   playIntro._c = setTimeout(() => {
     if(lade) lade.classList.add('da');
-    balkenZug(1, LOGO_AB - BALKEN_AB, '50%');
-    playIntro._d = setTimeout(() => balkenZug(2, 1050, '86%'), LOGO_AB - BALKEN_AB);
+    balkenZug(1, BALKEN_HALB, '50%');
+    playIntro._d = setTimeout(() => balkenZug(2, 1050, '86%'), BALKEN_HALB);
   }, BALKEN_AB);
 
   /* Das Zeichen erscheint erst, wenn es wirklich dekodiert ist. Es
      liegt als Datenzeile im Quelltext, geladen wird also nichts —
      dekodiert aber schon, und beim ersten Besuch dauert das einen
      Moment. Frueher blendete die Huelle nach fester Uhr auf und war
-     dabei kurz leer. Jetzt zaehlt, was spaeter kommt: die halbe
-     Strecke oder das fertige Bild. */
+     dabei kurz leer. Jetzt zaehlt, was spaeter kommt: die Uhr oder das
+     fertige Bild. */
   const steht = (bild.decode ? bild.decode() : Promise.resolve())
                   .catch(() => {});          /* auch ohne decode weiter */
   playIntro._e = setTimeout(() => {
@@ -9088,6 +9127,11 @@ function endIntro(){
     window.__introLaeuft = false;
     const q = _nachIntro; _nachIntro = [];
     q.forEach(fn => { try{ fn(); }catch(e){ console.warn(e); } });
+    /* Der Gruss wartet, bis das Maennchen Platz gemacht hat — seine Uhr
+       steht im CSS unter .hallo.nachspann. Im selben Zug gesetzt wie
+       .on, die Animationen laufen also gleich mit der spaeteren Zeit an. */
+    const hallo = $('#hallo');
+    if(hallo && hallo.classList.contains('on')) hallo.classList.add('nachspann');
     /* Die App kommt erst hoch, wenn der Gruss deckt. Der Vorspann ist
        durchsichtig, und der Gruss blendet 0,62 s lang auf — gab endIntro()
        die App sofort frei, schienen Kalender und Leiste in dieser Zeit
@@ -11021,17 +11065,20 @@ function zeigeGruss(art, wennOben){
   const el = $('#hallo');
   clearTimeout(_halloT);
   $('#hallo-img').src = avDatei(avNummer());
+  /* Hinter dem Motiv sein eigenes Pastell, wie in der Leiste. */
+  el.style.setProperty('--hallo-bg', AV_GRUND[avNummer() - 1] || '#fff');
   $('#hallo-t').innerHTML = g.kopf(esc(ME.vorname));
   halloZerlegen($('#hallo-t'));
   $('#hallo-s').textContent = g.zeile();
   halloAufraeumen();
-  el.classList.remove('weg','ab','neu','fertig','fliegt','kommt');
+  el.classList.remove('weg','ab','neu','fertig','fliegt','kommt','nachspann');
   if(art !== 'an') el.classList.add(art);
   /* Beim Abschied kommt das Bild aus der Leiste — wenn sie zu sehen ist. */
   const von = art === 'ab' ? halloZiel() : null;
   if(von) el.classList.add('kommt');
   void el.offsetWidth;                       /* Animationen neu anstoßen */
   el.classList.add('on');
+  halloWolken();
   if(von && !halloAnflug(von)) el.classList.remove('kommt');
   /* Erst jetzt: vorher ist die Leinwand nicht sichtbar und damit null groß. */
   if(g.konfetti) konfetti($('#hkanvas'), gruessend, { starts:[140,540,1120], regen:2100 });
@@ -11042,6 +11089,23 @@ function zeigeGruss(art, wennOben){
   if(wennOben) setTimeout(() => { try{ wennOben(); }catch(e){ console.warn(e); } }, GRUSS_REIN);
   const halten = g.dauer;
   _halloT = setTimeout(halloAbtreten, halten);
+}
+
+/* Der Grund des Grusses ist eine zweite Ausgabe der Farbwolken hinter
+   der App. Sie faengt mit dem Einblenden von vorn an zu wandern, die
+   echte ist da schon unterwegs — beim Auf- und Abblenden spraengen die
+   Wolken also ein Stueck. Darum uebernimmt die Kopie den Stand der
+   echten: gleiche Stelle, gleicher Atem. */
+function halloWolken(){
+  try{
+    const echt = $$('body > .bg .blob, body > .bg .blob span');
+    const kopie = $$('#hallo .bg .blob, #hallo .bg .blob span');
+    kopie.forEach((k, i) => {
+      const a = echt[i] && echt[i].getAnimations ? echt[i].getAnimations()[0] : null;
+      const b = k.getAnimations ? k.getAnimations()[0] : null;
+      if(a && b && a.currentTime != null) b.currentTime = a.currentTime;
+    });
+  }catch(e){}
 }
 
 /* Der Name, Zeichen fuer Zeichen. Jedes Zeichen bekommt seine Nummer
