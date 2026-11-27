@@ -520,6 +520,39 @@ ok('Geklopft wird nur am Anfang', MS_KLOPF_RUNDEN === 2, MS_KLOPF_RUNDEN);
 ok('Das Maennchen wackelt',     (msWackeln(), document.getElementById('ms-logo').classList.contains('wackelt')));
 ok('Ohne Einstieg keine Schleife', (msStop(), _msAus === true));
 
+/* ── 15b · Die Seite am Rechner spricht dieselbe Sprache (27.11.2026) ──
+   Bis dahin Nachtblau mit unsichtbarer Schrift und leerem Code. Jetzt
+   dieselbe Zeile wie am Einstieg, auf eigener Buehne. */
+ok('Die Seite am Rechner hat den Schriftzug',
+   !!document.querySelector('#deskgate .dg-h .ms-wort') && !!document.querySelector('#deskgate .dg-h .ms-logo img'));
+ok('Und traegt einen Namen fuer Vorleseprogramme',
+   document.querySelector('#deskgate .dg-h').getAttribute('aria-label') === 'MOJI');
+ok('Keine ID doppelt', document.querySelectorAll('#ms-wort').length === 1
+   && document.querySelectorAll('#ms-logo').length === 1 && document.querySelectorAll('#lg-fassung').length === 1);
+ok('Derselbe Schalter fuer Hell und Dunkel',
+   !!document.querySelector('#dg-fassung .fa-sonne') && !!document.querySelector('#dg-fassung .fa-mond'));
+ok('Die alte Wortmarke ist weg', !document.getElementById('dg-word'));
+ok('Der Code liegt auf weisser Kachel, mit Scannerlinie',
+   !!document.querySelector('#deskgate .dg-qr svg') && !!document.querySelector('#deskgate .dg-qr .dg-scan'));
+ok('Zwei Schritte stehen dabei', document.querySelectorAll('#deskgate .dg-schritte li').length === 2);
+zeigeSperre(true);
+ok('Die Sperre stellt den Schriftzug auf ihre Buehne', msBuehne().id === 'deskgate');
+ok('Dort ist er zu sehen', msSichtbar() === true);
+ok('Das Maennchen steht darin',
+   (document.querySelector('#deskgate .ms-logo img').getAttribute('src') || '').indexOf('data:image/webp') === 0);
+var dgK = msBau('MOJI');
+ok('Gebaut wird auf der Seite am Rechner',
+   dgK.length === 4 && dgK[0].parentNode === document.querySelector('#deskgate .ms-wort'));
+ok('Und nicht am Einstieg', document.getElementById('ms-wort') !== dgK[0].parentNode);
+msWackeln();
+ok('Das Maennchen dort wackelt', document.querySelector('#deskgate .ms-logo').classList.contains('wackelt'));
+zeigeSperre(false);
+ok('Zurueck aufs Handymass: die Seite geht', !document.body.classList.contains('nurhandy'));
+ok('Und die Schleife dort ruht oder zieht an den Einstieg',
+   _msAus === true || msBuehne().id === 'lg-start');
+msStart(document.getElementById('lg-start')); msStop();
+ok('Der Einstieg bekommt seine Buehne zurueck', msBuehne().id === 'lg-start');
+
 /* ── 16 · Hinunterschieben zum Schliessen ── */
 ok('Griff im Adressblatt', !!document.querySelector('#lg-mailstep .sheet-grab .grip'));
 ok('Griff im Codeblatt',   !!document.querySelector('#lg-codestep .sheet-grab .grip'));
@@ -722,6 +755,26 @@ roh('Das Maennchen zieht sich bei der Uebergabe rasch zusammen',
     && /#splash\[data-uebergabe\] \.mark-wrap\{ animation:uebergabeMark \.34s/.test(HTML));
 roh('Ruhige Geraete bekommen nichts davon',
     /#za-inhalt > \.za-wahl > button, #za-inhalt > \.za-tage > button,\s*\n\s*#v-zeitassi\.on \.za-moji\{ animation:none \}/.test(HTML));
+
+/* ─── 27.11.2026: die Seite am Rechner ─── */
+roh('Kein festes Nachtblau mehr', !/#deskgate\{[^}]*#070B1E/.test(HTML));
+roh('Der Code zeichnet fest in Fast-Schwarz — nicht in --f-1, das im Hellen weiss ist',
+    (function(){
+      var a = HTML.indexOf('<div class="dg-qr">'), b = HTML.indexOf('</svg>', a);
+      var qr = HTML.slice(a, b);
+      return a > -1 && qr.indexOf('fill="#140B20"') > -1 && qr.indexOf('var(--f-1)') === -1;
+    })());
+roh('Unter der Seite bleiben nur Wolken, Korn und der Deckel',
+    /body\.nurhandy > :not\(#deskgate\):not\(\.bg\):not\(\.grain\):not\(\.fassungsdeckel\):not\(script\)\{display:none!important\}/.test(HTML));
+roh('Die Karte steigt herauf wie alles, was in MOJI oeffnet',
+    /@keyframes dgKarte\{from\{opacity:0;transform:translateY\(30px\) scale\(\.96\)\}\}/.test(HTML));
+roh('Der Code schwebt ueber translate', /@keyframes dgSchweben\{to\{translate:0 -5px\}\}/.test(HTML));
+roh('Ruhige Geraete: keine Bewegung, keine Scannerlinie',
+    /\.dg-h,\.dg-slogan,\.dg-karte,\.dg-schritte li,\.dg-by,\.dg-qr\{animation:none\}\s*\n\s*\.dg-scan\{display:none\}/.test(HTML));
+roh('Eine aeltere Schleife tritt ab, wenn die Buehne wechselt',
+    /const meine = \+\+_msLauf;/.test(HTML) && /meine !== _msLauf/.test(HTML));
+roh('Der Schalter am Rechner schaltet wie der am Einstieg',
+    /\$\('#dg-fassung'\)\.addEventListener\('click', \(\) => \{\s*try\{ erscheinungUmschalten\(\); \}/.test(HTML));
 
 let schlecht = 0;
 console.log('');

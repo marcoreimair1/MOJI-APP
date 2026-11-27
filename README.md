@@ -57,6 +57,41 @@ Zugangsdaten im Block `CLOUD` arbeitet MOJI rein lokal, ganz ohne Konto.
 Bewusst nur für Hochformat am Handy gebaut. Am Rechner erscheint ein Hinweis; `?desktop=1`
 umgeht ihn für Tests.
 
+### Die Seite am Rechner *(neu gezeichnet am 27. November 2026)*
+
+Ist die kurze Fensterseite größer als 620 px und das Gerät kein Telefon oder Tablet
+(`darfRein()`), startet die App gar nicht — es steht nur `#deskgate` da. Diese Seite war
+beim Umbranden vergessen worden (Marco: *„am PC ist noch alles kaputt"*):
+
+| Was kaputt war | Woran es lag |
+|---|---|
+| Nachtblauer Grund in beiden Fassungen | fest `#070B1E` aus der Zeit vor dem Umbranden |
+| Überschrift und Erklärung unsichtbar | die Textfarben kamen aus der hellen Fassung — dunkel auf Nachtblau |
+| Der QR-Code war ein leeres weißes Feld | er zeichnete in `--f-1`, und das ist in der hellen Fassung Weiß |
+
+Jetzt spricht sie dieselbe Sprache wie der Einstieg am Handy:
+
+- **Grund:** die Farbwolken der App (`.bg`, `.grain`), Hell und Dunkel folgen der Fassung.
+  Unter der Seite wird alles andere ausgeblendet (`body.nurhandy > :not(#deskgate)…`) — wird
+  eine laufende App am Rechner größer gezogen, schauten sonst Leiste und Menü durch.
+- **Oben rechts** derselbe Schalter für Hell und Dunkel (`#dg-fassung`), er läuft über
+  `erscheinungUmschalten()` wie am Einstieg.
+- **In der Mitte der Schriftzug, der sich selbst schreibt** — dieselbe Schleife wie am
+  Einstieg (MOJI ↔ 文字, Männchen wackelt). `msStart()` nimmt dafür seit diesem Tag eine
+  **Bühne** (`#lg-start` oder `#deskgate`) und sucht darin nach Klassen statt IDs; jeder
+  Start bekommt eine Nummer (`_msLauf`), eine ältere Schleife tritt daran ab.
+- **Darunter eine Karte** wie die Schale am Einstieg, nur quer: links der Code auf weißer
+  Kachel (fest in Fast-Schwarz `#140B20` — ein Code braucht Kontrast, nicht die Farbe der
+  Fassung), über den langsam eine Lichtlinie in der Markenfarbe fährt wie ein Scanner;
+  rechts *MOJI ist fürs Handy gemacht*, zwei nummerierte Schritte (scannen, zum
+  Home-Bildschirm) und die Adresse. Unter 760 px Breite stellt sich die Karte hoch.
+- **Bewegung:** Zeile und Slogan steigen auf wie am Einstieg (`einRein`), die Karte steigt
+  herauf und wird voll (`dgKarte`), die Schritte folgen nacheinander, die Kachel schwebt
+  leise (`translate`). Mit *prefers-reduced-motion* steht alles still, die Scannerlinie fällt
+  weg.
+
+Die Wortmarke `#dg-word` ist entfallen; der Schriftzug ersetzt sie.
+
 ---
 
 ## 2 · Anmelden
