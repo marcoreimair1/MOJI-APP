@@ -55,6 +55,37 @@ ok('Der Glanz traegt es als Maske',
    document.querySelector('#mark-glanz').style.getPropertyValue('--moji-maske').indexOf('data:image/webp') > -1);
 ok('Noch kein Ende gesetzt', !window.__introEnde, window.__introEnde);
 
+/* ── 3c · Weihnachtszeit (seit 01.12.2026) ──
+   Vom 1. Dezember bis zu den Heiligen Drei Koenigen, jedes Jahr. Die
+   Pruefungen nennen ihre Tage selbst, damit sie zu jeder Jahreszeit
+   dasselbe sagen — mittags, damit keine Zeitzone kippt. */
+ok('Die Weihnachtszeit beginnt am 1. Dezember',
+   weihnachtszeit(new Date(2026, 11, 1, 12)) && !weihnachtszeit(new Date(2026, 10, 30, 12)));
+ok('Und endet mit den Heiligen Drei Koenigen',
+   weihnachtszeit(new Date(2027, 0, 6, 12)) && !weihnachtszeit(new Date(2027, 0, 7, 12)));
+ok('Silvester und Neujahr gehoeren dazu',
+   weihnachtszeit(new Date(2026, 11, 31, 12)) && weihnachtszeit(new Date(2027, 0, 1, 12)));
+ok('Jedes Jahr wieder',
+   weihnachtszeit(new Date(2031, 11, 15, 12)) && !weihnachtszeit(new Date(2031, 6, 15, 12)));
+ok('Die Seite traegt den Vermerk genau dann',
+   document.body.classList.contains('weihnacht') === weihnachtszeit());
+ok('Die Muetze sitzt im Maennchen', !!document.querySelector('#splash .mark-logo .mark-muetze'));
+ok('Im selben Mass wie das Maennchen',
+   document.querySelector('#splash .mark-muetze').getAttribute('viewBox') === '0 0 578 473');
+ok('Muetze und Kette stehen im gesicherten Markup',
+   INTRO_HTML.indexOf('mark-muetze') > -1 && INTRO_HTML.indexOf('sp-lichter') > -1);
+var lkHost = document.createElement('div');
+lichterkette(lkHost);
+var lkGlas = lkHost.querySelectorAll('.lk-glas');
+ok('Die Lichterkette hat ihre Birnen', lkGlas.length >= 9, lkGlas.length);
+ok('In fuenf Farben, jede mit Hof', lkHost.querySelectorAll('radialGradient').length === 5);
+ok('Jede Birne kennt ihren Platz beim Angehen',
+   lkGlas.length > 0 && lkGlas[lkGlas.length - 1].parentNode.style.getPropertyValue('--i') === String(lkGlas.length - 1));
+ok('Ein Draht traegt sie', !!lkHost.querySelector('path.lk-draht'));
+ok('Es gibt eine Leinwand fuer den Schnee', !!document.getElementById('schnee'));
+ok('Ohne Zeichenflaeche schneit es nicht, und nichts bricht', schneeAn(true) === false && SCHNEE.an === false);
+ok('Ausserhalb des Kalenders schneit es nicht', (schneeAn(false), SCHNEE.an === false));
+
 /* ── 3b · Das Zeichen wartet, bis es wirklich dekodiert ist ──
    Direkt nach playIntro() steht die Huelle noch ohne Vermerk da — und
    damit unsichtbar. Frueher blendete sie nach fester Uhr auf und war
@@ -276,6 +307,17 @@ setTimeout(() => {
    ['Das Zeichen ist erst mit dem Vermerk zu sehen',
     /\.mark-wrap\{[\s\S]{0,220}opacity:0[\s\S]{0,220}\.mark-wrap\.da\{opacity:1/],
    ['Und es wartet auf das dekodierte Bild', /bild\.decode \? bild\.decode\(\)/],
+   /* ─── 01.12.2026: Weihnachtszeit ─── */
+   ['Die Muetze erscheint nur in der Weihnachtszeit', /body\.weihnacht \.mark-muetze\{display:block\}/],
+   ['Die Lichterkette ebenso', /body\.weihnacht \.sp-lichter\{display:block\}/],
+   ['Die Kette wird beim Start gebaut', /if\(weihnachtPruefen\(\)\) lichterkette\(\$\('#sp-lichter'\)\);/],
+   ['Es schneit nur im Kalender', /schneeAn\(id === 'v-cal'\)/],
+   ['Waehrend des Vorspanns schneit es nicht', /body\.locked #schnee\{opacity:0\}/],
+   ['Der Schnee liegt unter Leiste, Menue und Blaettern', /#schnee\{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;/],
+   ['Der Schnee kennt alle drei Fassungsbloecke', (roh) => (roh.match(/--schnee:/g) || []).length === 3],
+   ['Ruhige Geraete: kein Fallen, kein Funkeln, kein Schnee',
+    /\.mark-wrap\.da \.mark-muetze, \.sp-lichter\{animation:none\}[\s\S]{0,140}#schnee\{display:none\}/],
+   ['Im Hintergrund faellt kein Schnee', /if\(document\.hidden\)\{ schneeAn\(false\); return; \}/],
    /* ─── 20.09.2026: Milchglas ohne Schliere ──────────────────────
       Ein Verlauf im Grund und ein ueberall gleich starker
       Weichzeichner passen nicht zusammen: unten sieht man durch eine

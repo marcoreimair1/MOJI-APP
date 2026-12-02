@@ -1128,6 +1128,35 @@ lagen in einem Blatt, das man erst antippen musste. Jetzt steht alles offen in d
   „Sonstiges" abgeschnitten. So seit Marcos zweiter Rückmeldung am 27.09.2026; davor wechselte
   die Anordnung mit der Zahl der Arten.
 
+### Weihnachtszeit *(seit 1. Dezember 2026)*
+
+Jedes Jahr vom **1. Dezember bis zu den Heiligen Drei Königen** (6. Jänner, einschließlich)
+trägt die App ein wenig Weihnachten — auf Marcos Wunsch. Entschieden wird nach der Uhr des
+Geräts (`weihnachtszeit()`), `body.weihnacht` schaltet alles ein. Wer MOJI über Mitternacht
+offen hat, bekommt den Wechsel beim nächsten Zurückkommen mit (`visibilitychange`). Zum Prüfen:
+`?weihnacht=1` erzwingt sie, `?weihnacht=0` schaltet sie ab.
+
+- **Am Ladebildschirm trägt das Männchen eine Wintermütze** — rote Bommelmütze mit weißem
+  Strickrand, leicht schräg. Sie liegt als SVG (`.mark-muetze`) im selben Maß wie das Bild
+  (578 × 473) über dem Männchen, fällt kurz nach ihm herab und setzt mit einem kleinen
+  Nachfedern auf. Sie geht mit, wenn das Männchen schwebt oder bei der Übergabe an den Gruß
+  kleiner wird.
+- **Oben hängt eine Lichterkette** (`#sp-lichter`, gebaut in `lichterkette()`): ein Draht in
+  Bögen, etwa alle 150 px einer, je drei Birnen daran in fünf Farben. Sie gehen beim Start von
+  links nach rechts an und funkeln danach jede in ihrem eigenen Takt.
+- **Im Kalender schneit es leise** (`#schnee`, `schneeAn()`): eine Leinwand über der App,
+  unter Leiste, Menü und Blättern, etwa eine Flocke je 11 000 px² (am Handy um die 28).
+  Größere Flocken fallen schneller, alle pendeln leicht. Im Dunkeln sind sie weiß, im Hellen
+  lavendel mit weißem Schimmer — Weiß allein verschwand dort (`--schnee`, `--schnee-hof`, in
+  allen drei Fassungsblöcken). Es schneit nur, solange der Kalender zu sehen ist, die Seite
+  vorn liegt und der Vorspann weg ist (`body.locked #schnee{opacity:0}` — der Vorspann ist
+  durchsichtig, sonst schaute der Schnee durch).
+- **Weniger Bewegung** (*prefers-reduced-motion*): Mütze und Kette stehen still da, die
+  Birnen leuchten ohne Funkeln, Schnee gibt es keinen.
+
+Nicht dabei, bewusst: der Einstieg, die Seite am Rechner und der Gruß — Marco wollte die Mütze
+am Ladebildschirm.
+
 ### Vorspann, Gruß und Abschied neu gezeichnet *(11. November 2026)*
 
 Marco: *„schaut nicht sauber aus"* — Start, Anmelden, Abmelden, überall wo das Profilbild dabei
