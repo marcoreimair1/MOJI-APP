@@ -87,6 +87,19 @@ _vonMenu = true;
 zurueckInsMenu();
 ok('Menue steht im selben Zug wieder', m.classList.contains('on'));
 ok('Und ist als "sofort" gekennzeichnet', m.classList.contains('sofort'));
+/* Karten und Postfach liegen nur ueber dem Menue. Bis 26.12.2026 baute es
+   sich beim Zurueckgehen trotzdem neu auf und lud sichtbar nach. */
+(function(){
+  var neu = 0, altM = malMenuStand; malMenuStand = function(){ neu++; altM(); };
+  m.classList.remove('sofort'); _vonMenu = true;
+  zurueckInsMenu();
+  ok('Steht das Menue noch da, bleibt es unberuehrt', neu === 0 && !m.classList.contains('sofort') && m.classList.contains('on'), neu);
+  ok('Und der Merker ist verbraucht', _vonMenu === false);
+  m.classList.remove('on'); _vonMenu = true;
+  zurueckInsMenu();
+  ok('War es weg, kommt es frisch', neu === 1 && m.classList.contains('on'), neu);
+  malMenuStand = altM;
+})();
 
 /* ── 3 · Schieberegler an den Zeilen, die einen Zustand haben ──
    Erscheinungsbild ist seit dem 21. September 2026 keine Zeile mehr,
@@ -483,9 +496,10 @@ window.__WEITER = function(){
   ok('Im Tagekonto halbe Tage: 5 Wochen sind 30 Tage',
      document.querySelector('#k-ur-rad .rad-roll i.on').textContent === '30 Tage',
      document.querySelector('#k-ur-rad .rad-roll i.on').textContent);
-  ok('Und die Kachel zaehlt Tage', document.getElementById('k-ur-einh').textContent === 'Tage offen');
+  ok('Und die Karte zaehlt Tage', document.getElementById('k-ur-einh').textContent === 'Tage Urlaub');
+  ok('Im Satz darunter stehen die Stunden', document.getElementById('k-ur-sub').textContent === 'Noch offen, das sind 220 h.', document.getElementById('k-ur-sub').textContent);
   kontenFrei(false); ME.konten.modus = 'stunden'; malKonten(false);
-  ok('Im Stundenkonto zaehlt sie Stunden', document.getElementById('k-ur-einh').textContent === 'h offen');
+  ok('Im Stundenkonto zaehlt sie Stunden', document.getElementById('k-ur-einh').textContent === 'h Urlaub');
   /* Der Schieber Stunden | Tage: nur die Anzeige, auch verschlossen. */
   var keinT = document.querySelector('#k-ur-einheit [data-kein="tage"]');
   var keinS = document.querySelector('#k-ur-einheit [data-kein="stunden"]');
@@ -495,7 +509,7 @@ window.__WEITER = function(){
   var topfVorher = ME.konten.topfW, gutVorher = ME.konten.gutJahrW;
   ME.konten.gutJahrW = new Date().getFullYear();
   keinT.click();
-  ok('Ein Tipp auf Tage zeigt Tage', document.getElementById('k-ur-einh').textContent === 'Tage offen'
+  ok('Ein Tipp auf Tage zeigt Tage', document.getElementById('k-ur-einh').textContent === 'Tage Urlaub'
      && keinT.classList.contains('on') && keinT.getAttribute('aria-pressed') === 'true',
      document.getElementById('k-ur-einh').textContent);
   ok('Und merkt es sich im Profil', ME.konten.anzeige === 'tage');
@@ -505,21 +519,64 @@ window.__WEITER = function(){
   ok('Das Rad laeuft dann in halben Tagen',
      /Tage$/.test(document.querySelector('#k-ur-rad .rad-roll i.on').textContent),
      document.querySelector('#k-ur-rad .rad-roll i.on').textContent);
+  /* Ein krummer Stand: das Rad beginnt beim naechsten halben Tag, und was
+     es danach zeigt, steht auch oben. */
+  kontenFrei(false); ME.konten.topfW = 5.0123; malKonten(false); kontenFrei(true);
+  var krumm = _kRad.ur, krIdx = function(v){ return krumm._werte.indexOf(v); };
+  ok('Krummer Stand: oben 30,1, das Rad beginnt bei 30 Tagen', fmtUT(kontenRechnen(ME).urlaub) === '30,1'
+     && document.querySelector('#k-ur-rad .rad-roll i.on').textContent === '30 Tage' && ME.konten.topfW === 5.0123,
+     fmtUT(kontenRechnen(ME).urlaub) + ' / ' + document.querySelector('#k-ur-rad .rad-roll i.on').textContent);
+  krumm._dreh(krIdx(31));
+  ok('Auf 31 gedreht sind es genau 31', Math.abs(kontenRechnen(ME).urlaub - 31) < 1e-9, kontenRechnen(ME).urlaub);
+  krumm._dreh(krIdx(30));
+  ok('Zurueck auf den Anfang ist exakt der krumme Topf', ME.konten.topfW === 5.0123, ME.konten.topfW);
+  ME.konten.topfW = topfVorher; malKonten(false);
   keinS.click();
   ok('Zurueck auf Stunden baut das Rad in Stunden',
      / h$/.test(document.querySelector('#k-ur-rad .rad-roll i.on').textContent),
      document.querySelector('#k-ur-rad .rad-roll i.on').textContent);
   kontenFrei(false);
-  ok('Wieder in Stunden', document.getElementById('k-ur-einh').textContent === 'h offen'
+  ok('Wieder in Stunden', document.getElementById('k-ur-einh').textContent === 'h Urlaub'
      && ME.konten.anzeige === 'stunden');
   ME.konten.gutJahrW = gutVorher; ME.konten.topfW = topfVorher;
   ok('Zusperren raeumt die Raeder wieder weg',
      document.querySelectorAll('#konten .rad').length === 0);
   /* Ein Tipp auf die Kachel weist aufs Schloss. */
-  document.querySelector('#konten .kbox').dispatchEvent(
+  document.querySelector('#konten .ukarte').dispatchEvent(
     new window.MouseEvent('click', { bubbles:true }));
   ok('Der Tipp ins Gesperrte stupst auch hier', kSchloss.classList.contains('stups'),
      kSchloss.className);
+
+  /* ── Zeit & Urlaub, neu am 26.12.2026 ── */
+  (function(){
+    var altE = ME.events, k0 = JSON.stringify(ME.konten), j = new Date().getFullYear();
+    var zeilen = function(){ return Array.from(document.querySelectorAll('#k-zeilen .uzeile')).map(function(x){ return x.firstChild.textContent + '=' + x.lastChild.textContent; }); };
+    ME.konten.gutJahrW = j; ME.konten.startJahr = j; ME.konten.topfW = 5; ME.konten.modus = 'tage'; ME.konten.anzeige = 'tage';
+    ME.konten.anspruchW = 5; ME.konten.zaStart = 0; ME.events = {};
+    malKonten(false);
+    ok('Ohne Eintraege steht da: noch nichts', zeilen()[0] === j + ' genommen=noch nichts', zeilen().join(' | '));
+    ok('Und was am 1. Jaenner dazukommt', zeilen().length === 2 && zeilen()[1] === 'Am 1. Jänner dazu=+30 Tage', zeilen().join(' | '));
+    ok('Zeitausgleich auf null ist ausgeglichen', document.getElementById('k-za-wort').textContent === 'Ausgeglichen'
+       && document.getElementById('k-za-bar').style.width === '0.00%' || parseFloat(document.getElementById('k-za-bar').style.width) === 0);
+    /* Der zweite Montag im Februar: naechstes Jahr, kein Feiertag. */
+    var mo = new Date(j + 1, 1, 8); while(mo.getDay() !== 1) mo.setDate(mo.getDate() + 1);
+    ME.events[key(j + 1, 1, mo.getDate())] = { t:'urlaub', scope:'full' };
+    malKonten(false);
+    ok('Urlaub im naechsten Jahr hat seine eigene Zeile', zeilen().indexOf((j + 1) + ' geplant=1 Tag') > 0, zeilen().join(' | '));
+    ok('Und wird heuer nicht abgezogen', Math.abs(ME.stand.urlaub - 30) < 1e-9, ME.stand.urlaub);
+    var a = urlaubAblauf(ME);
+    ok('Genommen, geplant und naechstes Jahr werden getrennt gezaehlt', a.weg === 0 && a.kommt === 0 && Math.abs(a.naechstes - 1 / 6) < 1e-9, JSON.stringify(a));
+    ME.konten.topfW = -.5; malKonten(false);
+    ok('Zu viel genommen steht als Satz da', document.getElementById('k-ur-sub').textContent === 'Zu viel genommen, das sind 22 h.'
+       && document.querySelector('.hzo[data-k=ur]').classList.contains('minus'), document.getElementById('k-ur-sub').textContent);
+    ME.konten.topfW = 5; ME.konten.zaStart = -13.75; malKonten(false);
+    var strahl = document.getElementById('k-za-bar');
+    ok('Minus waechst nach links', Math.abs(parseFloat(strahl.style.left) + parseFloat(strahl.style.width) - 50) < .02 && parseFloat(strahl.style.width) > 30, strahl.style.cssText);
+    ok('Und der Strahl reicht weit genug', document.getElementById('k-za-min').textContent === '−20 h' && document.getElementById('k-za-wort').textContent === 'Du bist im Minus');
+    ME.konten.zaStart = 6.5; malKonten(false);
+    ok('Plus nach rechts', strahl.style.left === '50.00%' || parseFloat(strahl.style.left) === 50, strahl.style.cssText);
+    ME.konten = JSON.parse(k0); ME.events = altE; malKonten(false);
+  })();
 
   /* ── Ein Zahlenrad kann man auch allein pruefen ── */
   var probe = radZahl(0, 2, 0.5, 1.5, v => v + ' x', function(){});
@@ -537,6 +594,20 @@ window.__WEITER = function(){
   uaSchloss.click();
   ok('Aufgesperrt', document.getElementById('uabox').classList.contains('frei'));
   ok('Und dort steht kein Rad', document.querySelectorAll('#uabox .rad').length === 0);
+  (function(){
+    var k0 = JSON.stringify(ME.konten), w = document.getElementById('ua-wochen');
+    var bild = function(){ return Array.from(w.children).map(function(x){ return x.classList.contains('leer') ? '-' : x.style.getPropertyValue('--voll'); }).join(' '); };
+    ME.konten.anspruchW = 5; malAnspruch();
+    ok('Fuenf Wochen sind fuenf volle Felder', bild() === '1.000 1.000 1.000 1.000 1.000', bild());
+    ok('Ohne Hinweis aufs Gesetz', document.getElementById('ua-min').hidden);
+    ME.konten.anspruchW = 3.5; malAnspruch();
+    ok('Dreieinhalb: eines halb, das fuenfte leer', bild() === '1.000 1.000 1.000 0.500 -', bild());
+    ok('Und der Hinweis steht da', !document.getElementById('ua-min').hidden && /mindestens 5 Wochen/.test(document.getElementById('ua-min').textContent));
+    ME.konten.anspruchW = 6; malAnspruch();
+    ok('Bei sechs kommt eines dazu', w.children.length === 6, w.children.length);
+    ok('Zwischen Minus und Plus steht der Schritt', document.getElementById('ua-stufe').textContent === '½ Woche');
+    ME.konten = JSON.parse(k0); malAnspruch();
+  })();
 
   /* ── Meine Firma und das Team ── */
   ok('Die Firmenkachel faengt zugeklappt an', document.getElementById('fi-zeilen').hidden);
@@ -814,40 +885,70 @@ window.__WEITER = function(){
      ME.post.filter(function(m){ return /^stufe-/.test(m.id); }).length === 1);
   ME.post = []; ME.gelesen = []; delete ME.auf;
 
-  /* ── Auf, zu, auf ──
-     Der Rueckflug haelt seinen Endzustand fest, sonst blitzten die
-     Karten beim Schliessen wieder auf. Blieb er danach liegen, gewann
-     er nach dem naechsten Hinflug wieder — Deckkraft 0, die Karten
-     waren beim zweiten Oeffnen weg. jsdom rechnet keine Animationen,
-     also wird animate() hier nachgebaut: geprueft wird, dass vor jedem
-     Flug abgeraeumt wird und am Ende nichts Fertiges liegen bleibt. */
+  /* ── Die Karte fliegt ──
+     Seit 26.12.2026 hebt der Ausweis im Menue ab, dreht sich und liegt
+     als Sammelkarte in der Mitte; zurueck denselben Weg. jsdom rechnet
+     keine Animationen, also wird animate() nachgebaut und mitgelesen. */
   (function(){
-    var alle = [];
-    Element.prototype.animate = function(kf, opt){
-      var a = { weg:false, fill:(opt && opt.fill) || 'none',
-                cancel:function(){ this.weg = true; } };
-      this.__an = (this.__an || []).concat(a);
-      alle.push(a);
-      return a;
-    };
-    Element.prototype.getAnimations = function(){
-      return (this.__an || []).filter(function(a){ return !a.weg; });
-    };
-    var kiste = document.querySelector('.mkv-in');
-    var b = document.querySelector('#mkv');
-    /* Der Timer beim Schliessen raeumt selbst auf — hier wird der
-       haertere Fall gespielt: gleich wieder aufgemacht, bevor er
-       feuert. Genau so kam es vor. */
-    for(var runde = 0; runde < 3; runde++){
-      karteAuf(); karteZu(); b.classList.remove('on', 'weg');
-    }
-    karteAuf();
-    var offen = kiste.getAnimations();
-    ok('Vier Fluege, jeder raeumt den vorigen ab', alle.length === 7, alle.length);
-    ok('Nach dem Oeffnen laeuft genau einer', offen.length === 1, offen.length);
-    ok('Und keiner haelt mehr einen alten Endzustand fest',
-       offen.every(function(a){ return a.fill !== 'both'; }));
+    var fluege = [], q = { left:14, top:60, width:362, height:240 }, z = { left:45, top:140, width:300, height:510 };
+    var P = window.HTMLElement.prototype;
+    var ow = Object.getOwnPropertyDescriptor(P, 'offsetWidth'), oh = Object.getOwnPropertyDescriptor(P, 'offsetHeight');
+    Object.defineProperty(P, 'offsetWidth',  { configurable:true, get:function(){ return this.classList.contains('kt') ? z.width : 0; } });
+    Object.defineProperty(P, 'offsetHeight', { configurable:true, get:function(){ return this.classList.contains('kt') ? z.height : 0; } });
+    Object.defineProperty(document, 'hidden', { configurable:true, value:false });
+    var gb = window.Element.prototype.getBoundingClientRect;
+    window.Element.prototype.getBoundingClientRect = function(){
+      return this.id === 'mausweis' ? q : this.classList.contains('kt') ? z : gb.call(this); };
+    window.Element.prototype.animate = function(bilder, wie){ var f = { el:this, bilder:bilder, wie:wie }; fluege.push(f); return f; };
+    window.Element.prototype.getAnimations = function(){ return []; };
+    var b = document.querySelector('#mkv'), menue = document.querySelector('#menu'), ausweis = document.querySelector('#mausweis');
+    var schichten = function(){ return document.querySelectorAll('.kflug').length; };
+    if(!menue.classList.contains('on')) menuAuf();
+    if(b.classList.contains('on')){ karteZu(); kfEnde(); }
+    fluege.length = 0;
+
+    document.querySelector('#ma-auf').click();
+    ok('Zwei Seiten fliegen: der Ausweis und die Sammelkarte', fluege.length === 2 && schichten() === 1, fluege.length);
+    var vorne = fluege[0].bilder, hinten = fluege[1].bilder, mitte = function(r){ return 'translate(' + (r.left + r.width / 2).toFixed(2) + 'px,' + (r.top + r.height / 2).toFixed(2) + 'px)'; };
+    ok('Sie hebt genau dort ab, wo der Ausweis liegt',
+       vorne[0].transform.indexOf(mitte(q)) === 0 && /rotateY[(]0[.]00deg[)] scale[(]1[.]0000[)]$/.test(vorne[0].transform), vorne[0].transform);
+    var letztes = hinten[hinten.length - 1];
+    ok('Und landet genau auf der Karte im Stapel',
+       letztes.transform.indexOf(mitte(z)) === 0 && /rotateY[(]0[.]00deg[)] scale[(]1[.]0000[)]$/.test(letztes.transform), letztes.transform);
+    var wechsel = function(l){ return l.filter(function(x, i){ return i && x.opacity !== l[i - 1].opacity; }); };
+    ok('Die Seite wechselt genau einmal, beide im selben Augenblick',
+       wechsel(vorne).length === 1 && wechsel(hinten).length === 1 && wechsel(vorne)[0].offset === wechsel(hinten)[0].offset);
+    var winkel = function(x){ return Math.abs(parseFloat(x.transform.split('rotateY(')[1])); };
+    ok('Und zwar genau auf der Kante', Math.abs(winkel(wechsel(vorne)[0]) - 90) < .1, winkel(wechsel(vorne)[0]));
+    ok('Nie sind beide Seiten zugleich zu sehen', vorne.length === hinten.length
+       && vorne.every(function(x, i){ return x.opacity + hinten[i].opacity === 1; }));
+    ok('Das Abbild traegt keine doppelten Kennungen', !document.querySelector('.kflug [id]'));
+    ok('Der Ausweis im Menue ist solange fort', ausweis.classList.contains('fort'));
+
+    /* Mitten im Flug umgekehrt. */
+    fluege.length = 0;
     karteZu();
+    ok('Umgekehrt bleibt nur eine Schicht', schichten() === 1, schichten());
+    ok('Und das Menue steht noch', menue.classList.contains('on') && !menue.classList.contains('sofort'));
+    kfEnde();
+    ok('Am Ende ist alles weggeraeumt', schichten() === 0 && !b.classList.contains('on') && !b.classList.contains('geht')
+       && !b.classList.contains('flug') && !ausweis.classList.contains('fort'), b.className);
+
+    /* Der ganze Weg zurueck. */
+    karteAuf(); kfEnde();
+    ok('Gelandet liegt die echte Karte da', b.classList.contains('on') && b.classList.contains('da') && !b.classList.contains('flug') && schichten() === 0, b.className);
+    fluege.length = 0; _vonMenu = true; karteZu();
+    var ende = fluege[0].bilder[fluege[0].bilder.length - 1];
+    ok('Zurueck landet sie wieder auf dem Ausweis', ende.opacity === 1 && ende.transform.indexOf(mitte(q)) === 0
+       && /rotateY[(]0[.]00deg[)] scale[(]1[.]0000[)]$/.test(ende.transform), ende.transform);
+    ok('Und schneller als hin', fluege[0].wie.duration < 600, fluege[0].wie.duration);
+    kfEnde();
+    for(var runde = 0; runde < 4; runde++){ karteAuf(); karteZu(); }
+    kfEnde();
+    ok('Auch hastig auf und zu bleibt nichts liegen', schichten() === 0 && !b.classList.contains('on') && !ausweis.classList.contains('fort'));
+
+    window.Element.prototype.getBoundingClientRect = gb;
+    if(ow) Object.defineProperty(P, 'offsetWidth', ow); if(oh) Object.defineProperty(P, 'offsetHeight', oh);
   })();
   /* Im Fach steht bei jeder etwas anderes — das ist der einzige Teil,
      der wechselt. */
@@ -1273,7 +1374,10 @@ setTimeout(() => {
       14.09.2026 den Raedern gewichen. */
    ['Keine Stepper mehr bei den Staenden',  !/data-kstep/.test(roh)],
    ['Verschlossen bleibt der Anspruch lesbar',
-    /#uabox \.zabtn\{opacity:0;visibility:hidden/.test(roh) && !/#uabox \.zawert[^{]*\{[^}]*opacity/.test(roh)],
+    roh.indexOf('id="ua-wert"') < roh.indexOf('id="ua-einheit"') && /<div class="unur"><div><div class="ukarte ua-stell">/.test(roh)
+    && roh.includes('.unur{ display:grid; grid-template-rows:0fr; opacity:0; visibility:hidden;')],
+   ['Beim Zuklappen schliesst sich kein leerer Kasten', roh.includes('if(!auf && kontenOffen()){ _kRadT = setTimeout(leer, 440); return; }')
+    && roh.includes('.unur{ pointer-events:none }')],
    /* 25.12.2026: Beim Schliessen vergass das Menue die Persoenlichen
       Daten — beim naechsten Oeffnen stand man wieder darin. */
    ['Das Menue schliesst alle Unterseiten mit', (() => { const i = roh.indexOf('function menuZu(');
@@ -1532,10 +1636,9 @@ setTimeout(() => {
    /* Seit 27.09.2026 wird der echte Stapel nicht mehr durchgescrollt —
       er steht am Ziel, gefahren wird eine Schicht mit Abbildern. */
    ['Der echte Stapel wird nicht mehr durchgescrollt',
-    roh.includes('ktZeige(bis, false);                        /* der echte Stapel steht schon am Ziel */')
-    && !roh.includes('.kt-bahn.fliegt{')],
+    roh.includes('  ktZeige(n, false);\n  void b.offsetWidth;') && !roh.includes('ktFahrt') && !roh.includes('.kt-bahn.fliegt{')],
    ['Die Abbilder tragen keinen laufenden Glanz und keine Drehung',
-    roh.includes("c.classList.remove('vorn', 'um', 'stups', 'ankunft');")],
+    roh.includes("c.classList.remove('vorn', 'ankunft', 'fort');")],
    ['Und Titel und Punkte nur beim Wechsel',
     roh.includes('if(n === _ktVorne) return;     /* der Rest gilt nur beim Wechsel */')],
    ['Gerechnet wird einmal je Bild, nicht je Scroll-Ereignis',
@@ -1549,16 +1652,15 @@ setTimeout(() => {
     && roh.includes("k.style.setProperty('--rtief', mischSchwarz(rang(n).b, .26));")],
    /* Auf der aktuellen Karte bleibt fuer margin-top:auto am Fuss nichts
       uebrig — das Fach sass auf der Kante des Bandes. */
-   ['Das Fach haelt Abstand zum Band',
-    roh.includes('.kt-fach{ margin:13px 9px 15px;')],
+   ['Das Fach haelt Abstand zum Fuss',
+    roh.includes('.kt-fach{ margin:13px 5px 16px;')],
    /* Die Bahn schnitt den Kartenschatten mit overflow-y:hidden ab —
       eine harte Kante quer ueber die Ansicht. */
    ['Die Bahn laesst dem Schatten Platz',
     roh.includes('padding:10px calc((100% - var(--kb)) / 2) 48px;')],
-   ['Die Punktreihe sitzt unten, nicht dicht unter der Karte',
-    roh.includes('.mkv-in > .kt-zeile{margin-top:auto}')
-    && roh.includes('.mkv-in > .kt-punkte{margin-top:auto}')
-    && roh.includes('align-self:stretch;\n  max-height:100%;overflow-y:auto;')],
+   ['Die Karte richtet sich nach Breite und Hoehe des Schirms',
+    roh.includes('--kb:max(212px, min(78vw, 320px, calc(var(--bh, 100vh) - 360px - var(--oben))))}')
+    && roh.includes('@supports(height:100dvh){ .mkv{ --bh:100dvh } }')],
    /* Die Karte im Brief: dieselbe ktKarte() wie im Stapel, nur ohne
       Nachbarn — und mit min-width:0, weil ein Flex-Kind sonst die
       Breite seines Inhalts erzwingt (das Fach bricht nicht um). */
@@ -1666,7 +1768,7 @@ setTimeout(() => {
    /* Waehrend der Feier sagte die Titelzeile des Stapels dasselbe noch
       einmal und schob die Karte um 84 px nach unten. */
    ['Die Feier zeigt die Titelzeile nicht doppelt',
-    roh.includes('.mkv.feier .kt-zeile{ display:none }')
+    /\.mkv\.feier \.ukt\{ ?visibility:hidden/.test(roh)
     && roh.includes("b.classList.add('feier');")],
    ['Die Plakette traegt die Stufenfarbe, nicht Violett',
     roh.includes('background:var(--rd,#5C6A94);\n  box-shadow:0 0 24px -5px var(--rf,#8FA0C8);')],
@@ -1695,10 +1797,10 @@ setTimeout(() => {
     && /@keyframes ktGlanz\{/.test(roh)],
    ['Und kein Uebergang auf der Groesse, der dem Finger nachlaeuft',
     !/\.kt\{[\s\S]{0,420}transition:scale/.test(roh)],
-   ['Das Band sitzt unten und nimmt die Fassung auf',
-    /\.kt-fuss\{[\s\S]{0,240}margin-top:auto;[\s\S]{0,120}background:var\(--kt-band/.test(roh)
-    && /--kt-band:rgba\(255,255,255,\.20\);/.test(roh)
-    && /--kt-band:rgba\(148,142,164,\.20\);/.test(roh)],
+   ['Der Fuss sitzt unten und hat kein eigenes Band',
+    /\.kt-fuss\{[^}]*margin-top:auto \}/.test(roh) && !/\.kt-fuss\{[^}]*background/.test(roh) && !roh.includes('--kt-band')],
+   ['Auch das geteilte Bild kommt ohne Band aus',
+    !roh.includes("c.fillStyle = 'rgba(0,0,0,.34)'; c.fillRect(kx, byy, kb, band);") && roh.includes("c.fillText('Zeit gespart', hx + 34,")],
    ['Die Plakette traegt die Farbe der Stufe, kein Schwarz',
     /\.ma-lvl\{[\s\S]{0,200}background:var\(--rd, #5C6A94\);/.test(roh)],
    ['Weniger Bewegung laesst das Einrasten weg',
@@ -1720,8 +1822,8 @@ setTimeout(() => {
    ['Das Band im Kopf traegt die Farbe der Stufe',
     /\.ma-band\{[\s\S]{0,260}background:var\(--rd, #5C6A94\)/.test(roh)],
    ['Die Vorderseite fuellt die Karte ganz aus',
-    /\.kt-vorn\{ position:relative; flex:1; width:100%;/.test(roh)
-    && /\.kt-dreh\{ position:relative; flex:1; display:flex;/.test(roh)],
+    /\.kt-vorn\{ position:relative; flex:1; width:100%; min-width:0;/.test(roh)
+    && /\.kt-dreh\{ position:relative; flex:1; min-width:0; display:flex;/.test(roh)],
    ['Im Fach bricht nichts um',
     /\.kt-fach b\{[\s\S]{0,160}white-space:nowrap; flex:none \}/.test(roh)],
    /* Die Karten drehen sich beim Wischen leicht mit — das sagt, dass sie
@@ -1732,22 +1834,20 @@ setTimeout(() => {
    ['Waehrend des Wischens ohne Uebergang',
     /\.kt-bahn\.wischt \.kt-dreh\{ transition:none \}/.test(roh)
     && /bahn\.classList\.add\('wischt'\);/.test(roh)],
-   /* Das Aufschlagen war ein reines Aufblenden — die Karten standen
-      schlagartig in voller Groesse da. Jetzt fahren sie aus der Karte
-      im Menue heraus, gemessen aus beiden Rechtecken. */
-   ['Der Stapel faehrt aus der Menuekarte heraus',
-    roh.includes('function mkvFlug(auf){')
-    && roh.includes("const von = _vonMenu ? $('#mausweis') : null;")
-    && roh.includes('gr = Math.max(.55, Math.min(.96, q.width / z.width * .96));')],
-   ['Aufschlagen mit Expo-Kurve, Schliessen kuerzer',
-    roh.includes('const dauer = auf ? 620 : 300;')
-    && roh.includes("easing: auf ? 'cubic-bezier(.16,1,.3,1)' : 'cubic-bezier(.4,0,.72,.2)'")],
+   /* 26.12.2026: Der Ausweis selbst wird zur Sammelkarte. Vorher blendeten
+      Menue und Stapel uebereinander, dann fuhren alle Karten vorbei. Der
+      Flug selbst wird weiter oben mitgelesen, hier stehen die Regeln. */
+   ['Hin mit viel Auslauf, zurueck kuerzer',
+    roh.includes('const KF_AUF = 860, KF_ZU = 540;')
+    && roh.includes('const zeit = auf ? kurve(.36, 0, .16, 1) : kurve(.42, 0, .2, 1);')],
+   ['Umgekehrt geht es dort weiter, wo die Karte gerade ist', roh.includes('if(_kf){ p0 = _kf.wo();')],
+   ['Bewegt wird nur, was die Grafikkarte rechnet',
+    (() => { const i = roh.indexOf('function kartenFlug('), f = roh.slice(i, roh.indexOf('\n}\n', i));
+      return f.includes('opacity:') && f.includes('transform:') && !/(left|top|width|height|filter)\s*:\s*(l\.|p)/.test(f); })()],
    ['Wer Bewegung abgestellt hat, bekommt keine',
     roh.includes("try{ still = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}")],
    ['Beide Wege benutzen denselben Flug',
-    roh.includes('  mkvFlug(true);\n  ktBahnHorchen();')
-    && roh.includes('const dauer = mkvFlug(false);')
-    && roh.includes("}, dauer + 20);")],
+    roh.includes('  kartenFlug(true, () => {') && roh.includes('  kartenFlug(false, () => {')],
    ['Der Stapel blendet nicht mehr nur auf',
     !roh.includes('@keyframes mkvAuf')],
    /* Die Plakette sortierte sich mit z-index in den Kontext der
@@ -1766,53 +1866,31 @@ setTimeout(() => {
    ['Die letzte Zeile schwebt nicht mehr',
     roh.includes('.kt-zeilen div:last-child{ border-bottom:0 }')],
    ['Die Karten haben eine Kante',
-    roh.includes('box-shadow:inset 0 0 0 1px rgba(255,255,255,.13), 0 26px 56px -24px rgba(var(--s-schatten),.8) }')],
+    /\.kt-vorn, \.kt-rueck\{[^}]*box-shadow:inset 0 0 0 1px rgba\(255,255,255,\.\d+\), 0 26px 44px -20px/.test(roh)],
    ['Der Satz unten sitzt an einer Linie',
     roh.includes('.kt-hinweis{ margin-top:0; border-top:1px solid rgba(255,255,255,.16);')],
-   /* Wer die Karten aufmacht, faehrt von der ersten bis zu der, die
-      gerade gilt — das zeigt in einer Bewegung, dass es ein Stapel
-      ist und wo man darin steht. */
-   /* Seit 27.09.2026 dieselbe Fahrt wie im Jahresrueckblick: Abbilder
-      der Karten ueberlappend im Raum, langsam vorbei, die erreichten
-      mit Haken; der echte Stapel steht verdeckt am Ziel. */
-   ['Der Stapel faehrt von der ersten bis zur aktuellen',
-    roh.includes('function ktFahrt(bis, fertig){') && roh.includes('else ktFahrt(_ktZeig, stups);')
-    && !roh.includes('function ktFlug(')],
-   ['Gerechnet wie im Rueckblick: je Karte ein Stueck, hoechstens 6 s',
-    roh.includes('const KT_FAHRT_AB = 1300, KT_FAHRT_JE = 430;')
-    && roh.includes('return weit > 0 ? Math.min(6000, KT_FAHRT_AB + weit * KT_FAHRT_JE) : 0;')],
-   ['Langsam los, gleitend, sanft stehen', roh.includes('const zeit = kurve(.42, 0, .18, 1), dauer = ktFahrtDauer(weit);')],
-   ['Ueberlappend, schraeg und kleiner nach Abstand wie im Rueckblick',
-    roh.includes("const s = 1 - Math.min(a, 2.2) * .13, ry = Math.max(-42, Math.min(42, -off * 32));")
-    && roh.includes('const letzte = karten.length - 1, abstand = kb * .44;')],
-   ['Gefahren werden Abbilder, der echte Stapel steht verdeckt am Ziel',
-    roh.includes("c.classList.add('kt-abbild');") && roh.includes("bahn.classList.add('verdeckt');")
-    && roh.includes('.kt-bahn.verdeckt{ opacity:0 }')],
-   ['Die erreichten tragen ihren Haken von Anfang an',
-    roh.includes("if(n < echt) c.insertAdjacentHTML('beforeend', '<em class=\"kt-haken\">' + JR_HAKEN + '</em>');")],
-   ['Masse aus dem Layout, nicht aus dem verschobenen Bild', roh.includes('const kb = ziel.offsetWidth, oben = ziel.offsetTop;')],
-   ['Zugemacht mitten in der Fahrt, bleibt nichts liegen',
-    roh.includes("if(mkv && !mkv.classList.contains('on')){ schicht.remove(); aufraeumen(); return; }")],
-   ['Der Titel verschwimmt waehrend der Fahrt',
-    roh.includes('#mkv.fahrt .kt-zeile b{ opacity:.28; filter:blur(5px);')],
-   ['Angekommen geht ein Schein in der Stufenfarbe auf',
-    roh.includes('.kt.ankunft::before{ animation:ktSchein') && roh.includes('radial-gradient(circle,var(--rf,#9A85E8) 0,transparent 62%)') && roh.includes('.kt::before{ content:""; position:absolute; left:50%; top:46%; width:150%;')],
+   ['Keine Fahrt mehr durch alle Karten', !/ktFahrt|KT_FAHRT|kt-abbild|kt-haken/.test(roh)],
+   ['Der Grund deckt, das Menue scheint nicht durch',
+    /\.mkv-grund\{position:absolute;inset:0;opacity:0;background-color:var\(--mgh,var\(--ink\)\)/.test(roh)],
+   ['Und traegt die Farbe der Stufe, hell wie dunkel',
+    roh.includes(':root[data-theme="dark"] .mkv-grund{background-color:var(--mgd,var(--ink))}') && roh.includes('function ktGrund(')],
+   ['Waehrend des Flugs liegt die echte Karte verdeckt am Ziel',
+    /\.mkv\.flug \.kt-bahn \.kt\.vorn\{ ?visibility:hidden ?\}/.test(roh)],
+   ['Beim Zugehen nimmt der Stapel keinen Tipp mehr an', /\.mkv\.geht\{ ?pointer-events:none ?\}/.test(roh)],
+   ['Die Kartenansicht hat denselben Kopf wie die Unterseiten',
+    /id="mkv"[\s\S]{0,400}class="ukopf"[\s\S]{0,300}id="mk-zu"/.test(roh)],
+   ['Verschlossene Karten lassen sich nicht teilen', /#mk-teilen:disabled\{ ?opacity:0/.test(roh)],
+   ['Bilder in der Luft sind schon da', roh.includes("b.loading = 'eager'; b.decoding = 'sync';")],
    ['Und der Glanz laeuft sofort einmal darueber',
     roh.includes('.kt.vorn.ankunft .kt-glanz{ animation:ktGlanz 1.1s var(--ease-blend) 1 }')],
-   ['Weniger Bewegung: kein Schein, kein Sonderglanz',
-    roh.includes('.kt.ankunft::before, .kt.vorn.ankunft .kt-glanz{ animation:none }')],
-   ['Aus einem Brief heraus steht die Karte sofort da',
-    roh.includes('if(nr){ ktZeige(_ktZeig, false); stups(); }')],
-   /* Im Hintergrund feuert requestAnimationFrame nicht — dort bliebe
-      der Stapel sonst auf der ersten Karte stehen. */
+   ['Weniger Bewegung: kein Sonderglanz',
+    /prefers-reduced-motion:reduce\)\{[^@]*\.kt\.vorn\.ankunft \.kt-glanz[^@]*animation:none/.test(roh)],
+   /* Im Hintergrund steht die Uhr der Bewegungen still — dort bliebe die
+      Karte sonst in der Luft haengen. */
    ['Wer Bewegung abgestellt hat oder wegsieht, kommt gleich an',
-    roh.includes('if(weit < 1 || still || !bahn.clientWidth || document.hidden) return ende();')],
-   ['Und am Ziel wackelt sie gleich, nicht erst nach einer halben Sekunde',
-    roh.includes('animation:ktStups 1.5s .18s var(--ease-out) 1 }')],
+    roh.includes('if(!karte || !karte.animate || ruhigGestellt() || document.hidden){ fertig(); return; }')],
    ['Die Stufenkachel ist zweizeilig wie die anderen',
     roh.includes('<u>Profil<br>Level</u>')],
-   ['Beim Aufschlagen stupst die vordere Karte an',
-    /\.kt\.stups \.kt-dreh\{ animation:ktStups/.test(roh) && /@keyframes ktStups\{/.test(roh)],
    ['Die Obergrenze in normalize steht nicht als Zahl da',
     /if\(!\(av >= 1 && av <= AVATARE\)\) delete p\.avatar;/.test(roh)],
    ['Das zugeteilte Bild wird hinterlegt',

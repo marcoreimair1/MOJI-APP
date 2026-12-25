@@ -400,18 +400,18 @@ ok('anspruchWort in Tagen', anspruchWort(vEigen) === '28,5 Tage im Jahr (4,8 Woc
 /* Der Hinweis zum Anspruch nennt das gesetzliche Minimum, wenn es fehlt. */
 var meVor = ME;
 ME = probe({ anspruch:25 }); uaAuf(true);
-var hint = document.querySelector('#ua-hint');
+var hint = document.querySelector('#ua-hint'), gesetz = document.querySelector('#ua-min');
 ok('25 Tage bei 6 Diensttagen: Hinweis auf 5 Wochen = 30 Tage',
-   !!hint.querySelector('.uamin') && hint.textContent.indexOf('mindestens 5 Wochen') >= 0 && hint.textContent.indexOf('30 Tage oder 220,00 h') >= 0, hint.textContent);
+   !gesetz.hidden && gesetz.textContent.indexOf('mindestens 5 Wochen') >= 0 && gesetz.textContent.indexOf('30 Tage oder 220 h') >= 0, gesetz.textContent);
 ME.konten.anspruch = 30; malAnspruch();
-ok('30 Tage: kein Hinweis', !hint.querySelector('.uamin') && hint.textContent.indexOf('5 Wochen') >= 0, hint.textContent);
+ok('30 Tage: kein Hinweis', gesetz.hidden && !gesetz.textContent && hint.textContent.indexOf('5 Wochen') >= 0, hint.textContent);
 /* Drei Einheiten; der Wechsel nimmt denselben Anspruch mit, ueber die Wochen. */
 ME = probe({ anspruchW:5 }); uaAuf(true); uaFrei(true);
 var ein = function(e){ return document.querySelector('#ua-einheit [data-ue="' + e + '"]'); };
 ok('Drei Knoepfe: Wochen, Tage, Stunden', document.querySelectorAll('#ua-einheit button').length === 3 && ein('wochen').classList.contains('on'));
 ok('In Wochen: 5 Wochen, darunter 30 Tage oder 220 h', document.querySelector('#ua-wert').textContent === '5'
-   && document.querySelector('#ua-einh').textContent === 'Wochen' && hint.textContent.indexOf('sind das 30 Tage oder 220,00 h') >= 0, hint.textContent);
-ok('Und kein Hinweis aufs Minimum', !hint.querySelector('.uamin'));
+   && document.querySelector('#ua-einh').textContent === 'Wochen' && hint.textContent === 'Das sind 30 Tage oder 220 h bei 6 Diensttagen.', hint.textContent);
+ok('Und kein Hinweis aufs Minimum', gesetz.hidden);
 tipp(ein('tage'));
 ok('Wechsel zu Tagen: 30 Tage', ME.konten.anspruch === 30 && ME.konten.anspruchEinheit === 'tage' && !('anspruchW' in ME.konten)
    && document.querySelector('#ua-wert').textContent === '30');
@@ -422,7 +422,7 @@ ok('Zurueck zu Wochen: genau 5', ME.konten.anspruchW === 5, ME.konten.anspruchW)
 uaSchritt(1);
 ok('Plus in Wochen: eine halbe mehr', ME.konten.anspruchW === 5.5);
 uaSchritt(-1); uaSchritt(-1);
-ok('Unter 5 Wochen kommt der Hinweis', ME.konten.anspruchW === 4.5 && !!hint.querySelector('.uamin'));
+ok('Unter 5 Wochen kommt der Hinweis', ME.konten.anspruchW === 4.5 && !gesetz.hidden);
 uaFrei(false); uaAuf(false); ME = meVor;
 closeSheet();
 

@@ -820,23 +820,23 @@ statt auf den Kalender. Lädt die Seite gar nicht neu (das PDF lag nur darüber)
 so bekommt ein späterer echter Start wieder seinen Vorspann. `test-export.js` startet dafür zwei
 zusätzliche Instanzen, eine mit frischem und eine mit altem Vermerk.
 
-### Die Fahrt durch den Kartenstapel *(27. September 2026, zweite Fassung)*
+### Die Karte dreht sich auf *(26. Dezember 2026)*
 
-Tippt man im Profilmenü auf **Karten**, läuft dieselbe Fahrt wie im Stufen-Kapitel des
-Jahresrückblicks (`ktFahrt()`): die Karten stehen überlappend im Raum, schräg, kleiner und blasser
-je weiter von der Mitte, und wischen langsam vorbei — `kurve(.42, 0, .18, 1)`, Dauer
-`min(6000, 1300 + weit · 430)` ms (`ktFahrtDauer()`). Die erreichten tragen **von Anfang an**
-einen grünen Haken an der Ecke.
+Tippt man im Profilmenü auf **Karten**, hebt der Ausweis selbst ab, dreht sich einmal und liegt als
+Sammelkarte in der Mitte. *Zurück* geht denselben Weg rückwärts, und zwar mitten im Flug ebenso wie
+danach. Das macht `kartenFlug(auf, fertig)` mit zwei Seiten einer Karte: vorne ein Abbild des Ausweises
+aus dem Menü, hinten ein Abbild der aktuellen Karte (`KF_AUF` 860 ms, `KF_ZU` 540 ms).
 
-Der echte Stapel kann das nicht, seine Karten rasten nebeneinander ein. Gefahren wird deshalb eine
-Schicht mit **Abbildern** der echten Karten (`.kt-fahrt .kt-abbild`). Der echte Stapel steht
-dabei schon am Ziel und ist verdeckt (`.kt-bahn.verdeckt`); die letzte Karte landet genau auf
-seiner (nachgemessen: 0,3 px), dann übernimmt er unsichtbar. Gemessen wird mit `offsetWidth` /
-`offsetTop`, nicht mit `getBoundingClientRect` — die Kiste fährt gerade aus der Menükarte heraus.
-Der Abstand ist `0,44 ×` Kartenbreite statt `0,76` wie im Rückblick, weil die Karten hier fast
-so breit wie der Schirm sind. Vorher lief `ktFlug()`: der echte Stapel per `scrollLeft` in
-höchstens 1,35 s durchgezogen — zu schnell und flach. Der Titel verschwimmt weiter während der
-Fahrt, angekommen geht der Schein auf und die Karte stupst an.
+- **Eine Bewegung statt elf.** Bis dahin wischten zuerst alle Karten bis zur eigenen vorbei (`ktFahrt()`,
+  bis zu 6 Sekunden). Beim zweiten Mal war das nur noch Warten.
+- **Die Seiten wechseln genau an der Kante** (90°), per Deckkraft. `backface-visibility` allein ließ die
+  Rückseite durchscheinen.
+- **Der Grund ist die Stufenfarbe**, deckend (`.mkv-grund`), der Kopf derselbe wie auf jeder Unterseite.
+- **Das Menü bleibt dahinter stehen.** Beim Schließen baute `zurueckInsMenu()` es bisher neu auf, samt
+  Einlauf der Zeilen: Das sah aus, als würde die Seite neu laden. Steht es noch, wird es jetzt nicht mehr
+  angefasst. Das gilt auch für den Weg aus dem Postfach.
+- Mit *Bewegung reduzieren* blendet die Ansicht nur über.
+- Texte auf der Karte rechnen mit ihrer Breite (`--kb`), damit am 320er Schirm nichts abgeschnitten ist.
 
 ### Mehrere Tage eintragen *(27. September 2026, früher „Zeitraum eintragen")*
 
@@ -1715,7 +1715,10 @@ Kästen und einen anderen Umschalter. Jetzt gibt es jedes Teil genau einmal:
 | --- | --- | --- |
 | Kopf mit Pfeil und Titel, so hoch wie die Kopfleiste, klebt oben | `.ukopf` | alle Unterseiten |
 | Pille *Bearbeiten*, offen gefüllt | `.uschloss` | Dienstzeiten, Zeit & Urlaub, Urlaubsanspruch |
-| Karte wie um die Menüzeilen | `.ukarte`, `.kbox`, `#v-hours .card` | alle |
+| Karte wie um die Menüzeilen | `.ukarte`, `#v-hours .card` | alle |
+| Übersicht oben: große Zahl, ein Satz, MOJI | `.hzo` | Dienstzeiten, Zeit & Urlaub, Urlaubsanspruch |
+| Zeile, links der Name, rechts der Wert | `.uzeile` | Zeit & Urlaub, Urlaubsanspruch |
+| Klappt beim Bearbeiten auf / zu | `.unur` / `.uzu` | alle mit *Bearbeiten* |
 | Umschalter | `.useg` | Rhythmus, Wochen, Stunden/Tage, Einheit |
 | Leiste am Platz der Navigation | `.uleiste` | *Speichern*, bei den Dienstzeiten auch *Verwerfen* |
 
@@ -2199,14 +2202,9 @@ Die Regel steht auch **in der Datenbank** (`20260921060000_tee_wechselspiel.sql`
 allein wäre sie nur eine Bitte. `tee_senden()` gibt dafür ein Feld `wartet` zurück, damit die App
 den Grund nennen kann; weil sich der Rückgabetyp ändert, musste die alte Fassung erst weg.
 
-**Beim Aufschlagen fährt der Stapel durch.** Wer die Karten aufmacht, sieht zuerst die erste und
-fliegt dann an allen vorbei bis zu der, die gerade gilt; dort angekommen wackelt sie einmal, damit
-man merkt, dass sie eine Rückseite hat. Das zeigt in einer Bewegung, was sonst niemand sieht: dass
-es ein Stapel ist, dass er wächst, und wo man darin steht.
-
-Gerechnet statt `scrollTo({behavior:'smooth'})` — der Browser nimmt sich dafür dieselbe kurze Zeit,
-egal ob eine Karte oder elf dazwischenliegen, und über elf Karten wäre das ein Zucken. Hier dauert
-es je Karte ein Stück länger, höchstens 1 s.
+**Beim Aufschlagen fuhr der Stapel bis zum 26. Dezember 2026 durch**, von der ersten Karte bis zur
+eigenen. Seither dreht sich stattdessen der Ausweis auf, siehe *Die Karte dreht sich auf*. Was die Fahrt
+gelehrt hat, gilt beim Wischen weiter:
 
 **Die Fahrt ruckelte, und die Ursache lag nicht dort, wo man sie vermutet.** Drei Dinge zusammen:
 
@@ -2361,46 +2359,51 @@ Nummer der Platz.
 
 ### Zeitausgleich & Urlaubstage im Profilmenü
 
-Der Menüpunkt unter *Dienstzeiten bearbeiten* färbt das Menü — dieselbe Fläche wie bei den
-Profilbildern — und zeigt zwei Stände, die beim Öffnen hochzählen:
+Neu gestaltet am 26. Dezember 2026. Der **Urlaub** steht oben, weil danach am öftesten gefragt wird:
+die offenen Tage groß, darunter dasselbe in Stunden, ein Balken, daneben MOJI mit Sonnenbrille (Pose
+`sonne`). Darunter vier Zeilen, die zeigen, woher die Zahl kommt (`urlaubAblauf()`): dieses Jahr
+genommen, heuer noch geplant, nächstes Jahr geplant, und was am 1. Jänner dazukommt. Zeilen ohne Wert
+fehlen.
 
-- **Zeitausgleich**: alle `zeit`-Einträge zusammen (jahresübergreifend) plus `konten.zaStart`.
-  Grün bei plus, rot bei minus, in **Viertelstunden** zu stellen.
-- **Urlaubstage**: der **Topf** minus alle genommenen Tage seit `konten.startJahr`
-  (halbe Tage zählen 0,5), in **halben Tagen** zu stellen. Der Anspruch selbst wird im
-  eigenen Menüpunkt gepflegt.
+Der **Zeitausgleich** hat eine eigene Karte mit einem Strahl, dessen Null in der Mitte liegt: nach
+rechts grün, nach links rot, darunter *Du hast Zeit gut* oder *Du bist im Minus*. Er zählt alle
+`zeit`-Einträge zusammen (jahresübergreifend) plus `konten.zaStart`.
 
-Gestellt wird seit 14. September 2026 **am Rad**, mit denselben Walzen wie im Zeit-Assistenten
-— nur in den Stufen, die hierher gehören. Davor standen dort zwei kleine **+/−**-Knöpfe; von
-+0,00 auf +12,00 h waren das 48 Tipps.
+Gestellt wird **am Rad**, mit denselben Walzen wie im Zeit-Assistenten: Zeitausgleich in
+**Viertelstunden**, Urlaub in **halben Tagen** oder Viertelstunden. Beim Aufsperren klappen die Zeilen
+zu und die Räder auf.
 
 Und das Rad stellt den **Stand** ein, nicht den unsichtbaren Grundwert: was daraus für
 `konten.zaStart` bzw. `konten.topf` folgt, rechnet die App zurück — der Teil aus den Einträgen
 (`zaRoh`, `genommen`) ändert sich dabei ja nicht. Das Rad wird erst beim **Aufsperren** gebaut
 und beim Zusperren wieder abgeräumt: 801 Zeilen Zeitausgleich und 561 Zeilen Urlaub legt man
-niemandem hin, der nur nachsieht (gemessen: 118 ms für beide).
+niemandem hin, der nur nachsieht (gemessen: 118 ms für beide). Gedreht gilt genau die Zahl im Rad: Bei
+25,6 offenen Tagen beginnt es bei 25,5, und wer auf 26,5 dreht, hat 26,5. Zurück auf den Anfang stellt
+den alten Stand exakt wieder her.
 
 Rechts im Kopf sitzt dieselbe Pille **Bearbeiten** wie auf der Dienstzeiten-Seite, mit demselben Wink,
 wenn man ins Gesperrte tippt. Der alte gestrichelte Riegel
 (`.kschloss`) ist entfallen.
 
 **Urlaub in Stunden oder Tagen** (seit 2. November 2026, Wunsch aus dem Team: wer nicht weiß,
-wie viele Stunden ein Tag hat, kann mit *210 h offen* nichts anfangen). Rechts im Kopf der
-Urlaubskachel sitzt ein Schieber **Stunden | Tage**. Er ändert **nur die Anzeige**, nicht die
+wie viele Stunden ein Tag hat, kann mit *210 h offen* nichts anfangen). Unter der
+Übersicht sitzt ein Umschalter **Tage | Stunden**. Er ändert **nur die Anzeige**, nicht die
 Rechnung: das Konto läuft weiter in Urlaubswochen und zieht nach `konten.modus` ab (Vorgabe
 Stunden). Gemerkt wird die Wahl im Profil als `konten.anzeige` (`'stunden'` oder `'tage'`; fehlt
 sie, gilt die Einheit des Kontos — `urlaubInTagen()`). Sie gilt überall, wo der Urlaubsstand
-steht: Kachel, Rad (dann in halben Tagen), Urlaubsanspruch, Tagesblatt und Zeitraum. Weil sie
-nichts verstellt, liegt der Schieber nicht hinter dem Schloss. Die Tage sind die Urlaubswochen
+steht: Übersicht, Zeilen, Rad (dann in halben Tagen), Urlaubsanspruch, Tagesblatt und Zeitraum. Weil sie
+nichts verstellt, liegt der Umschalter nicht hinter dem Schloss. Die Tage sind die Urlaubswochen
 mal Diensttage pro Woche — bei 2 Wochen Rhythmus mit 6 und 5 Diensttagen also 5,5 je Woche,
 5 Wochen sind dann 27,5 Tage. Der Zeitausgleich bleibt in Stunden.
 
 ### Urlaubsanspruch
 
 Eigener Punkt im Profilmenü, mit demselben Schloss. **Kein Rad**: das ist eine Zahl im Jahr,
-keine Uhrzeit, und sie ändert sich vielleicht einmal im Arbeitsleben. Verschlossen steht sie groß und
-allein da; aufgesperrt kommen Minus, Plus und die Einheit dazu. Darunter ein Satz, was das bei deinem
-Dienstplan heißt, und zwei Zeilen: *Noch offen* und *Nächste Gutschrift*.
+keine Uhrzeit, und sie ändert sich vielleicht einmal im Arbeitsleben. Seit 26. Dezember 2026 steht sie
+oben in der Übersicht, mit einem Satz, was das bei deinem Dienstplan heißt, und MOJI mit dem Kalender.
+Darunter **ein Feld je Urlaubswoche** (`#ua-wochen`, halbe Wochen halb gefüllt) und zwei Zeilen: *Noch
+offen* und *Kommt wieder dazu*. Aufgesperrt kommen Einheit, Minus und Plus dazu; zwischen den Knöpfen
+steht, wie viel ein Druck ändert. Unter 5 Wochen erscheint der Hinweis auf das Gesetz.
 
 Der Jahresanspruch lässt sich in **Tagen oder Stunden** eintragen; Stunden werden über die
 durchschnittlichen Stunden eines Diensttages aus dem Dienstplan in Tage umgerechnet
@@ -3985,6 +3988,10 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **Karte, Zeit & Urlaub, Urlaubsanspruch** (26. Dezember 2026): Der Ausweis dreht sich zur Karte auf und
+  wieder zurück, statt durch alle Karten zu fahren, und das Menü baut sich danach nicht mehr neu auf. Beide
+  Urlaubsseiten haben Übersicht, Zeilen und MOJI wie die Dienstzeiten. Nebenbei: Das Urlaubsrad stellt genau
+  die Zahl ein, die es zeigt. 2501 Prüfungen in 18 Reihen
 - **Einstellungen neu geordnet** (25. Dezember 2026): Alle Unterseiten teilen sich Kopf, Karten, Umschalter
   und Speichern-Leiste, die Dienstzeiten bekommen Wochenzahl und Zeitstrahl, die Karte im Menü ist im
   Dunkeln dunkel. Nebenbei: Menü öffnete in *Persönliche Daten*, Urlaubsanspruch ging ohne *Speichern*
