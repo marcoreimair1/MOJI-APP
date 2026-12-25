@@ -1224,6 +1224,44 @@ body.menuauf #avatar{transform:scale(.92)}
 .menu-card.uaauf #uabox{opacity:1;visibility:visible;transform:none}
 .menu-card.uaauf .mbody > :not(#uabox){opacity:0;pointer-events:none}
 .menu-card.uaauf .kbox{animation:kIn .5s var(--ease-out) both}
+/* ─── MOJI als App ────────────────────────────────────────────────
+   Oben ein Stueck Home-Bildschirm, auf dem MOJI landet, darunter die
+   Schritte mit genau den Zeichen, die man gleich im Browser sucht. */
+.menu-card.hbauf #hbbox{opacity:1;visibility:visible;transform:none}
+.menu-card.hbauf .mbody > :not(#hbbox){opacity:0;pointer-events:none}
+.hb-schirm{display:flex;justify-content:center;gap:16px;padding:26px 0 40px}
+.hb-schirm i,.hb-schirm img{display:block;width:62px;height:62px;border-radius:17px}
+.hb-schirm i{background:rgba(var(--tx-rgb),.07)}
+.hb-moji{position:relative}
+.hb-moji img{box-shadow:0 10px 24px -10px rgba(74,24,120,.5)}
+.hb-moji b{position:absolute;left:50%;top:70px;translate:-50% 0;font-size:12px;font-weight:600;color:var(--tx-2)}
+.menu-card.hbauf .hb-moji img{animation:hbLandet .72s .16s var(--ease-out) both}
+.menu-card.hbauf .hb-moji b{animation:hbDa .3s .62s var(--ease-blend) both}
+.menu-card.hbauf .hb-schritte > *{animation:kIn .46s var(--ease-out) both;animation-delay:calc(.12s + var(--n,0)*50ms)}
+@keyframes hbLandet{
+  0%{opacity:0;transform:translateY(-54px) scale(1.18)}
+  52%{opacity:1;transform:translateY(0) scale(1.09,.88)}
+  76%{transform:translateY(-3px) scale(.97,1.04)}
+  100%{opacity:1;transform:none}
+}
+@keyframes hbDa{from{opacity:0}}
+.hb-h{margin:0;text-align:center;font-family:var(--font-dis);font-weight:400;font-size:25px;letter-spacing:-.02em}
+.hb-s{margin:-4px auto 8px;max-width:30ch;text-align:center;font-size:14px;line-height:1.5;color:var(--tx-2);text-wrap:balance}
+/* Sieht aus wie .mgruppe, darf aber nicht so heissen: Gruppen ohne
+   Menuezeile blendet leereAusblenden() aus. */
+.hb-schritte{width:100%;max-width:520px;margin:0 auto;padding:0;list-style:none;box-sizing:border-box;
+  border-radius:var(--r-m);background:var(--karte);border:1px solid var(--karte-rand);box-shadow:var(--karte-schatten)}
+.hb-schritte li{display:flex;align-items:center;gap:13px;padding:13px 14px;border-bottom:1px solid var(--line-2)}
+.hb-schritte li:last-child{border-bottom:none}
+.hb-schritte svg{flex:none;width:36px;height:36px;padding:8px;box-sizing:border-box;border-radius:12px;
+  background:rgba(var(--marke-rgb),.13);color:var(--butter)}
+.hb-schritte b{display:block;font-size:14.5px;font-weight:600;line-height:1.3;color:var(--tx)}
+.hb-schritte small{display:block;margin-top:1px;font-size:12px;line-height:1.4;color:var(--tx-2)}
+#hb-knopf{width:100%;max-width:520px;margin:0 auto}
+#hb-knopf[hidden],#hb-schritte[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){
+  .menu-card.hbauf .hb-moji img,.menu-card.hbauf .hb-moji b,.menu-card.hbauf .hb-schritte > *{animation:none}
+}
 /* Tage oder Stunden — zwei Knöpfe, einer davon leuchtet. */
 .uaein{display:flex;gap:8px;margin:12px 0 11px}
 .uaein button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid var(--line-2);
@@ -5235,7 +5273,7 @@ section#v-onboard.on > #ob-nav{margin-top:auto}
    durch das Loeschen-Fenster. Solange eine Flaeche offen ist, hebt
    sich deshalb .mbody als Ganzes. */
 .menu-card.avauf .mbody, .menu-card.kauf .mbody, .menu-card.dtauf .mbody,
-.menu-card.uaauf .mbody,
+.menu-card.uaauf .mbody, .menu-card.hbauf .mbody,
 .menu-card.rauf .mbody, .menu-card.dlauf .mbody{ z-index:6 }
 
 /* Der Zurück-Pfeil sass im Nichts. Jetzt sitzt er dort, wo im Menü der
@@ -7049,6 +7087,16 @@ body.blattoffen #lg-start{ transform:scale(.93); opacity:.5 }
         </button>
       </div>
 
+      <!-- MOJI als App: wie es auf den Home-Bildschirm kommt. -->
+      <div class="konten" id="hbbox" role="group" aria-label="MOJI als App">
+        <button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="hb-schirm" aria-hidden="true"><i></i><i></i><span class="hb-moji"><img src="icon-180.png" alt="" width="62" height="62"><b>MOJI</b></span><i></i></div>
+        <h3 class="hb-h">MOJI als App</h3>
+        <p class="hb-s">Vom Home-Bildschirm öffnen, ganz ohne Browserleiste.</p>
+        <ol class="hb-schritte" id="hb-schritte"></ol>
+        <button class="btn btn-p" id="hb-knopf" type="button" hidden>Zum Home-Bildschirm</button>
+      </div>
+
       <!-- Profil löschen: alles im Menü, in derselben blauen Fläche. -->
       <div class="dlbox" id="dlbox" role="group" aria-label="Profil löschen">
         <button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -7097,6 +7145,11 @@ body.blattoffen #lg-start{ transform:scale(.93); opacity:.5 }
       <span class="miico" id="mi-pk-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12" r="3.8"/><path d="M11.3 12h9.4M16.8 12v3.3M20.3 12v2.3"/></svg></span>
       <span id="mi-pk-t">Passkey<small id="mi-pk-s">—</small></span>
       <span class="mischalter" aria-hidden="true"></span>
+    </button>
+    <!-- Verschwindet, sobald MOJI selbst als App laeuft (malHomeApp). -->
+    <button class="mi" data-act="homeapp" id="mi-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4.6"/><path d="M12 8.6v6.8M8.6 12h6.8"/></svg>
+      MOJI als App
     </button>
         <button class="mi" data-act="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 12H4M8 8l-4 4 4 4M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4"/></svg>Abmelden</button>
     
@@ -7648,7 +7701,7 @@ function toast(msg, bleib){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-25-2200';
+const APP_STAND = '2026-12-25-2230';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -14986,6 +15039,83 @@ function kontenAuf(an){
   kontenFrei(false);              /* immer gesperrt beginnen */
   if(auf) malKonten(true);
 }
+/* ─── MOJI als App ────────────────────────────────────────────────────
+   Chrome und Edge melden sich mit beforeinstallprompt und bieten dann
+   einen echten Knopf. Safari kann das nicht, dort hilft nur der Weg zu
+   Fuss, und der sieht je Fassung anders aus (iOS 27.3 und 18.6 im
+   Simulator nachgegangen, iOS 26 nach Apples Handbuch, 25.12.2026):
+     bis 18   Teilen steht in der Leiste
+     26       erst die drei Punkte, darin Teilen
+     27       erst das Seitenmenue in der Adresszeile, darin Teilen
+   Die Fassung steht in „Version/27", nicht in „iPhone OS": das friert
+   Safari seit iOS 26 bei 18 ein. */
+let _installFrage = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _installFrage = e; malHomeApp(); });
+window.addEventListener('appinstalled', () => {
+  _installFrage = null; malHomeApp();
+  if(hbOffen()) hbAuf(false);
+  toast('MOJI liegt jetzt auf deinem Home-Bildschirm.');
+});
+const HB_ZEICHEN = {
+  zeilen:'<path d="M4 7h16M4 12h16M4 17h10"/>',
+  punkte:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/>',
+  hoch:'<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3.4"/>',
+  teilen:'<path d="M12 15V3.5M8 7l4-3.8L16 7"/><path d="M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7a1.5 1.5 0 0 0-1.5-1.5H16"/>',
+  plus:'<rect x="4" y="4" width="16" height="16" rx="4.6"/><path d="M12 8.6v6.8M8.6 12h6.8"/>',
+  laden:'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>',
+  haken:'<path d="M5 12.5 10 17.5 19 7"/>'
+};
+/* Der Weg fuer dieses Geraet als Liste [Zeichen, Schritt, Hinweis]. */
+function hbWeg(ua, mehrfinger){
+  const iphone = /iPhone|iPod/.test(ua);
+  if(!iphone && !/iPad/.test(ua) && !(/Macintosh/.test(ua) && mehrfinger > 1)) return [
+    ['hoch',  'Menü des Browsers öffnen', ''],
+    ['laden', 'Installieren', 'Oder „Zum Startbildschirm hinzufügen“'],
+    ['haken', 'Bestätigen', '']
+  ];
+  const v = +(ua.match(/Version\/([0-9]+)/) || [])[1] || 0;
+  const weg = [
+    ['teilen', 'Teilen', ''],
+    ['plus',   'Zum Home-Bildschirm', v >= 26 ? 'Nicht zu sehen? „Mehr anzeigen“' : 'Etwas weiter unten in der Liste'],
+    ['haken',  'Hinzufügen', 'Danach dort einmal neu anmelden']
+  ];
+  if(iphone && v >= 26) weg.unshift([v === 26 ? 'punkte' : 'zeilen', 'Menü neben der Adresse', '']);
+  return weg;
+}
+function malHomeApp(){
+  const mi = $('#mi-home'); if(!mi) return;
+  mi.style.display = alsHomeApp() ? 'none' : '';
+  const l = $('#hb-schritte'), b = $('#hb-knopf');
+  b.hidden = !_installFrage; l.hidden = !!_installFrage;
+  l.innerHTML = hbWeg(navigator.userAgent, navigator.maxTouchPoints || 0).map((z, i) =>
+    '<li style="--n:' + i + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + HB_ZEICHEN[z[0]] + '</svg><span><b>' + z[1] + '</b>' + (z[2] ? '<small>' + z[2] + '</small>' : '') + '</span></li>').join('');
+}
+/* Die Frage gilt genau einmal, danach braucht Chrome eine neue. */
+$('#hb-knopf').addEventListener('click', async () => {
+  const frage = _installFrage; if(!frage) return;
+  _installFrage = null;
+  try{ await frage.prompt(); await frage.userChoice; }catch(e){ console.warn(e); }
+  malHomeApp();
+});
+function hbOffen(){
+  const k = $('#menu .menu-card');
+  return !!(k && k.classList.contains('hbauf'));
+}
+function hbAuf(an){
+  const k = $('#menu .menu-card'); if(!k) return;
+  const auf = (an === undefined) ? !hbOffen() : !!an;
+  if(auf){
+    if(avOffen()) avWahl(false);
+    if(dtOffen()) dtAuf(false);
+    if(kontenOffen()) kontenAuf(false);
+    if(uaOffen()) uaAuf(false);
+    if(dlOffen()) dlZu(false);
+    malHomeApp();
+    $('#hbbox').scrollTop = 0;
+  }
+  k.classList.toggle('hbauf', auf);
+}
 /* Der Pfeil schließt die Fläche, in der er sitzt. */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-zurueck]'); if(!b) return;
@@ -14994,6 +15124,7 @@ document.addEventListener('click', e => {
   else if(dtOffen()) dtAuf(false);
   else if(kontenOffen()) kontenAuf(false);
   else if(uaOffen()) uaAuf(false);
+  else if(hbOffen()) hbAuf(false);
   else if(dlOffen()) dlZu();
 }, true);
 
@@ -15019,6 +15150,7 @@ document.addEventListener('click', e => {
     if(avOffen())      return { el: $('#avgrid'),  tun: () => avWahl(false) };
     if(kontenOffen())  return { el: $('#konten'),  tun: () => kontenAuf(false) };
     if(uaOffen())      return { el: $('#uabox'),   tun: () => uaAuf(false) };
+    if(hbOffen())      return { el: $('#hbbox'),   tun: () => hbAuf(false) };
     if(dlOffen())      return { el: $('#dlbox'),   tun: () => dlZu() };
     const k = $('#menu .menu-card');
     return k ? { el: k, tun: menuZu } : null;
@@ -17913,6 +18045,7 @@ function menuAuf(){
   m.classList.remove('zu');
   malRang();
   malErinnerung();
+  malHomeApp();
   m.classList.add('on');
   document.body.classList.add('menuauf');
   malLeiste();
@@ -17928,6 +18061,7 @@ function menuZu(ohneBlende){
     if(dtOffen()) dtAuf(false);
     if(kontenOffen()) kontenAuf(false);
     if(uaOffen()) uaAuf(false);
+    if(hbOffen()) hbAuf(false);
     if(dlOffen()) dlZu(false);
     clearTimeout(_menuZu);
     m.classList.remove('on','zu','sofort');
@@ -17939,6 +18073,7 @@ function menuZu(ohneBlende){
   if(avOffen()) avWahl(false);
   if(kontenOffen()) kontenAuf(false);
   if(uaOffen()) uaAuf(false);
+  if(hbOffen()) hbAuf(false);
   if(dlOffen()) dlZu(false);
   m.classList.add('zu');
   document.body.classList.remove('menuauf');
@@ -18047,6 +18182,7 @@ $('#menu').addEventListener('click', e => {
   if(b.dataset.act === 'daten'){ dtAuf(); return; }
   if(b.dataset.act === 'konten'){ kontenAuf(); return; }
   if(b.dataset.act === 'anspruch'){ uaAuf(); return; }
+  if(b.dataset.act === 'homeapp'){ hbAuf(); return; }
   if(b.dataset.act === 'erinnerung'){ erinUmschalten(); return; }
   /* Der Passkey trägt jetzt denselben Schieberegler wie die beiden
      Zeilen darüber — dann darf er sich auch gleich verhalten und das
@@ -19249,7 +19385,7 @@ $('#erin-ask-no').addEventListener('click', () => erinAskFertig(false));
        Symbol wird zur Kachel, Text bekommt Titel und Unterzeile,
        rechts ein Pfeil. Erinnerung und Passkey behalten ihre eigene
        Textzeile — dort steht ein Zustand, den die App selbst pflegt. */
-    const SUB = {"firma":"Dienstgeber und Zeichen","karte":"Stufe, Mitglied seit, teilen","hours":"Wochenplan und Wechsel mit Datum","konten":"Stand heute","anspruch":"Tage oder Stunden pro Jahr","logout":"Auf diesem Gerät abmelden","delete":"Profil und Konto entfernen"};
+    const SUB = {"firma":"Dienstgeber und Zeichen","karte":"Stufe, Mitglied seit, teilen","hours":"Wochenplan und Wechsel mit Datum","konten":"Stand heute","anspruch":"Tage oder Stunden pro Jahr","homeapp":"Auf den Home-Bildschirm legen","logout":"Auf diesem Gerät abmelden","delete":"Profil und Konto entfernen"};
     menu.querySelectorAll('.mi').forEach(mi => {
       const act = mi.dataset.act;
       if (!mi.querySelector('.miico')) {
@@ -19289,7 +19425,7 @@ $('#erin-ask-no').addEventListener('click', () => erinAskFertig(false));
        data-act="erscheinung" bleibt; er trifft jetzt die Kachel. */
 
     /* ─── Nach Themen gruppieren ─── */
-    const GRUPPEN = [{"titel":"Konto","punkte":["karte"]},{"titel":"Arbeitszeit","punkte":["hours","konten","anspruch"]},{"titel":"Einstellungen","punkte":["erinnerung","passkey"]},{"titel":"Sitzung","punkte":["logout","delete"]}];
+    const GRUPPEN = [{"titel":"Konto","punkte":["karte"]},{"titel":"Arbeitszeit","punkte":["hours","konten","anspruch"]},{"titel":"Einstellungen","punkte":["erinnerung","passkey","homeapp"]},{"titel":"Sitzung","punkte":["logout","delete"]}];
     const anker = menu.querySelector('.mi[data-act="hours"]');
     if (anker) {
       const heim = anker.parentNode;

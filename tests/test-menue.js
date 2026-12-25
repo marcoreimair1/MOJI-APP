@@ -161,6 +161,65 @@ ok('Wisch AUF dem Loeschen-Griff schliesst nicht', dlOffen());
 wisch(40, 900);
 ok('Wisch daneben schliesst schon', !dlOffen());
 
+/* ── 6b · MOJI als App: der Weg auf den Home-Bildschirm ──
+   Safari sieht je Fassung anders aus, darum zeigt die Seite nur den
+   Weg, der auf diesem Geraet auch stimmt. */
+var hbZeile = document.querySelector('.mgruppe .mi[data-act="homeapp"]');
+ok('Die Zeile steht im Menue', !!hbZeile && hbZeile.style.display !== 'none');
+ok('Bei den Einstellungen', hbZeile.parentNode.previousElementSibling.textContent === 'Einstellungen');
+ok('Mit Titel und Unterzeile', hbZeile.querySelector('.mitxt b').textContent === 'MOJI als App'
+   && hbZeile.querySelector('.mitxt small').textContent === 'Auf den Home-Bildschirm legen');
+hbZeile.click();
+ok('Ein Tipp oeffnet die Anleitung', hbOffen());
+ok('Und das Menue bleibt offen', m.classList.contains('on') && !m.classList.contains('zu'));
+ok('Ohne Angebot vom Browser stehen die Schritte da',
+   document.getElementById('hb-knopf').hidden && document.querySelectorAll('#hb-schritte li').length >= 3);
+/* Beim Bauen passiert: als .mgruppe galt die Liste als leere Gruppe. */
+ok('Und nichts blendet sie aus', !document.getElementById('hb-schritte').closest('.leer')
+   && getComputedStyle(document.getElementById('hb-schritte')).display !== 'none');
+document.querySelector('#hbbox [data-zurueck]').click();
+ok('Der Pfeil fuehrt zurueck ins Menue', !hbOffen() && m.classList.contains('on'));
+hbAuf(true); wisch(40, 900);
+ok('Der Wisch auch', !hbOffen() && !m.classList.contains('zu'));
+
+var hbKopf = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ';
+function hbTitel(ua, f){ return hbWeg(ua, f || 0).map(function(z){ return z[1]; }).join(' > '); }
+var hbKurz = 'Teilen > Zum Home-Bildschirm > Hinzufügen';
+ok('iOS 18: Teilen steht gleich in der Leiste',
+   hbTitel(hbKopf + 'Version/18.6 Mobile/15E148 Safari/604.1', 5) === hbKurz);
+ok('iOS 26: zuerst die drei Punkte',
+   hbTitel(hbKopf + 'Version/26.2 Mobile/15E148 Safari/604.1', 5) === 'Menü neben der Adresse > ' + hbKurz
+   && hbWeg(hbKopf + 'Version/26.2 Mobile/15E148 Safari/604.1', 5)[0][0] === 'punkte');
+ok('iOS 27: zuerst das Seitenmenue',
+   hbTitel(hbKopf + 'Version/27.3 Mobile/15E148 Safari/604.1', 5) === 'Menü neben der Adresse > ' + hbKurz
+   && hbWeg(hbKopf + 'Version/27.3 Mobile/15E148 Safari/604.1', 5)[0][0] === 'zeilen');
+ok('Chrome am iPhone hat Teilen selbst',
+   hbTitel(hbKopf + 'CriOS/143.0 Mobile/15E148 Safari/604.1', 5) === hbKurz);
+ok('Ein iPad meldet sich als Mac und bekommt trotzdem den iPad-Weg',
+   hbTitel('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15', 5) === hbKurz);
+ok('Android bekommt seinen eigenen Weg',
+   hbTitel('Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36', 5).indexOf('Installieren') > 0);
+ok('Jeder Schritt hat ein Zeichen', ['Version/18.6', 'Version/26.2', 'Version/27.3', 'Android'].every(function(v){
+  return hbWeg(v === 'Android' ? v : hbKopf + v, 5).every(function(z){ return !!HB_ZEICHEN[z[0]]; }); }));
+
+/* Chrome bietet es selbst an: dann ein Knopf statt der Schritte. */
+var hbGefragt = 0, hbFrage = new window.Event('beforeinstallprompt', { cancelable:true });
+hbFrage.prompt = function(){ hbGefragt++; return Promise.resolve(); };
+hbFrage.userChoice = Promise.resolve({ outcome:'dismissed' });
+window.dispatchEvent(hbFrage);
+ok('Der Browser fragt nicht von sich aus', hbFrage.defaultPrevented);
+ok('Mit Angebot steht der Knopf da', !document.getElementById('hb-knopf').hidden && document.getElementById('hb-schritte').hidden);
+document.getElementById('hb-knopf').click(); document.getElementById('hb-knopf').click();
+ok('Und fragt genau einmal', hbGefragt === 1, hbGefragt);
+
+/* Laeuft MOJI schon als App, braucht es die Zeile nicht. */
+var hbAlt = window.matchMedia;
+window.matchMedia = function(q){ return { matches: q.indexOf('standalone') > 0, addEventListener:function(){}, removeEventListener:function(){} }; };
+malHomeApp();
+ok('In der App selbst verschwindet die Zeile', hbZeile.style.display === 'none');
+window.matchMedia = hbAlt; malHomeApp();
+ok('Im Browser ist sie wieder da', hbZeile.style.display !== 'none');
+
 wisch(40, 900);
 ok('Im Menue selbst schliesst der Wisch das Menue', m.classList.contains('zu'));
 

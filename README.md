@@ -377,8 +377,8 @@ sich auflöst.
 
 **Was ersatzlos entfallen ist:** die Seite *Arbeitsort* (er steht fest und war eine Seite zum
 Wegklicken), die Schlussseite mit A4-Vorschau und Kartenkarussell, und damit auch die Karte
-*Aufs Handy legen*. Der Weg auf den Home-Bildschirm steht damit derzeit nirgends mehr
-(→ Abschnitt 18, Punkt 4).
+*Aufs Handy legen*. Der Weg auf den Home-Bildschirm steht seit dem 25. Dezember 2026 im
+Profilmenü unter **MOJI als App** (→ „MOJI als App" beim Profilmenü).
 
 Die einmaligen Nachfragen `#v-pkask` und `#v-erinask` gibt es weiterhin — sie gelten
 **bestehenden** Profilen, die den Funnel nie gesehen haben (→ Abschnitt 15.7). Neue Profile
@@ -1332,6 +1332,29 @@ Monats-Erinnerung und Passkey. Der Stand steht in `aria-pressed` an der Zeile �
 Aussehen und ist zugleich die Auskunft für Vorleseprogramme. `aria-busy` hält ihn still,
 solange gerechnet oder gefragt wird. **Kein Pfeil neben einem Regler:** der Regler ist die
 Handlung, ein Pfeil daneben verspricht eine zweite Ebene, die es nicht gibt.
+
+### MOJI als App: der Weg auf den Home-Bildschirm
+
+Unter *Einstellungen* steht die Zeile **MOJI als App**. Sie öffnet eine Seite (`#hbbox`), auf der
+MOJI zwischen drei leeren Kacheln landet, darunter der Weg — und zwar nur der, der auf diesem
+Gerät stimmt (`hbWeg(ua, mehrfinger)`):
+
+| Gerät | Weg | woher |
+|---|---|---|
+| Android und andere, wenn der Browser es anbietet | ein Knopf *Zum Home-Bildschirm* (`beforeinstallprompt`) | Chrome am Mac, als Handy nachgestellt: das Angebot kommt; am echten Android noch offen |
+| Android und andere, sonst | Menü des Browsers → Installieren → Bestätigen | Anleitung von Chrome |
+| iPhone bis iOS 18 | Teilen → Zum Home-Bildschirm → Hinzufügen | Simulator, 18.6 |
+| iPhone, iOS 26 | drei Punkte neben der Adresse → Teilen → … | Handbuch von Apple |
+| iPhone ab iOS 27 | Seitenmenü neben der Adresse → Teilen → … | Simulator, 27.3, bis zum fertigen Symbol |
+| iPad, Chrome am iPhone | Teilen → … | nicht nachgegangen |
+
+- **Die Fassung steht in `Version/27.3`, nicht in `iPhone OS`.** Safari 27.3 meldet sich im
+  Simulator als `iPhone OS 18_7`; wer dort nachsieht, zeigt den falschen Weg.
+- **Läuft MOJI schon als App** (`alsHomeApp()`), ist die Zeile weg.
+- **„Danach dort einmal neu anmelden"** steht dabei, weil die App vom Home-Bildschirm am iPhone
+  einen eigenen Speicher hat.
+- Die Liste sieht aus wie eine `.mgruppe`, heißt aber nicht so: Gruppen ohne Menüzeile blendet
+  das Menü als leer aus, und die Schritte waren beim ersten Versuch unsichtbar.
 
 ### Was beim Umbau auf Vollbild liegen blieb
 
@@ -3463,17 +3486,13 @@ Danach GitHub-Support bitten, die alten Stände (auch `refs/pull/1/head`) zu lö
 **„MARU Anmeldemails"** löschen — sie hängen an `studiomaru.at` und funktionieren nicht mehr.
 Der Schlüssel **„simply"** (Full access) wird ebenfalls nicht gebraucht.
 
-**4 · Der Weg auf den Home-Bildschirm fehlt am Handy.** Er stand in der Karte *Aufs Handy
-legen* auf der Schlussseite des Funnels, und die ist mit dem Umbau vom 14. September entfallen
-(→ Abschnitt 2). Seit die Website die Desktop-Sperrseite ersetzt, steht die Anleitung nirgends
-mehr. Eine Zeile im Profilmenü wäre der naheliegende Platz — `beforeinstallprompt` und
-`istStandalone()` sind mit entfernt worden und müssten dafür zurückkommen.
-
-**5 · Die alte GitHub-Rückkehradresse** in Supabase entfernen. Der Umzug ist über einen Monat
+**4 · Die alte GitHub-Rückkehradresse** in Supabase entfernen. Der Umzug ist über einen Monat
 her; wer noch einen alten Anmeldelink im Postfach liegen hat, wird ihn nicht mehr brauchen.
 
 ### Erledigt seit der letzten Durchsicht
 
+- ~~**Der Weg auf den Home-Bildschirm fehlt am Handy**~~ — steht seit dem 25. Dezember 2026 im
+  Profilmenü unter *MOJI als App*
 - ~~**Einmaliger Hinweis in der App** für die Monats-Erinnerung~~ — gebaut und live,
   → Abschnitt 15.7. Es bleibt nur das Nachzählen, siehe Punkt 1
 - ~~**Alter MX-Eintrag** auf der Wurzel von `moji-app.at`~~ — ist weg.
