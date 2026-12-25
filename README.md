@@ -753,7 +753,7 @@ etwa wenn MOJI aus WhatsApp oder Facebook heraus offen ist — schluckt Android 
 stumm. Seitdem zeigt MOJI das PDF auf Android **selbst** (`pdfZeigen()`): eine eigene Ansicht,
 die von der Stelle des Tipps aufgeht, oben Schließen und eine Lupe (doppelte Breite zum
 Wischen), unten *Speichern* und — wo das Gerät teilen kann — *Teilen*. Die Seiten zeichnet
-pdf.js 3.11.174 von cdnjs, geladen erst beim ersten Ansehen (`pdfjsHolen()`); ohne Verbindung
+pdf.js 3.11.174 aus `bibliothek/`, geladen erst beim ersten Ansehen (`pdfjsHolen()`); ohne Verbindung
 sagt die Ansicht das und verweist auf *Speichern*. Die Zurück-Taste am Handy schließt die
 Ansicht (`history.pushState` / `popstate`). Auf Android führt der Export immer über diese Wahl,
 auch wenn das Gerät keine Dateien teilen kann; dann fällt *PDF teilen* weg.
@@ -2723,6 +2723,50 @@ zeigt eine Anzeige den Stand: **Gesichert**, **Sichere …**, **Offline · wird 
 **Nicht gesichert**. Änderungen werden nach kurzer Ruhe gesammelt hochgeschrieben und beim
 Zurückkommen auf die Seite nachgeholt.
 
+### Was am Gerät bleibt *(25. Dezember 2026)*
+
+**Beim Abmelden** löscht MOJI den Zwischenspeicher der Person vom Gerät (`geraetLeeren()`), aber
+nur, wenn alles gesichert ist (`allesSicher()`: der Stand hier ist genau die Basis). Was noch nicht
+oben ist, bleibt liegen, und die App sagt es. Reste früherer Anmeldungen räumt `resteLeeren()` beim
+nächsten Öffnen weg, nach derselben Regel.
+
+**Abmelden ohne Netz** beendet die Sitzung am Gerät trotzdem (`sitzungBeenden()`). `signOut()` von
+Supabase fragt zuerst den Server und lässt die Sitzung liegen, wenn er nicht antwortet — man war
+beim nächsten Öffnen wieder angemeldet.
+
+**Ein lokales Profil** (ohne Konto angelegt) wandert nicht mehr ungefragt ins Konto der nächsten
+Person: `v-lokal` fragt „Ist das dein Profil?". Bei Ja verschwindet es vom Gerät, sobald es
+gesichert ist, bei Nein bleibt es unberührt. Geprüft in `tests/test-geraet.js`, mit der echten
+Anmelde-Bibliothek und gekapptem Netz.
+
+### Fremder Code und die Sicherheitsregel der Seite *(25. Dezember 2026)*
+
+Alle Bibliotheken liegen in fester Fassung unter `bibliothek/`: supabase-js 2.121.0, jsPDF 2.5.1,
+pdf.js 3.11.174. Vorher kam supabase-js bei jedem Öffnen in der gerade neuesten Fassung von einem
+fremden Server. **Neue Fassung:** Datei aus dem npm-Paket nehmen, Namen in `index.html` und die
+Prüfsumme in `tests/test-geraet.js` ändern, alle Reihen laufen lassen.
+
+Ganz oben in `index.html` steht eine **Content-Security-Policy**: Code und Bilder nur von der
+eigenen Adresse, Daten nur an die eigene Datenbank. **Kommt ein neuer Dienst dazu, muss er dort
+hinein** — sonst blockiert ihn der Browser, und in der Konsole steht *violates the following
+Content Security Policy directive*.
+
+### Sicherung *(25. Dezember 2026)*
+
+Der Gratis-Tarif von Supabase sichert nichts. `bash sicherung.sh` holt alle Tabellen (nur lesend),
+verschlüsselt sie (AES-256) und legt sie in `~/STUDIO-MARU/MARU-Dev/MOJI-Sicherungen` ab, die
+letzten 12 bleiben. Jeden Montag läuft das als geplante Aufgabe *MOJI: Wochensicherung* in der
+Claude-App; sie muss dafür offen sein, Verpasstes holt sie beim nächsten Start nach.
+
+- **Prüfen:** `bash sicherung.sh pruefen` entschlüsselt die jüngste und zählt nur
+- **Kennwort:** im Schlüsselbund, Eintrag *MOJI Sicherung*. Ohne es ist jede Sicherung wertlos,
+  darum gehört eine Kopie in den Passwortmanager
+- **Wiederherstellen:** `bash sicherung.sh oeffnen <datei>` gibt den Klartext als JSON aus. Zuerst
+  die Konten (`auth.users`, gleiche `id`), dann `firmen`, `zugang`, `records`, dann der Rest;
+  `mitglieder` füllt der Auslöser aus `records`. Noch nie im Ernst durchgespielt
+- **Nicht enthalten:** Passkeys, Tokens und der Vault. Die Leute melden sich nach einer
+  Wiederherstellung per Mail-Code neu an
+
 ### Sichern mit Abgleich *(27. Oktober 2026)*
 
 Bis dahin schrieb jedes Sichern den ganzen Stand des Geräts hoch. Eine App, die seit Stunden
@@ -2969,6 +3013,11 @@ Fassungen davor liegen in `mail/alt/`. Von dort übernommen: die Anrede mit Vorn
 (`{{ if .Data.vorname }}Hi {{ .Data.vorname }}, {{ else }}Hi, {{ end }}`), „Gilt eine Stunde und
 nur einmal" und dass Fragen an info@studiomaru.at gehen — die Absenderadresse ist unbesetzt.
 
+**Seit 25.12.2026 ohne Vornamen in der Registrierung:** Wer sich registriert, bestimmt den
+Vornamen im Aufruf selbst und konnte so eigenen Text über unsere Adresse an Fremde verschicken.
+`mail/registrierung.html` beginnt jetzt mit „Hi, schön, dass …". In der Anmeldung bleibt der Name,
+dort gehört er zu einem bestehenden Konto. *Muss im Dashboard noch eingetragen werden (→ Abschnitt 18).*
+
 Von Hand geht es auch: Dashboard → **Authentication** → **Emails** → **Templates** → Vorlage
 wählen → **Source** → den ganzen Inhalt der Datei einfügen → **Save**. Die Hülle muss in allen drei gleich
 bleiben; `tests/test-mail.js` vergleicht sie. Die Bilder (`icon-180.png`,
@@ -3086,6 +3135,13 @@ die 20 betroffenen Zeilen auf den jüngsten echten Hinweis von vorher zurück (l
 letzte Sitzungsaktivität, letzte Anmeldung) und ändert den Auslöser: `zuletzt` rückt nur noch
 vor, wenn die Person selbst speichert (`auth.uid() = new.user_id`). **Merke:** Wer `records` in
 der Masse ändert, löst `records_mitglied` für jede Zeile aus.
+
+**Seit 25.12.2026 hält ein fehlerhaftes Profil niemanden mehr auf.** Vorher stand nur der Versand
+in einem `try`; ein Vorname als Zahl ließ den Lauf davor abstürzen, und alle danach bekamen keine
+Mail. Jetzt hat jede Person ihren eigenen Versuch, Fehler stehen mit Kennung im Bericht. Lässt sich
+`mail_log` nicht lesen, wird nicht geschrieben statt vielleicht doppelt. Dazu prüft die Datenbank
+Form und Länge der Profile (`20261225180000_profil_form.sql`), bewusst weit gefasst: Sie darf das
+Sichern der Arbeitszeit nie verhindern.
 
 ### 15.2d Jahresrückblick am 1. November *(6. Oktober 2026)*
 
@@ -3295,6 +3351,7 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 
 | Datei | Wofür |
 |---|---|
+| `bibliothek/` | supabase-js, jsPDF und pdf.js in fester Fassung, mit ihren Lizenzen (Abschnitt 7) |
 | `CNAME` | `moji-app.at` für GitHub Pages |
 | `.nojekyll` | leer, schaltet die Jekyll-Verarbeitung bei Pages ab |
 | `.gitignore` | hält `.DS_Store` und Arbeitsdateien aus dem Repo |
@@ -3306,6 +3363,7 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 | `monatsmail.ts` | Code der Edge Function |
 | `monatsmail.sql` | Tabelle `mail_log` und Zeitplan dazu |
 | `monatsmail-deploy.sh` | veröffentlicht die Function vom Rechner aus |
+| `sicherung.sh` | verschlüsselte Sicherung aller Daten auf den Mac (Abschnitt 7) |
 | `supabase/config.toml` | bindet den Ordner an das Supabase-Projekt |
 | `moji-mail-wortmarke.png` | Alte Wortmarke (weiß auf Nachtblau) der Mailvorlagen bis 27.09.2026. Keine aktuelle Vorlage nutzt sie mehr — liegen lassen, sonst fehlt das Bild in alten Mails, die noch in den Postfächern liegen |
 | `mail/alt/` | Die beiden Supabase-Vorlagen, wie sie bis 27.09.2026 eingetragen waren |
@@ -3318,7 +3376,7 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 
 | Datei | Wofür |
 |---|---|
-| `tests/alle.js` | startet alle acht Reihen und fasst zusammen. `node tests/alle.js` prüft `index.html`, mit einem Pfad als Argument eine andere Fassung |
+| `tests/alle.js` | startet alle 16 Reihen und fasst zusammen. `node tests/alle.js` prüft `index.html`, mit einem Pfad als Argument eine andere Fassung |
 | `tests/test-rhythmus.js` | Wochenrhythmus über Jahre mit 53 Kalenderwochen |
 | `tests/test-dienstzeiten.js` | Dienstzeiten mit Datum, `schedAlt` und `schedFuer()` |
 | `tests/test-erinnerung.js` | die einmalige Frage nach der Monats-Erinnerung |
@@ -3328,6 +3386,7 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 | `tests/test-vorspann.js` | Vorspann, Übergabe an den Gruß, Anlauf der Kopfleiste |
 | `tests/test-menue.js` | Profilmenü, Wischgeste, Fassungswechsel |
 | `tests/test-kalender.js` | Kalender neu laden und das Osterei |
+| `tests/test-geraet.js` | was am Gerät bleibt: Abmelden, lokales Profil, feste Bibliotheken, Sicherheitsregel |
 | `package.json`, `package-lock.json` | **nur für die Testreihen.** Die App braucht davon nichts. `jsdom` und `jspdf` sind auf feste Fassungen genagelt, damit ein `npm install` überall dasselbe holt |
 
 **Dokumentation**
@@ -3361,19 +3420,21 @@ Die einmalige Frage nach der Monats-Erinnerung ist gebaut und seit 13. September
 Mal öffnen. Mit der Abfrage aus 15.5 lässt sich zählen, wer inzwischen zugestimmt hat — erst
 danach ist der Punkt wirklich erledigt.
 
-**2 · Die alten Schlüssel in Supabase abschalten.** Der *legacy* `service_role`-Schlüssel wurde
-früher einmal offen gezeigt. Seit 25.12.2026 braucht ihn nichts mehr (→ Abschnitt 15.4). Zuerst
-einen Probelauf machen (→ Abschnitt 15.5): er muss `schluessel: neu` melden. Dann im Dashboard:
+**2 · Das Gmail-App-Passwort löschen.** Es wird nicht mehr gebraucht. Die alten
+Supabase-Schlüssel (`anon`, `service_role`) hat Marco am 25.12.2026 abgeschaltet und das
+*Legacy JWT secret* widerrufen. Nicht wieder einschalten: MOJI läuft vollständig mit den neuen
+(→ Abschnitt 15.4).
 
-1. *Settings → API Keys → Legacy API keys*: `anon` und `service_role` deaktivieren
-2. *Settings → JWT signing keys*: unter *Previously used* das *Legacy JWT secret* widerrufen
-   (*Revoke*). Erst damit ist ein früher kopierter Schlüssel wirklich wertlos
+**2b · Zwei Handgriffe von Marco aus der Sicherheitsprüfung.** (1) Die neue Registrierungsmail im
+Dashboard eintragen: *Authentication → Emails → Templates → Confirm signup → Source*, ganzen Inhalt
+von `mail/registrierung.html` einfügen, *Save*. (2) Das Kennwort der Sicherung (Schlüsselbund,
+Eintrag *MOJI Sicherung*) in den Passwortmanager kopieren.
 
-Beides lässt sich im Dashboard zurücknehmen. Abgemeldet wird niemand: die Anmeldungen sind mit
-dem neuen Schlüssel (ES256) unterschrieben.
-
-Danach die App einmal öffnen und den Probelauf wiederholen. Das Gmail-App-Passwort wird
-ebenfalls nicht mehr gebraucht und gehört gelöscht.
+**2c · Git-Geschichte umschreiben** (Marcos Entscheidung vom 25.12.2026): private Mailadressen aus
+einer alten Migration entfernen. Aus der aktuellen Fassung sind sie heraus. Erst machen, wenn kein
+anderer Arbeitszweig mehr auf der alten Geschichte steht, sonst kommen sie mit dem nächsten Push
+zurück. An einer Kopie geprobt: nur diese Datei ändert sich, 64 Commits bekommen neue Nummern.
+Danach GitHub-Support bitten, die alten Stände (auch `refs/pull/1/head`) zu löschen.
 
 **3 · Aufräumen in Resend.** Die zwei alten Schlüssel **„MARU SMTP"** und
 **„MARU Anmeldemails"** löschen — sie hängen an `studiomaru.at` und funktionieren nicht mehr.

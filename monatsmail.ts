@@ -310,6 +310,14 @@ async function sendeMitGeduld(key: string, inhalt: unknown): Promise<Response> {
   return antwort!;
 }
 
+/* Der Vorname aus dem Profil, so wie er in die Mail darf. Das Profil
+   schreibt die Person selbst: steht dort eine Zahl, ein Objekt oder ein
+   Roman, faellt die Anrede auf "du" zurueck, statt den Lauf zu stoppen. */
+function anrede(p: any){
+  const v = p && typeof p.vorname === 'string' ? p.vorname.replace(/\s+/g, ' ').trim() : '';
+  return v && v.length <= 60 ? v : 'du';
+}
+
 Deno.serve(async (req) => {
   /* ── Wer darf die Funktion aufrufen? ───────────────────────────
      Nur, wer das Kennwort aus dem Vault mitschickt (Kopfzeile
@@ -373,44 +381,50 @@ Deno.serve(async (req) => {
   const person = new Map((leute || []).map((m: any) => [m.user_id, m]));
 
   for(const r of (reihen || [])){
-    const p = r.data || {};
-    /* Die Nachricht zum Jahresrueckblick: im November einmal an jedes
-       Konto, auch ohne Zustimmung zur Erinnerung (Marco, 06.10.2026). */
-    let rueckblick = false;
-    if(laufJr){
-      const { data: altJr } = await sb.from('mail_log')
-        .select('user_id').eq('user_id', r.user_id).eq('lauf', laufJr).maybeSingle();
-      rueckblick = !altJr;
-    }
-    /* Die Erinnerung: nur mit Zustimmung, nur wer noch nicht abgegeben
-       hat, nur einmal im Monat. */
-    let erinnern = true;
-    if(p.mailOk !== true) erinnern = false;
-    else if(p.exp && p.exp[expKey]) erinnern = false;
-    else {
-      /* Schon geschrieben? Der eindeutige Index in mail_log fängt
-         Doppelläufe ohnehin ab, aber wir fragen vorher, um die
-         Zustellung nicht unnötig anzustoßen. */
-      const { data: alt } = await sb.from('mail_log')
-        .select('user_id').eq('user_id', r.user_id).eq('lauf', lauf).maybeSingle();
-      if(alt) erinnern = false;
-    }
-    if(!erinnern && !rueckblick){ bericht.uebersprungen++; continue; }
-
-    const { data: u } = await sb.auth.admin.getUserById(r.user_id);
-    const mail = u && u.user && u.user.email;
-    if(!mail){ bericht.uebersprungen++; continue; }
-
-    const vorname = (p.vorname || '').trim() || 'du';
-    const tee = wartendFuer(r.user_id, teeReihen || [], person);
-
-    if(probe){ wuerdeSenden++; continue; }
-    if(Date.now() > schluss){ bericht.vertagt++; continue; }
-    /* Abstand zur vorigen Mail — auch nach einem Fehler. */
-    const seit = Date.now() - zuletzt;
-    if(seit < PAUSE_MS) await warte(PAUSE_MS - seit);
-    zuletzt = Date.now();
+    /* Je Person ein eigener Versuch. Bis 25.12.2026 stand nur der Versand
+       darin: ein einziges verbogenes Profil warf davor und nahm allen
+       danach die Mail. */
     try{
+      const p: any = r.data && typeof r.data === 'object' ? r.data : {};
+      /* Die Nachricht zum Jahresrueckblick: im November einmal an jedes
+         Konto, auch ohne Zustimmung zur Erinnerung (Marco, 06.10.2026). */
+      let rueckblick = false;
+      if(laufJr){
+        const { data: altJr, error: jf } = await sb.from('mail_log')
+          .select('user_id').eq('user_id', r.user_id).eq('lauf', laufJr).maybeSingle();
+        if(jf) throw new Error('mail_log nicht lesbar: ' + jf.message);
+        rueckblick = !altJr;
+      }
+      /* Die Erinnerung: nur mit Zustimmung, nur wer noch nicht abgegeben
+         hat, nur einmal im Monat. */
+      let erinnern = true;
+      if(p.mailOk !== true) erinnern = false;
+      else if(p.exp && p.exp[expKey]) erinnern = false;
+      else {
+        /* Schon geschrieben? Der eindeutige Index in mail_log fängt
+           Doppelläufe ohnehin ab, aber wir fragen vorher, um die
+           Zustellung nicht unnötig anzustoßen. */
+        const { data: alt, error: af } = await sb.from('mail_log')
+          .select('user_id').eq('user_id', r.user_id).eq('lauf', lauf).maybeSingle();
+        /* Nicht lesbar heisst nicht: noch nicht geschrieben. */
+        if(af) throw new Error('mail_log nicht lesbar: ' + af.message);
+        if(alt) erinnern = false;
+      }
+      if(!erinnern && !rueckblick){ bericht.uebersprungen++; continue; }
+
+      const { data: u } = await sb.auth.admin.getUserById(r.user_id);
+      const mail = u && u.user && u.user.email;
+      if(!mail){ bericht.uebersprungen++; continue; }
+
+      const vorname = anrede(p);
+      const tee = wartendFuer(r.user_id, teeReihen || [], person);
+
+      if(probe){ wuerdeSenden++; continue; }
+      if(Date.now() > schluss){ bericht.vertagt++; continue; }
+      /* Abstand zur vorigen Mail — auch nach einem Fehler. */
+      const seit = Date.now() - zuletzt;
+      if(seit < PAUSE_MS) await warte(PAUSE_MS - seit);
+      zuletzt = Date.now();
       /* Eine Mail je Person: die Erinnerung (mit der Rueckblick-Karte,
          wenn faellig) oder die kurze Rueckblick-Mail. */
       const antwort = await sendeMitGeduld(key, erinnern ? {
@@ -427,10 +441,17 @@ Deno.serve(async (req) => {
         html: htmlRueckblick(vorname, jahr!)
       });
       if(!antwort.ok) throw new Error(antwort.status + ' ' + await antwort.text());
-      if(erinnern) await sb.from('mail_log').insert({ user_id: r.user_id, lauf: lauf, art: 'monat' });
-      if(rueckblick) await sb.from('mail_log').insert({ user_id: r.user_id, lauf: laufJr, art: 'rueckblick' });
       if(erinnern) bericht.gesendet++;
       if(rueckblick) bericht.rueckblick++;
+      /* Steht der Vermerk nicht, schreibt der naechste Lauf noch einmal —
+         das soll im Bericht auffallen. */
+      const vermerke = [];
+      if(erinnern) vermerke.push({ user_id: r.user_id, lauf: lauf, art: 'monat' });
+      if(rueckblick) vermerke.push({ user_id: r.user_id, lauf: laufJr, art: 'rueckblick' });
+      for(const v of vermerke){
+        const { error: vf } = await sb.from('mail_log').insert(v);
+        if(vf) throw new Error('verschickt, aber nicht vermerkt: ' + vf.message);
+      }
     }catch(e){
       /* Ohne Adresse im Protokoll der Funktion — nur die Kennung. */
       console.error('[monatsmail] nicht zugestellt', r.user_id, String(e));

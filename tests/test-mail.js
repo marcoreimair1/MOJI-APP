@@ -70,7 +70,10 @@ ok('Keine anderen Platzhalter als Code, Link und Vorname',
      /^\{\{ (\.Token|\.ConfirmationURL|\.Data\.vorname|if \.Data\.vorname|else|end) \}\}$/.test(m[0]))));
 /* Aus den Vorlagen davor uebernommen: Anrede, Gueltigkeit, Kontakt. */
 const HI = '{{ if .Data.vorname }}Hi {{ .Data.vorname }}, {{ else }}Hi, {{ end }}';
-ok('Beide sprechen mit Vornamen an, ohne einen „Hi ,"', anm.includes(HI + 'gib diesen Code') && reg.includes(HI + 'schön, dass'));
+ok('Die Anmeldung spricht mit Vornamen an, ohne ein „Hi ,"', anm.includes(HI + 'gib diesen Code'));
+/* Wer sich registriert, bestimmt den Vornamen im Aufruf selbst — damit
+   liess sich ueber unsere Adresse fremder Text verschicken. */
+ok('Die Registrierung nimmt keinen fremden Text auf', reg.includes('>Hi, schön, dass') && !reg.includes('.Data'));
 ok('Beide sagen, wie lange der Code gilt', [anm, reg].every(s => s.includes('>Gilt eine Stunde und nur einmal</p>')));
 ok('Und wohin Fragen gehen — die Absenderadresse ist unbesetzt',
    [anm, reg].every(s => s.includes('href="mailto:info@studiomaru.at"')));
@@ -80,6 +83,7 @@ ok('Und wohin Fragen gehen — die Absenderadresse ist unbesetzt',
    Text werden herausgeloest, von ihren Typen befreit und hier ausgefuehrt. */
 const stueck = (von, bis) => mon.slice(mon.indexOf(von), mon.indexOf(bis));
 let fn = stueck('const LINK_JAHR', 'Deno.serve(')
+  .replace(/\(p: any\)/g, '(p)')
   .replace(/^type Tee = [^\n]*\n/m, '')
   .replace(/: number \| null/g, '')
   .replace(/: Date(?=[,)])/g, '')
@@ -194,7 +198,7 @@ async function versandPruefen(){
   if(!bau) return;
   ok('Zwischen zwei Mails mindestens 0,65 s — unter 2 pro Sekunde', bau.PAUSE_MS >= 500 && bau.PAUSE_MS < 2000, bau.PAUSE_MS);
   ok('Die Pause gilt auch nach einem Fehler, vor jeder Mail',
-     /const seit = Date\.now\(\) - zuletzt;\s*\n\s*if\(seit < PAUSE_MS\) await warte\(PAUSE_MS - seit\);\s*\n\s*zuletzt = Date\.now\(\);\s*\n\s*try\{/.test(mon));
+     /const seit = Date\.now\(\) - zuletzt;\s*\n\s*if\(seit < PAUSE_MS\) await warte\(PAUSE_MS - seit\);\s*\n\s*zuletzt = Date\.now\(\);[\s\S]{0,200}await sendeMitGeduld\(/.test(mon));
   const lauf = async (antworten) => {
     NETZ.antworten = antworten.slice(); NETZ.aufrufe = 0; NETZ.gewartet = [];
     const a = await bau.sendeMitGeduld('k', {});
@@ -215,8 +219,8 @@ async function versandPruefen(){
   ok('Hoechstens 20 s Wartezeit, auch wenn Resend mehr verlangt', r.gewartet.join() === '20000');
   ok('Nach 100 s bleibt der Rest dem naechsten Lauf', bau.ZEIT_MS === 100000
      && mon.includes('if(Date.now() > schluss){ bericht.vertagt++; continue; }'));
-  ok('Ins Protokoll nur, was wirklich hinausging',
-     /if\(!antwort\.ok\) throw new Error[^\n]*\n\s*if\(erinnern\) await sb\.from\('mail_log'\)\.insert/.test(mon));
+  ok('Ins Protokoll nur, was wirklich hinausging', (mon.match(/from\('mail_log'\)\.insert/g) || []).length === 1
+     && mon.indexOf("from('mail_log').insert(v)") > mon.indexOf('if(!antwort.ok) throw new Error'));
   ok('Keine Mailadressen im Bericht', !/bericht\.fehler\.push\(mail/.test(mon));
 }
 
@@ -297,9 +301,9 @@ ok('Die Erinnerung nur mit Zustimmung', mon.includes("if(p.mailOk !== true) erin
 ok('Nicht, wer schon abgegeben hat', mon.includes("else if(p.exp && p.exp[expKey]) erinnern = false;"));
 ok('Ohne Erinnerung und ohne Rueckblick: nichts', mon.includes("if(!erinnern && !rueckblick){ bericht.uebersprungen++; continue; }"));
 ok('Rueckblick einmal je Konto und Jahr', mon.includes(".eq('user_id', r.user_id).eq('lauf', laufJr).maybeSingle();")
-   && mon.includes("if(rueckblick) await sb.from('mail_log').insert({ user_id: r.user_id, lauf: laufJr, art: 'rueckblick' });"));
+   && mon.includes("if(rueckblick) vermerke.push({ user_id: r.user_id, lauf: laufJr, art: 'rueckblick' });"));
 ok('Erst nach dem Versand ins Protokoll, beide Arten',
-   /if\(!antwort\.ok\) throw new Error[^\n]*\n\s*if\(erinnern\) await sb\.from\('mail_log'\)\.insert/.test(mon));
+   mon.indexOf("if(!antwort.ok) throw new Error") > 0 && mon.indexOf("from('mail_log').insert(v)") > mon.indexOf("if(!antwort.ok) throw new Error"));
 ok('Nicht zweimal im Monat', mon.includes(".eq('user_id', r.user_id).eq('lauf', lauf).maybeSingle();"));
 
 /* ── 9b · Wer darf die Funktion anstossen? (seit 25.12.2026) ──
@@ -323,11 +327,11 @@ async function zugangPruefen(){
     const reihen = [{ user_id: 'A', data: { vorname: 'Ann', mailOk: true, exp: {} } }, { user_id: 'B', data: { vorname: 'Ben', mailOk: false } }];
     const cc = () => ({
       rpc: async (n, a) => ({ data: n === 'monatsmail_darf' && a.geheim === GUT, error: null }),
-      from: t => { const k = { select: () => k, eq: () => k, maybeSingle: async () => ({ data: null }),
-        insert: async () => { NETZ2.log++; return {}; }, then: f => f({ data: t === 'records' ? reihen : [], error: null }) }; return k; },
-      auth: { admin: { getUserById: async id => ({ data: { user: { email: id + '@test.invalid' } } }) } } });
+      from: t => { const k = { select: () => k, eq: () => k, maybeSingle: async () => ({ data: null, error: NETZ2.logKaputt ? { message: 'weg' } : null }),
+        insert: async () => { NETZ2.log++; return { error: NETZ2.vermerkFehlt ? { message: 'weg' } : null }; }, then: f => f({ data: t === 'records' ? (NETZ2.reihen || reihen) : [], error: null }) }; return k; },
+      auth: { admin: { getUserById: async id => { if(id === 'KEINS') throw new Error('Netz weg'); return { data: { user: { email: id + '@test.invalid' } } }; } } } });
     const deno = { env: { get: k => ({ SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_test', SUPABASE_URL: 'http://x', RESEND_API_KEY: 'y' })[k] }, serve: h => { ruf = h; } };
-    new Function('createClient', 'Deno', 'fetch', js)(cc, deno, async () => { NETZ2.mails++; return new Response('{}'); });
+    new Function('createClient', 'Deno', 'fetch', js)(cc, deno, async (u, o) => { NETZ2.mails++; if(NETZ2.texte) NETZ2.texte.push(JSON.parse(o.body).text); return new Response('{}'); });
   }catch(e){ ok('Die Funktion laesst sich nachbauen', false, e.message); return; }
   const frag = (kopf, koerper) => ruf(new Request('http://x', { method: 'POST', headers: kopf, body: JSON.stringify(koerper || {}) }));
   ok('Ohne Kennwort: nein', (await frag({})).status === 401);
@@ -341,6 +345,25 @@ async function zugangPruefen(){
   ok('Und nennt die Art des Schluessels, nicht den Schluessel', probe.schluessel === 'neu' && !JSON.stringify(probe).includes('sb_secret'));
   const echt = await (await frag({ 'x-moji-lauf': GUT })).json();
   ok('Mit Kennwort geht die Erinnerung hinaus, nur an wer zugestimmt hat', echt.gesendet === 1 && NETZ2.mails >= 1, JSON.stringify(echt));
+
+  /* Ein verbogenes Profil darf niemandem sonst die Mail nehmen. Der
+     Vorname kommt von der Person selbst — auch als Zahl oder Objekt. */
+  NETZ2.reihen = [
+    { user_id: 'K1', data: { vorname: 12, mailOk: true } }, { user_id: 'K2', data: { vorname: { a: 1 }, mailOk: true, exp: 'kaputt' } },
+    { user_id: 'K3', data: null }, { user_id: 'K4', data: 'nur Text' }, { user_id: 'KEINS', data: { vorname: 'Wirft', mailOk: true } },
+    { user_id: 'K5', data: { vorname: 'x'.repeat(5000), mailOk: true } }, { user_id: 'Z', data: { vorname: '  Zoe\nMaria ', mailOk: true, exp: {} } }];
+  NETZ2.texte = [];
+  const krumm = await (await frag({ 'x-moji-lauf': GUT })).json();
+  ok('Verbogene Profile halten den Lauf nicht auf', krumm.gesendet === 4 && krumm.uebersprungen === 2, JSON.stringify(krumm));
+  ok('Was scheitert, steht mit Kennung im Bericht', krumm.fehler.length === 1 && krumm.fehler[0].indexOf('KEINS') === 0, JSON.stringify(krumm.fehler));
+  ok('Ein unbrauchbarer Vorname wird zu "du"', NETZ2.texte.filter(x => x.indexOf('Hallo du,') === 0).length === 3, NETZ2.texte.map(x => x.slice(0, 20)).join('|'));
+  ok('Ein Umbruch im Vornamen kommt nicht in die Mail', NETZ2.texte.some(x => x.indexOf('Hallo Zoe Maria,') === 0));
+  NETZ2.reihen = [{ user_id: 'V', data: { vorname: 'Vera', mailOk: true } }]; NETZ2.vermerkFehlt = true;
+  const ohne = await (await frag({ 'x-moji-lauf': GUT })).json();
+  ok('Fehlt der Vermerk nach dem Versand, faellt das auf', ohne.fehler.length === 1 && /nicht vermerkt/.test(ohne.fehler[0]), JSON.stringify(ohne));
+  NETZ2.vermerkFehlt = false; NETZ2.logKaputt = true; const vorher = NETZ2.mails;
+  const blind = await (await frag({ 'x-moji-lauf': GUT })).json();
+  ok('Ist das Protokoll nicht lesbar, wird nicht doppelt geschrieben', blind.gesendet === 0 && NETZ2.mails === vorher && blind.fehler.length === 1, JSON.stringify(blind));
 }
 
 /* ── 10 · Die App schreibt mailStand bei jeder eigenen Wahl ── */

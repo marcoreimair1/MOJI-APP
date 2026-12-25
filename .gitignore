@@ -16,3 +16,6 @@ supabase/functions/
 # Nur fuer die Testreihen unter tests/. package.json und package-lock.json
 # sind versioniert, damit ein "npm install" ueberall dieselben Fassungen holt.
 node_modules/
+
+# Sicherungen gehoeren nie ins Projekt, auch nicht verschluesselt.
+*.json.gz.enc

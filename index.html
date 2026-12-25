@@ -2,6 +2,11 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<!-- Was diese Seite laden und wohin sie sprechen darf. Seit 25.12.2026:
+     nur eigene Dateien und die eigene Datenbank. Selbst wenn sich fremder
+     Code einschliche, kaeme er mit den Daten nirgendwohin. Kommt ein neuer
+     Dienst dazu, muss er hier hinein — sonst blockiert ihn der Browser. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://kzduwbmiytusvlbotrrr.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>MOJI — Arbeitszeitaufzeichnung</title>
 <meta name="theme-color" content="#F4F1FA">
@@ -5650,7 +5655,7 @@ section#v-onboard.on > #ob-nav{margin-top:auto}
    Geraet hat, wird einmal gefragt. Gebaut wie der Einstieg: oben Luft,
    in der Mitte die Frage, unten derselbe Kasten mit denselben zwei
    Knoepfen — es ist ja auch dieselbe Entscheidung. */
-#v-pkask, #v-zugang{ padding-top:0 }
+#v-pkask, #v-zugang, #v-lokal{ padding-top:0 }
 .fid{ display:flex; flex-direction:column;
   min-height:100vh; min-height:100svh;
   padding:calc(env(safe-area-inset-top) + 16px) 4px calc(env(safe-area-inset-bottom) + 14px);
@@ -6482,7 +6487,7 @@ body.blattoffen #lg-start{ transform:scale(.93); opacity:.5 }
           <div id="known-list" style="display:flex;flex-wrap:wrap;gap:9px"></div>
         </div>
         <div class="card mt" style="max-width:430px">
-          <div class="field" id="f-lg-vn"><input id="lg-vn" autocomplete="given-name" placeholder=" "><label for="lg-vn">Vorname</label></div>
+          <div class="field" id="f-lg-vn"><input id="lg-vn" maxlength="60" autocomplete="given-name" placeholder=" "><label for="lg-vn">Vorname</label></div>
           <div style="margin-top:16px">
             <small style="display:block;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--tx-3)">Geburtsdatum</small>
             <div class="dob" data-dob="lg">
@@ -6563,6 +6568,21 @@ body.blattoffen #lg-start{ transform:scale(.93); opacity:.5 }
       </div>
     </section>
 
+    <!-- Liegt hier ein Profil ohne Konto, wem gehoert es? (25.12.2026) -->
+    <section class="view" id="v-lokal">
+      <div class="fid">
+        <div class="fid-mitte">
+          <span class="fid-zeichen" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><circle cx="12" cy="10" r="2.2"/><path d="M8.9 16.4c.5-1.7 1.7-2.6 3.1-2.6s2.6.9 3.1 2.6"/></svg></span>
+          <h1 class="fid-h">Ist das dein Profil?</h1>
+          <p class="fid-t">Auf diesem Gerät liegt ein Profil von <b id="lk-name"></b>, das noch in keinem Konto gesichert ist.</p>
+        </div>
+        <div class="einbox">
+          <button class="einb prim" id="lk-ja">Ja, übernehmen</button>
+          <button class="einb zweit" id="lk-nein">Nein, neu beginnen</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Einmalige Frage nach der Monats-Erinnerung.
          Wer sein Profil angelegt hat, bevor es die Einwilligung gab, hat das
          Häkchen im Funnel nie gesehen und bekäme darum nie eine Mail. Hier
@@ -6608,8 +6628,8 @@ body.blattoffen #lg-start{ transform:scale(.93); opacity:.5 }
           <!-- 1 Name -->
           <div class="slide">
             <h1 class="obh">Dein Name</h1>
-            <div class="field" id="f-vn"><input id="in-vn" autocomplete="given-name" enterkeyhint="next" placeholder=" "><label for="in-vn">Vorname</label></div>
-            <div class="field hasgo" id="f-nn"><input id="in-nn" autocomplete="family-name" enterkeyhint="go" placeholder=" "><label for="in-nn">Nachname</label>
+            <div class="field" id="f-vn"><input id="in-vn" maxlength="60" autocomplete="given-name" enterkeyhint="next" placeholder=" "><label for="in-vn">Vorname</label></div>
+            <div class="field hasgo" id="f-nn"><input id="in-nn" maxlength="60" autocomplete="family-name" enterkeyhint="go" placeholder=" "><label for="in-nn">Nachname</label>
               <button class="inline-go" id="go-name" aria-label="Weiter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 6l6 6-6 6"/></svg></button>
             </div>
           </div>
@@ -6962,8 +6982,8 @@ body.blattoffen #lg-start{ transform:scale(.93); opacity:.5 }
         <button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div class="dt-inhalt">
           <h3 class="dt-h">Persönliche Daten</h3>
-          <div class="field"><input id="dt-vn" autocomplete="given-name" enterkeyhint="next" placeholder=" "><label for="dt-vn">Vorname</label></div>
-          <div class="field"><input id="dt-nn" autocomplete="family-name" enterkeyhint="next" placeholder=" "><label for="dt-nn">Nachname</label></div>
+          <div class="field"><input id="dt-vn" maxlength="60" autocomplete="given-name" enterkeyhint="next" placeholder=" "><label for="dt-vn">Vorname</label></div>
+          <div class="field"><input id="dt-nn" maxlength="60" autocomplete="family-name" enterkeyhint="next" placeholder=" "><label for="dt-nn">Nachname</label></div>
           <div class="dt-lab">Geburtsdatum</div>
           <div class="dob" data-dob="dt">
             <div class="g"><input inputmode="numeric" maxlength="2" data-p="d" placeholder="TT"><small>Tag</small></div>
@@ -7511,7 +7531,7 @@ body.blattoffen #lg-start{ transform:scale(.93); opacity:.5 }
     </button>
   </nav>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="bibliothek/jspdf-2.5.1.js"></script>
 <script>
 /* ============================================================
    MOJI — Arbeitszeitaufzeichnung · Eine App von Studio MARU 丸
@@ -7665,7 +7685,7 @@ function toast(msg, bleib){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-25-1600';
+const APP_STAND = '2026-12-25-2000';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -8574,10 +8594,27 @@ function setSync(state, note){
   el.style.display = 'inline-flex';
 }
 
+/* Die Anmelde-Bibliothek liegt seit 25.12.2026 im Projekt, in fester
+   Fassung. Vorher kam bei jedem Oeffnen die gerade neueste von einem
+   fremden Server — haette sie dort jemand manipuliert, waeren alle
+   Anmeldungen offen gewesen. Neue Fassung: Datei in bibliothek/ legen,
+   hier den Namen aendern, testen. */
+const SUPABASE_JS = 'bibliothek/supabase-2.121.0.js';
+function supabaseHolen(){
+  if(window.supabase) return Promise.resolve(window.supabase);
+  return new Promise((ok, nein) => {
+    const s = document.createElement('script');
+    s.src = SUPABASE_JS; s.async = true;
+    s.onload  = () => window.supabase ? ok(window.supabase) : nein(new Error('supabase-js fehlt'));
+    s.onerror = () => { s.remove(); nein(new Error('supabase-js nicht geladen')); };
+    document.head.appendChild(s);
+  });
+}
+
 async function cloudBoot(){
   if(!CLOUD.url || !CLOUD.key) return false;
   try{
-    const m = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    const m = await supabaseHolen();
     sb = m.createClient(CLOUD.url, CLOUD.key, {
       auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true,
               /* Passkeys sind bei Supabase noch als Beta gekennzeichnet und
@@ -9041,6 +9078,7 @@ function cloudFlush(){
 }
 async function cloudSichern(){
   if(!CLOUD_ON || !UID || !ME) return;
+  const wer = UID;
   try{
     let gesendet = null;
     for(let runde = 0; runde < 3 && !gesendet; runde++){
@@ -9068,7 +9106,9 @@ async function cloudSichern(){
       else basisSetzen(null);
     }
     if(!gesendet) throw new Error('Abgleich kam nicht zur Ruhe');
+    if(UID !== wer || !ME) return;   /* inzwischen abgemeldet */
     basisSetzen(gesendet);
+    lokalAufraeumen();
     if(ME && ME.updated === gesendet.updated) _dirty = false;
     setSync(_dirty ? 'saving' : 'ok');
   }catch(e){
@@ -9076,6 +9116,55 @@ async function cloudSichern(){
     setSync(navigator.onLine ? 'error' : 'offline');
   }
 }
+/* ─── Abmelden raeumt das Geraet ──────────────────────────────────
+   Bis 25.12.2026 blieb der Zwischenspeicher nach dem Abmelden liegen —
+   Name, Dienstplan und Krankenstaende, lesbar fuer die naechste Person
+   am selben Geraet. Geloescht wird nur, was nachweislich in der Cloud
+   steht: der Stand hier ist genau der zuletzt gesicherte (die Basis). */
+function allesSicher(){
+  return !_dirty && !!_basis && !!ME && String(_basis.updated) === String(ME.updated);
+}
+function geraetLeeren(uid){
+  ['simply.cloud.', 'simply.basis.'].forEach(k => { try{ localStorage.removeItem(k + uid); }catch(e){} });
+}
+/* Reste frueherer Anmeldungen, auch aus der Zeit davor. Was noch
+   ungesichert ist, bleibt fuer diese Person liegen. */
+function resteLeeren(ausser){
+  let schluessel = [];
+  try{ schluessel = Object.keys(localStorage); }catch(e){ return; }
+  const wer = {};
+  schluessel.forEach(k => { if(/^simply[.](cloud|basis)[.]/.test(k)) wer[k.slice(13)] = 1; });
+  Object.keys(wer).forEach(uid => {
+    if(uid === ausser) return;
+    try{
+      const hier = JSON.parse(localStorage.getItem('simply.cloud.' + uid) || 'null');
+      const dort = JSON.parse(localStorage.getItem('simply.basis.' + uid) || 'null');
+      /* Nur die Basis: das ist eine Kopie aus der Cloud. */
+      if(!hier || (dort && String(hier.updated) === String(dort.updated))) geraetLeeren(uid);
+    }catch(e){}
+  });
+}
+/* Unter diesem Namen legt die Bibliothek die Sitzung ab. */
+function sitzungsName(){
+  return (sb && sb.auth && sb.auth.storageKey)
+      || 'sb-' + (CLOUD.url || '').replace(/^https?:[/][/]/, '').split('.')[0] + '-auth-token';
+}
+/* Abmelden, auch ohne Netz. signOut() meldet zuerst den Server ab und
+   fasst die Sitzung am Geraet erst danach an — ohne Verbindung blieb man
+   angemeldet, obwohl MOJI die Anmeldeseite zeigte, und war beim naechsten
+   Oeffnen wieder drin. Jetzt geht die Sitzung am Geraet in jedem Fall. */
+async function sitzungBeenden(){
+  const kurz = (p, ms) => Promise.race([
+    Promise.resolve(p).catch(e => ({ error: e || true })), wait(ms).then(() => ({ error: true })) ]);
+  if(sb){
+    let r = { error: true };
+    if(navigator.onLine !== false) r = await kurz(sb.auth.signOut(), 4000);
+    if(r && r.error) await kurz(sb.auth.signOut({ scope:'local' }), 1500);
+  }
+  const n = sitzungsName();
+  [n, n + '-code-verifier', n + '-user'].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
+}
+
 window.addEventListener('online', () => { if(_dirty) cloudFlush(); });
 window.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible' && _dirty) cloudFlush();
@@ -9715,7 +9804,7 @@ function go(id){
      ganzen Flaeche — sie bringen ihre eigene Kopfzeile mit. Und ein offenes Blatt der Anmeldung darf
      nirgends stehenbleiben: es liegt fest ueber allem. */
   document.body.classList.toggle('nobar',
-    id === 'v-onboard' || id === 'v-zugang' || id === 'v-zeitassi' || id === 'v-pkask' || id === 'v-hours'
+    id === 'v-onboard' || id === 'v-zugang' || id === 'v-lokal' || id === 'v-zeitassi' || id === 'v-pkask' || id === 'v-hours'
     || id === 'v-firma' || (id === 'v-login' && CLOUD_ON));
   if(id !== 'v-login'){
     try{ blattAllesZu(); }catch(e){}
@@ -9731,7 +9820,7 @@ function go(id){
      im Profilmenue. Nur der Einstieg kennt sie nicht: dort gibt es
      noch kein Profil, zu dem sie fuehren koennte, und der Assistent
      hat seine eigene Fuehrung unten. */
-  const OHNE_LEISTE = ['v-login','v-onboard','v-zugang','v-zeitassi','v-pkask','v-erinask'];
+  const OHNE_LEISTE = ['v-login','v-onboard','v-zugang','v-lokal','v-zeitassi','v-pkask','v-erinask'];
   $('#tabbar').style.display = (ME && OHNE_LEISTE.indexOf(id) < 0) ? 'grid' : 'none';
   /* Wer die Dienstzeiten verlaesst, auf welchem Weg auch immer, bekommt
      die Leiste zurueck (siehe hrSchloss). */
@@ -17693,8 +17782,8 @@ function pdfSpeichern(adresse, name){
    den Download stumm (14.10.2026). Darum zeigt MOJI das PDF dort selbst:
    pdf.js zeichnet die Seiten, darunter Teilen und Speichern. pdf.js wird
    erst beim ersten Ansehen geladen. Zurueck am Handy schliesst die Ansicht. */
-const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const PDFJS_URL = 'bibliothek/pdf-3.11.174.js';
+const PDFJS_WORKER = 'bibliothek/pdf-worker-3.11.174.js';
 let _pdfjsLaden = null;
 function pdfjsHolen(){
   if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
@@ -18047,9 +18136,15 @@ async function abmeldenMitAbschied(){
   zeigeGruss('ab');
   menuZu();
   const gedeckt = wait(GRUSS_REIN);
+  let offen = false;
   if(CLOUD_ON){
-    if(_dirty) await cloudFlush();
-    try{ await sb.auth.signOut(); }catch(e){}
+    if(_dirty) await Promise.race([cloudFlush(), wait(6000)]);
+    const wer = UID;
+    offen = !!ME && !allesSicher();
+    clearTimeout(_saveT);
+    await sitzungBeenden();
+    if(!offen) geraetLeeren(wer);
+    _basis = null; _dirty = false; _lokal = null; _lokalWeg = null;
     UID = null; MAIL = ''; PK_LISTE = null; paintPasskey();
   } else {
     DB.activeId = null; save();
@@ -18061,6 +18156,8 @@ async function abmeldenMitAbschied(){
   malZaehler();
   $('#lg-mail').value = ''; _mailPrev = ''; mailPaint();
   loginScreen();
+  /* Ungesichertes wird nicht weggeworfen — aber gesagt. */
+  if(offen) setTimeout(() => toast('Letzte Änderungen noch nicht gesichert. Sie warten hier auf dich.'), GRUSS_WEG);
 }
 /* ─── Profil löschen ──────────────────────────────────────────────────
    Vorher lief hier ein blindes delete auf die Tabelle. In der Datenbank
@@ -18222,7 +18319,7 @@ async function loeschenJetzt(){
     try{ localStorage.removeItem(cacheKey()); }catch(e){}
     basisSetzen(null);
     try{ localStorage.removeItem(pkHostSchluessel()); }catch(e){}
-    try{ await sb.auth.signOut(); }catch(e){}
+    await sitzungBeenden();
     UID = null; MAIL = ''; ME = null; PK_LISTE = null;
     dlZu(false);
     menuZu();
@@ -18883,30 +18980,61 @@ function bootLocal(){
 /* Noch kein Datensatz in der Cloud: ein lokales Profil uebernehmen oder
    den Funnel beginnen. */
 async function neuBeginnen(offline, frisch){
-  /* Erstes Anmelden: liegt hier noch ein lokales Profil, wandert es mit hoch */
-  const local = DB.profiles[0];
-  if(local){
-    ME = normalize(JSON.parse(JSON.stringify(local)));
-    cloudQueue();
-    toast('Deine Daten sind jetzt gesichert');
-    /* Erst der Passkey, dann die Erinnerung — beide nur, wenn offen.
-       Das lokale Profil kennt die Frage nach der Erinnerung noch nicht,
-       jetzt gibt es erstmals eine Adresse dafür. */
-    await askPasskey(() => askErinnerung(() => appBetreten(frisch)));
-    return;
-  }
   /* Kein Datensatz UND keine Verbindung: das kann auch eine Person mit
      vollen Aufzeichnungen sein, die MOJI gerade nicht laden kann. Hier darf
-     kein neuer Funnel starten — sein Abschluss würde den echten Datensatz
-     überschreiben. Also lieber warten lassen. */
+     nichts Neues beginnen, weder der Funnel noch ein lokales Profil — es
+     würde den echten Datensatz überschreiben. Also lieber warten lassen. */
   if(offline){ setSync('offline'); go('v-wait'); return; }
   setSync('ok');
-  /* Direkt in den Funnel. Der Passkey wird dort als Schalter gefragt,
-     zusammen mit der Erinnerung — eine eigene Seite davor war ein
-     Zwischenhalt, den niemand gebraucht hat. */
-  obInit(); go('v-onboard');
-  return;
+  lokalFragen(0, frisch);
 }
+
+/* Liegt auf diesem Geraet ein Profil ohne Konto, wird gefragt, wem es
+   gehoert. Bis 25.12.2026 wanderte es ungefragt in das Konto der
+   naechsten Person, die sich hier zum ersten Mal anmeldete — samt
+   Krankenstaenden. Nein heisst: das naechste zeigen, sonst der Funnel. */
+let _lokal = null, _lokalWeg = null;
+function lokalFragen(i, frisch){
+  const p = DB.profiles[i];
+  if(!p){
+    _lokal = null;
+    /* Direkt in den Funnel. Der Passkey wird dort als Schalter gefragt,
+       zusammen mit der Erinnerung — eine eigene Seite davor war ein
+       Zwischenhalt, den niemand gebraucht hat. */
+    obInit(); go('v-onboard');
+    return;
+  }
+  _lokal = { i: i, frisch: frisch };
+  $('#lk-name').textContent = ((p.vorname || '') + ' ' + (p.nachname || '')).trim() || 'jemandem ohne Namen';
+  go('v-lokal');
+}
+async function lokalUebernehmen(){
+  if(!_lokal) return;
+  const p = DB.profiles[_lokal.i], frisch = _lokal.frisch;
+  _lokal = null;
+  if(!p) return;
+  ME = normalize(JSON.parse(JSON.stringify(p)));
+  _lokalWeg = { id: p.id, uid: UID };
+  cloudQueue();
+  /* Erst der Passkey, dann die Erinnerung — beide nur, wenn offen.
+     Das lokale Profil kennt die Frage nach der Erinnerung noch nicht,
+     jetzt gibt es erstmals eine Adresse dafür. */
+  await askPasskey(() => askErinnerung(() => appBetreten(frisch)));
+}
+/* Erst wenn es sicher in der Cloud steht, verschwindet es vom Geraet. */
+function lokalAufraeumen(){
+  if(!_lokalWeg) return;
+  /* Nur, wenn es wirklich in dieses Konto ging — nicht, wenn inzwischen
+     jemand anderes angemeldet ist und das Hochladen nie gelang. */
+  const { id, uid } = _lokalWeg; _lokalWeg = null;
+  if(uid !== UID) return;
+  DB.profiles = DB.profiles.filter(p => p.id !== id);
+  if(DB.activeId === id) DB.activeId = null;
+  try{ localStorage.setItem(STORE, JSON.stringify(DB)); }catch(e){}
+  toast('Deine Daten sind jetzt gesichert');
+}
+$('#lk-ja').addEventListener('click', lokalUebernehmen);
+$('#lk-nein').addEventListener('click', () => { if(_lokal) lokalFragen(_lokal.i + 1, _lokal.frisch); });
 
 /* ─── Einladungscode ───────────────────────────────────────────────
    Wer zum Team gehoert, steht in der Datenbank (Tabelle zugang). Ohne
@@ -18961,7 +19089,7 @@ $('#zg-code').addEventListener('input', e => {
 $('#zg-code').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); zugangPruefen(); } });
 $('#zg-go').addEventListener('click', zugangPruefen);
 $('#zg-out').addEventListener('click', async () => {
-  try{ if(sb) await sb.auth.signOut(); }catch(e){}
+  await sitzungBeenden();
   location.reload();
 });
 
@@ -18971,6 +19099,7 @@ $('#zg-out').addEventListener('click', async () => {
 async function afterLogin(session, frisch){
   UID = session.user.id;
   MAIL = session.user.email || '';
+  resteLeeren(UID);
   /* Wer sich gerade per Passkey angemeldet hat, hat hier nachweislich einen
      brauchbaren — also vermerken, jetzt ist das Konto bekannt. */
   if(_pkHostNachLogin){ _pkHostNachLogin = false; pkHostMerken(); }
@@ -19041,7 +19170,7 @@ async function afterLogin(session, frisch){
 
 $('#wt-retry').addEventListener('click', () => location.reload());
 $('#wt-out').addEventListener('click', async () => {
-  try{ if(sb) await sb.auth.signOut(); }catch(e){}
+  await sitzungBeenden();
   location.reload();
 });
 
@@ -19072,14 +19201,24 @@ $('#erin-ask-no').addEventListener('click', () => erinAskFertig(false));
      weil die Begrüßung darauf wartet. */
   sb.auth.onAuthStateChange((evt, session) => {
     if(evt === 'SIGNED_IN' && session && !UID) afterLogin(session, true);
-    if(evt === 'SIGNED_OUT' && ME && !_meldetAb){ ME = null; UID = null; loginScreen(); }
+    if(evt === 'SIGNED_OUT' && ME && !_meldetAb){
+      ME = null; UID = null; _basis = null; _dirty = false; clearTimeout(_saveT);
+      resteLeeren(null); loginScreen();
+    }
   });
   let session = null;
   try{ const r = await sb.auth.getSession(); session = r.data.session; }catch(e){ console.warn(e); }
   /* Nach einem Fassungswechsel kein Gruss: man hat gerade einen
      Schalter umgelegt, nicht sich angemeldet. */
   if(session) await afterLogin(session, !FASSUNG_NEU && !ZURUECK_VOM_PDF);
-  else loginScreen();
+  else {
+    /* Liegt noch eine Sitzung da (abgelaufen, aber gerade kein Netz zum
+       Erneuern), gehoert der Zwischenspeicher weiter dieser Person. */
+    let ruht = false;
+    try{ ruht = !!localStorage.getItem(sitzungsName()); }catch(e){}
+    if(!ruht) resteLeeren(null);
+    loginScreen();
+  }
 })();
 </script>
 <script>

@@ -1,9 +1,10 @@
 -- ══════════════════════════════════════════════════════════════════
 --  Zwei Konten entfernen
 --
---  noah.zinic@icloud.com     — Doppelkonto, dieselbe Person hat
---                              seit 16.09. noah.zinic@miller.at
---  nopaintedmedia@gmail.com  — "Marco Test", ein Testkonto
+--  Ein Doppelkonto und ein Testkonto. Die Migration ist seit 21.09.2026
+--  gelaufen; die Mailadressen stehen seit 25.12.2026 nicht mehr hier,
+--  weil das Projekt oeffentlich ist. Auf einer leeren Datenbank findet
+--  sie nichts und hoert gleich wieder auf.
 --
 --  Nachgesehen vor dem Loeschen: beide seit August nicht mehr
 --  angemeldet, je 5 Monate im Buch und NULL abgegebene Monate. Es
@@ -26,7 +27,7 @@ declare
 begin
   select array_agg(id) into ids
     from auth.users
-   where email in ('noah.zinic@icloud.com', 'nopaintedmedia@gmail.com');
+   where email in ('doppelkonto@entfernt.invalid', 'testkonto@entfernt.invalid');
 
   if ids is null then
     raise notice 'Beide Konten sind bereits weg.';

@@ -35,7 +35,8 @@ const REIHEN = [
   ['test-zeitraum',     'Mehrere Tage eintragen: Kachel, Wahl, Von–Bis, Band'],
   ['test-tag',          'Einen Tag eintragen: Kalenderblatt, Kacheln, Knöpfe'],
   ['test-mail',         'Die drei Mails: eine Hülle, Platzhalter, Bilder, Logik'],
-  ['test-abgleich',     'Sichern mit Abgleich: Basis, Zusammenführen, Anmelden']
+  ['test-abgleich',     'Sichern mit Abgleich: Basis, Zusammenführen, Anmelden'],
+  ['test-geraet',       'Was am Gerät bleibt: Abmelden, lokales Profil, feste Bibliotheken']
 ];
 
 const DATEI = process.argv[2] || path.join(__dirname, '..', 'index.html');
