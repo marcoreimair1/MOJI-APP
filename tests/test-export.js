@@ -260,6 +260,25 @@ ok('Und der Kopf fragt danach',
    document.querySelector('#v-export .exh').textContent === 'Bestätige jetzt mit deiner Unterschrift.',
    document.querySelector('#v-export .exh').textContent);
 ok('Signieren geht erst mit Strich', document.getElementById('sig-ok').disabled);
+{
+  /* Kleines Handy: das Blatt reicht 200 px unter die Oberkante des Knopfs,
+     und es faehrt gerade verkleinert herein. */
+  const cv = document.getElementById('sig-canvas'), kn = document.getElementById('sig-ok'), px9 = SIG.px;
+  Object.defineProperty(pad, 'offsetWidth',  { configurable:true, value:300 });
+  Object.defineProperty(pad, 'offsetHeight', { configurable:true, value:440 });
+  pad.getBoundingClientRect = () => ({ width:270, height:396, top:0, bottom:396, left:0, right:270 });
+  pad.parentElement.getBoundingClientRect = () => ({ width:300, height:440, top:250, bottom:690, left:0, right:300 });
+  kn.getBoundingClientRect = () => ({ width:200, height:50, top:490, bottom:540, left:50, right:250 });
+  sigMass();
+  ok('Die Leinwand misst das Blatt, nicht seine Bewegung', cv.width === Math.round(300 * SIG.px) && cv.height === Math.round(440 * SIG.px), cv.width + ' x ' + cv.height);
+  ok('Verdeckt der Knopf das Blatt, ruecken Linie und Neu darueber', pad.style.getPropertyValue('--zu') === '210px', pad.style.getPropertyValue('--zu'));
+  kn.getBoundingClientRect = () => ({ width:200, height:50, top:730, bottom:780, left:50, right:250 });
+  sigMass();
+  ok('Ist Platz genug, bleibt alles, wo es war', pad.style.getPropertyValue('--zu') === '0px');
+  delete pad.offsetWidth; delete pad.offsetHeight; delete pad.getBoundingClientRect;
+  delete pad.parentElement.getBoundingClientRect; delete kn.getBoundingClientRect;
+  sigMass(); sigLeeren();
+}
 ok('Jetzt steht das Wort da',        !document.getElementById('sig-titel').hidden);
 sigZu();
 ok('Zumachen raeumt auf',          !pad.classList.contains('da')
@@ -274,64 +293,154 @@ ok('Ohne Strich kein Bild',        sigBild() === null);
 sigAuf(); go('v-cal');
 ok('Die Ansicht zu wechseln beendet es', !document.body.classList.contains('sigmodus'));
 
-/* ── Das Warten beim Export: ein Blatt, das sich schreibt ──
-   Seit 27.09.2026. Vorher schloss sich ein Ring um das Maennchen. */
+/* ── Die Buehne: MOJIs Kugel schreibt das Blatt ──
+   Neu seit 25.12.2026. Vorher eine Lichtspur mit Prozentzahl. */
 SIG_BILD = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
-const ov = exOverlay(1);
+const DEZ = [{ y:2026, m:11 }];
+const ov = exOverlay(DEZ);
 ok('Die Buehne liegt ueber dem ganzen Schirm', ov.el.parentElement === document.body);
-ok('Auf der Farbflaeche der App', !!ov.el.querySelector('.exd-grund.aurahg'));
+ok('Auf den Farbwolken der App', !!ov.el.querySelector('.exd-grund .bg .blob'));
 ok('In der Mitte steht ein Blatt', !!ov.el.querySelector('.exstapel .exblatt.vorn'));
 ok('Bei einem Monat ohne Blaetter dahinter', !ov.el.querySelector('.exblatt.h1'));
-ok('Mit MOJI als Briefkopf',
-   (ov.el.querySelector('.exb-kopf .exmoji img').getAttribute('src') || '').indexOf('data:image/webp') === 0);
-ok('Und einer Tabelle mit zehn Zeilen', ov.el.querySelectorAll('.exb-zeilen .exz').length === 10);
-ok('Je Zeile Datum, Zeiten und Stunden', ov.el.querySelectorAll('.exb-zeilen .exz b').length === 30);
-ok('Sie faengt leer an', !ov.el.querySelector('.exz.da'));
+ok('MOJI schaut darueber, als gezeichnete Figur', !!ov.el.querySelector('.exmoji .mj svg'));
+ok('Zwei Kopfzeilen und sechs Tage', ov.el.querySelectorAll('.exblatt .exz').length === 8);
+ok('Je Tag Datum, Zeiten und Stunden', ov.el.querySelectorAll('.exblatt .exz:not(.k):not(.k2) b').length === 18);
+ok('Eine Kugel, die schreibt und siegelt', ov.el.querySelectorAll('.exstapel > .exkugel').length === 1 && !!ov.el.querySelector('.exkugel svg path'));
 ok('Die eigene Unterschrift steht darauf', ov.el.querySelector('#ex-sig').getAttribute('src') === SIG_BILD);
-ok('Noch nicht geschrieben', ov.el.querySelector('.exb-sig').style.getPropertyValue('--s') === '0.000');
-ok('Das Siegel wartet auf den Schluss', !!ov.el.querySelector('.exb-siegel svg'));
-ok('Darunter die Lichtspur', !!ov.el.querySelector('.exspur i'));
-ok('Der Text sagt, was passiert',
-   document.getElementById('ex-ov-t').textContent === 'Deine Arbeitszeit wird geschrieben …',
+ok('Der Text nennt den Monat', document.getElementById('ex-ov-t').textContent === 'Dein Dezember entsteht',
    document.getElementById('ex-ov-t').textContent);
-ok('Darunter steht die Zahl',      document.getElementById('ex-ov-s').textContent === '0 %',
-   document.getElementById('ex-ov-s').textContent);
-ov.finish('PDF erstellt · 1 Seite', 'datei.pdf');
-ok('Fertig stempelt das Siegel',   document.querySelector('.exdone').classList.contains('fertig'));
-ok('Und nennt die Datei',          document.getElementById('ex-ov-s').textContent === 'datei.pdf');
-ok('Ohne Ziffernsperrung',         !document.getElementById('ex-ov-s').classList.contains('expro'));
+ok('Keine Prozentzahl mehr', !ov.el.textContent.includes('%') && !ov.el.querySelector('.exspur'));
+ok('Vorleseprogramme erfahren davon', ov.el.getAttribute('role') === 'dialog' && document.getElementById('ex-ov-t').getAttribute('role') === 'status');
+ok('Waehrenddessen ist noch nichts fertig', !ov.el.classList.contains('fertig'));
+ov.finish('Dein Dezember ist fertig', 'Tipp aufs Blatt');
+ok('Fertig: unterschrieben und gesiegelt', ov.el.classList.contains('fertig'));
 ov.stop(); ov.el.remove();
 /* Mehrere Monate: der Stapel dahinter, hoechstens zwei Blaetter. */
 SIG_BILD = null;
-const ov3 = exOverlay(5);
+const ov3 = exOverlay([0,1,2,3,4].map(m => ({ y:2026, m:m })));
 ok('Bei mehreren Monaten liegen Blaetter dahinter',
    ov3.el.querySelectorAll('.exblatt.h1, .exblatt.h2').length === 2);
+ok('Und der Text zaehlt sie', document.getElementById('ex-ov-t').textContent === 'Deine 5 Monate entstehen');
 ok('Ohne Unterschrift kein leeres Bild', !ov3.el.querySelector('#ex-sig'));
-ov3.stop(); ov3.el.remove();
+ov3.finish('x', 'y'); ov3.stop(); ov3.el.remove();
 
-/* ── Das lebende Maennchen auf dem Blatt ──
-   Ohne die Datei bleibt es beim Standbild aus dem Quelltext — das ist
-   der Fall gerade eben. Liegt sie vor, tritt sie an seine Stelle. */
-_lebtDa = true;
-const ov2 = exOverlay();
-const m2 = ov2.el.querySelector('.exmoji');
-ok('Liegt die Datei vor, bewegt es sich',
-   (m2.querySelector('img').getAttribute('src') || '') === 'moji-leben.webp',
-   m2.querySelector('img').getAttribute('src'));
-ok('Und die Kachel weiss davon',   m2.classList.contains('lebt'));
-ov2.stop(); ov2.el.remove();
+/* Die Bahn der Kugel: rechnet sich ohne Schirm. */
+{
+  const zz = [0,1,2,3,4,5,6,7].map(i => ({ x:20, y:20 + i * 22, w:i < 2 ? 100 : 170 }));
+  const b = exBahn(zz, { x:20, y:270 }, { x:105, y:150 }, null);
+  ok('Die Bahn laeuft nur vorwaerts', b.every((k, i) => !i || k.t > b[i - 1].t));
+  ok('Nirgends eine kaputte Zahl', b.every(k => [k.t, k.x, k.y, k.s, k.dreh].every(Number.isFinite)));
+  ok('Sie beginnt als Punkt in der Mitte', b[0].x === 105 && b[0].y === 150 && b[0].s === 0);
+  const l = b[b.length - 1];
+  ok('Und endet, wo die Unterschrift beginnt', l.x === 20 && Math.abs(l.y - 270) < 8);
+  ok('Genau dann, wenn EX_SCHREIBT um ist', l.t === EX_SCHREIBT, l.t + ' / ' + EX_SCHREIBT);
+  ok('Vom gefalteten Unterschriftenblatt kommt sie von dort', exBahn(zz, { x:20, y:270 }, { x:105, y:150 }, { x:7, y:9 })[0].x === 7);
+  ok('Der Export haelt niemanden laenger auf als frueher', EX_SCHREIBT < 3600, EX_SCHREIBT);
+}
+
 /* Das Blatt fuehrt zum Dokument: am Ende laesst es sich antippen. */
-const ov6 = exOverlay(1);
+const ov6 = exOverlay(DEZ);
 ok('Waehrend geschrieben wird, ist das Blatt kein Knopf', !ov6.el.classList.contains('tippbar')
    && !ov6.el.querySelector('.exstapel').getAttribute('role'));
 window.__w6 = 0;
 ov6.wahl(() => { window.__w6++; return Promise.resolve(); });
 const st6 = ov6.el.querySelector('.exstapel');
 ok('Am Ende ist das Blatt antippbar', ov6.el.classList.contains('tippbar') && st6.getAttribute('role') === 'button');
-ok('Mit einem Zeichen zum Oeffnen', !!st6.querySelector('.exb-auf svg'));
-ok('Und einem Satz darunter', st6.querySelector('.exhinweis').textContent === 'Zum Ansehen antippen');
+ok('Auch fuer Vorleseprogramme und Tastatur', st6.getAttribute('aria-label') === 'PDF ansehen' && st6.getAttribute('tabindex') === '0');
 st6.click();
 setTimeout(() => { window.__w6Tipp = window.__w6; ov6.stop(); ov6.el.remove(); }, 30);
+
+/* ── Post ans Buero, seit 25.12.2026 ──
+   Ohne eingetragenes Buero gibt es den Knopf nicht. Fuer den Rest gilt
+   „weniger Bewegung", damit die Ablaeufe hier keine Zeit brauchen. */
+ok('Ohne Buero kein Sende-Knopf', !ov6.el.querySelector('#ex-senden'));
+ok('Dann ist Teilen der grosse Knopf', ov6.el.querySelector('#ex-teilen').classList.contains('btn-p')
+   && ov6.el.querySelector('#ex-teilen').textContent === 'PDF teilen');
+const echtMM = window.matchMedia;
+window.matchMedia = q => ({ matches:/reduce/.test(q), addEventListener(){}, addListener(){} });
+window.__post = { rufe:0, ablehnen:null };
+const brief9 = () => ({ name:'Ada', betreff:'Arbeitszeit Dezember 2026', datei:'x.pdf', text:bueroText('Ada', DEZ, 'Mia <b>Sommer</b>'),
+  senden:() => { window.__post.rufe++; return window.__post.ablehnen ? Promise.reject(window.__post.ablehnen) : Promise.resolve(); } });
+const ov9 = exOverlay(DEZ);
+ov9.finish('Dein Dezember ist fertig', 'Tipp aufs Blatt');
+document.getElementById('ex-ov-t').textContent = 'Dein Dezember ist fertig';
+ov9.wahl(() => Promise.resolve(), null, brief9()).then(() => { window.__post.zu = true; });
+const q9 = s => ov9.el.querySelector(s), sicht9 = w => !q9('.exwahl[data-w="' + w + '"]').hidden;
+ok('Mit Buero: an wen es geht, steht auf dem Knopf', q9('#ex-senden').textContent === 'An Ada senden' && q9('#ex-senden').classList.contains('btn-p'));
+ok('Teilen bleibt, tritt aber zurueck', q9('#ex-teilen').textContent === 'Teilen' && q9('#ex-teilen').classList.contains('btn-out'));
+q9('#ex-senden').click();
+ok('Erst sieht man den Brief', !q9('.exbrief').hidden && sicht9('brief') && window.__post.rufe === 0);
+ok('Mit Empfaenger, Betreff, Text und Anhang', q9('.exbr-kopf b').textContent === 'An Ada' && q9('.exbr-kopf small').textContent === 'Arbeitszeit Dezember 2026'
+   && q9('.exbrief p').textContent === 'Hallo Ada,' && q9('.exbr-pdf span').textContent === 'x.pdf');
+ok('Der Name wird Text, nie HTML', !q9('.exbrief p b') && q9('.exbrief').textContent.includes('Mia <b>Sommer</b>'));
+ok('Das Blatt laesst sich dabei nicht antippen', !ov9.el.classList.contains('tippbar'));
+q9('#ex-zurueck').click();
+ok('Zurueck fuehrt zum fertigen Blatt', q9('.exbrief').hidden && sicht9('fertig') && ov9.el.classList.contains('tippbar')
+   && document.getElementById('ex-ov-t').textContent === 'Dein Dezember ist fertig' && window.__post.rufe === 0);
+window.__post.ablehnen = Object.assign(new Error('netz'), { satz:'Keine Verbindung.' });
+q9('#ex-senden').click(); q9('#ex-ab').click(); q9('#ex-ab').click();
+ok('Doppelt tippen schickt einmal', window.__post.rufe === 1, window.__post.rufe);
+/* Auf das Ereignis warten, nicht auf die Uhr: unter Last laufen die
+   Zeitgeber spaeter, und feste Pausen liessen die Pruefung wackeln. */
+const bisDahin = async wann => { for(let i = 0; i < 400 && !wann(); i++) await wait(10); };
+const titel9 = () => document.getElementById('ex-ov-t') && document.getElementById('ex-ov-t').textContent;
+(async () => {
+  await bisDahin(() => titel9() === 'Das hat nicht geklappt');
+  ok('Scheitert es, sagt MOJI warum und das Blatt ist wieder da', titel9() === 'Das hat nicht geklappt'
+     && document.getElementById('ex-ov-s').textContent === 'Keine Verbindung.' && sicht9('fertig') && !ov9.el.classList.contains('post'));
+  ok('Ohne Siegelrest auf dem Blatt', q9('.petschaft').style.transform === '');
+  window.__post.ablehnen = null;
+  q9('#ex-senden').click(); q9('#ex-ab').click();
+  await bisDahin(() => ov9.el.classList.contains('da'));
+  ok('Dann geht es doch', window.__post.rufe === 2 && titel9() === 'Ada hat Post!');
+  ok('Danach gibt es nur noch Fertig', sicht9('da') && !sicht9('fertig') && !sicht9('brief'));
+  ok('Und es bleibt offen, bis man tippt', !window.__post.zu);
+  q9('#ex-zu').click();
+  await bisDahin(() => window.__post.zu);
+  ok('Fertig schliesst die Buehne', window.__post.zu === true);
+  ov9.stop(); ov9.el.remove();
+  window.__postFertig = true;
+})();
+window.matchMedia = echtMM;
+/* Kann das Geraet nicht teilen, gibt es dort Speichern. */
+const ov10 = exOverlay(DEZ);
+let gesichert = 0;
+ov10.wahl(null, null, brief9(), () => { gesichert++; });
+ov10.el.querySelector('#ex-teilen').click();
+ok('Ohne Teilen heisst der Knopf Speichern', ov10.el.querySelector('#ex-teilen').textContent === 'Speichern' && gesichert === 1);
+ov10.stop(); ov10.el.remove();
+
+/* Der Aufruf selbst, mit nachgestelltem Server. */
+(async () => {
+  const alt = { sb:sb, an:CLOUD_ON, uid:UID };
+  const L = [], echtSave = save; let antwort = { data:{ ok:true } }, name = { data:' Ada ' };
+  try{
+    CLOUD_ON = true; UID = 'U'; ME = normalize({ id:'b', vorname:'Mia', nachname:'Sommer', buero:'krumm' }); save = () => {};
+    sb = { rpc:async n => { L.push(n); return name; }, functions:{ invoke:async (n, o) => { L.push([n, o]); return antwort; } } };
+    ok('Ein krummes Versandbuch wird ein leeres', JSON.stringify(ME.buero) === '{}');
+    ok('Die App holt den Vornamen', await bueroHolen() === 'Ada' && L[0] === 'buero_name');
+    name = { error:{ message:'weg' } };
+    ok('Ohne Netz bleibt der bekannte', await bueroHolen() === 'Ada');
+    name = { data:null };
+    ok('Ist keiner eingetragen, gibt es keinen', await bueroHolen() === null);
+    await bueroSenden(new Blob(['%PDF-1.3'], { type:'application/pdf' }), [{ y:2026, m:0 }, { y:2026, m:11 }], 'K');
+    const f = L[L.length - 1][1].body;
+    ok('Hinaus gehen PDF, Monate und Kennung — sonst nichts', L[L.length - 1][0] === 'buero-post' && f.get('monate') === '2026-01,2026-12'
+       && f.get('sendung') === 'K' && f.get('pdf').size === 8 && Array.from(f.keys()).length === 3);
+    const scheitert = async a => { antwort = a; try{ await bueroSenden(new Blob(['x']), DEZ, 'K'); return null; }catch(e){ return e; } };
+    ok('Zu oft: eigener Satz', /Für heute/.test((await scheitert({ error:{ name:'FunctionsHttpError', context:{ json:async () => ({ fehler:'zu_oft' }) } } })).satz));
+    ok('Kein Netz: eigener Satz', /Keine Verbindung/.test((await scheitert({ error:{ name:'FunctionsFetchError', context:{} } })).satz));
+    ok('Alles andere: der allgemeine', (await scheitert({ error:{ name:'FunctionsHttpError', context:{ json:async () => { throw 1; } } } })).satz === undefined);
+    ME = normalize({ id:'b', vorname:'Mia', nachname:'Sommer' });   /* das Skript davor hat ME inzwischen geleert */
+    bueroVermerken([{ y:2026, m:11 }]);
+    ok('Der Monat merkt sich, dass er im Buero ist', ME.buero['2026-11'] > 0);
+    ME = null;
+    ok('Die Kennung hat die Form, die der Server verlangt', new RegExp('^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$').test(bueroKennung()), bueroKennung());
+    CLOUD_ON = false;
+    ok('Abgemeldet gibt es kein Buero', await bueroHolen() === null);
+  }catch(e){ ok('Der Versand laeuft durch', false, e.stack); }
+  sb = alt.sb; CLOUD_ON = alt.an; UID = alt.uid; save = echtSave; BUERO = null;
+})();
 
 /* Seit 27.09.2026: der Tipp aufs Blatt oeffnet das PDF in einem neuen Tab. */
 const echtOpen = window.open;
@@ -361,8 +470,7 @@ ok('Ueber einen Download-Link mit Dateinamen', geklickt && geklickt.href === 'bl
 ok('Der Link bleibt nicht liegen', !document.querySelector('a[download="Arbeitsaufzeichnung_X_2026-09.pdf"]'));
 ok('Und die Meldung sagt, wo es liegt', document.getElementById('toast-t').textContent.indexOf('PDF gespeichert') === 0);
 ok('Ohne Adresse nichts', pdfSpeichern(null, 'x.pdf') === false);
-const ovA = exOverlay(1);
-ok('Auf Android heisst der Satz unter dem Blatt „Zum Öffnen antippen"', ovA.el.querySelector('.exhinweis').textContent === 'Zum Öffnen antippen');
+const ovA = exOverlay(DEZ);
 /* Ohne Teilen: der Knopf faellt weg, der Tipp aufs Blatt oeffnet trotzdem. */
 window.__wA = 0;
 ovA.wahl(null, () => { window.__wA++; return true; });
@@ -398,7 +506,7 @@ window.HTMLAnchorElement.prototype.click = klickEcht;
 if(uaEcht) delete navigator.userAgent; else delete navigator.userAgent;
 ok('Danach wieder kein Android', !istAndroid());
 window.open = echtOpen;
-const ov7 = exOverlay(1);
+const ov7 = exOverlay(DEZ);
 window.__w7 = { teilen:0, ansehen:0 };
 ov7.wahl(() => { window.__w7.teilen++; return Promise.resolve(); }, () => { window.__w7.ansehen++; return true; });
 ov7.el.querySelector('.exstapel').click();
@@ -406,7 +514,7 @@ ok('Geht der Tab auf, bleibt das Teilen-Blatt zu', window.__w7.ansehen === 1 && 
    JSON.stringify(window.__w7));
 ok('Und die Buehne bleibt fuer die Rueckkehr stehen', document.body.contains(ov7.el));
 ov7.stop(); ov7.el.remove();
-const ov8 = exOverlay(1);
+const ov8 = exOverlay(DEZ);
 window.__w8 = { teilen:0, ansehen:0 };
 ov8.wahl(() => { window.__w8.teilen++; return Promise.resolve(); }, () => { window.__w8.ansehen++; return false; });
 ov8.el.querySelector('.exstapel').click();
@@ -418,7 +526,7 @@ ov8.stop(); ov8.el.remove();
    Vorher wurde das PDF als blob-Adresse im selben Tab geoeffnet — nach
    einem Neuladen stand dort "WebKitBlobResource-Fehler 1". */
 ok('Ohne Teilen-Funktion bleibt es beim Oeffnen', pdfDatei({ output(){ return new Blob(['x']); } }, 'x.pdf') === null);
-const ov4 = exOverlay(1);
+const ov4 = exOverlay(DEZ);
 ok('Die Knoepfe warten versteckt', ov4.el.querySelector('.exwahl').hidden);
 window.__w4 = 'offen';
 ov4.wahl(() => Promise.reject(Object.assign(new Error('abgebrochen'), { name:'AbortError' })))
@@ -427,7 +535,7 @@ ok('Am Ende stehen Teilen und Fertig', !ov4.el.querySelector('.exwahl').hidden
    && ov4.el.querySelector('#ex-teilen').textContent.indexOf('PDF teilen') > -1
    && ov4.el.querySelector('#ex-fertig').textContent === 'Fertig');
 ov4.el.querySelector('#ex-teilen').click();
-const ov5 = exOverlay(1);
+const ov5 = exOverlay(DEZ);
 window.__w5 = 'offen';
 ov5.wahl(() => Promise.resolve()).then(() => { window.__w5 = 'zu'; });
 ov5.el.querySelector('#ex-teilen').click();
@@ -436,15 +544,6 @@ setTimeout(() => {
   ov4.el.querySelector('#ex-fertig').click();
   setTimeout(() => { window.__w4NachFertig = window.__w4; ov4.stop(); ov4.el.remove(); ov5.stop(); ov5.el.remove(); }, 30);
 }, 30);
-/* Das Aufmachen der Exportseite stoesst das Laden an. */
-_lebtDa = false;
-let geholt = '';
-const echtImage = window.Image;
-window.Image = function(){ const o = {}; Object.defineProperty(o, 'src', { set(v){ geholt = v; } }); return o; };
-go('v-export');
-window.Image = echtImage;
-ok('Die Exportseite holt die Datei', geholt === 'moji-leben.webp', geholt || '(nichts)');
-
 ME = null;
 window.__FERTIG = true;
 `;
@@ -453,7 +552,9 @@ const s = dom.window.document.createElement('script');
 s.textContent = pruef;
 dom.window.document.body.appendChild(s);
 
-setTimeout(() => {
+const beginn = Date.now();
+setTimeout(function auswerten(){
+  if(!dom.window.__postFertig && Date.now() - beginn < 9000){ setTimeout(auswerten, 50); return; }
   const E = dom.window.__E || [];
   /* Die Rueckkehr vom PDF. */
   const rw = rueck.window;
@@ -488,9 +589,9 @@ setTimeout(() => {
    ['Der Knopf fuehrt zum Unterschreiben', /\$\('#ex-go'\)\.addEventListener\('click', sigAuf\)/.test(roh)],
    ['Die Unterschrift steht im PDF', /doc\.addImage\(SIG_BILD, 'PNG'/.test(roh)],
    ['Wo es geht, kommt das PDF ueber das Teilen-Blatt',
-    /const datei = pdfDatei\(doc, name\);[\s\S]{0,300}if\(datei \|\| android\)\{[\s\S]{0,500}await ov\.wahl\(datei \? \(\) => navigator\.share\(\{ files:\[datei\], title:name \}\) : null,/.test(roh)],
+    /const datei = pdfDatei\(doc, name\);[\s\S]{0,320}if\(datei \|\| android \|\| post\)\{[\s\S]{0,600}await ov\.wahl\(datei \? \(\) => navigator\.share\(\{ files:\[datei\], title:name \}\) : null,/.test(roh)],
    ['Der Monat zaehlt auch dort erst mit der fertigen Datei',
-    /if\(datei \|\| android\)\{[\s\S]{0,120}merkeExporte\(list\);/.test(roh)],
+    /if\(datei \|\| android \|\| post\)\{[\s\S]{0,120}merkeExporte\(list\);/.test(roh)],
    ['Vor dem Oeffnen des PDFs merkt sich die App die Rueckkehr', /pdfVermerken\(\);\s*\n\s*doc\.save\(name\);/.test(roh)],
    ['Zurueck vom PDF: kein Vorspann', /if\(FASSUNG_NEU \|\| ZURUECK_VOM_PDF\) vorspannUeberspringen\(\);/.test(roh)],
    ['Und kein Gruss', /afterLogin\(session, !FASSUNG_NEU && !ZURUECK_VOM_PDF\)/.test(roh)],
@@ -525,40 +626,32 @@ setTimeout(() => {
    ['Kein Glas mehr beim Export',       !/\.exglas\{/.test(roh)],
    ['Keine Wellen, keine Blasen',       !/@keyframes exwave/.test(roh) && !/@keyframes exbub/.test(roh)],
    ['Und kein Prost',                   !/Prost!/.test(roh)],
-   /* ─── Das Blatt, seit 27.09.2026 ─────────────────────────────── */
-   ['Kein Ladekreis mehr', !/\.exring\{/.test(roh) && !/const EX_U/.test(roh)],
-   ['Und keine Schnittmaske, die niemand mehr braucht', !/const MOJI_MASKE/.test(roh)],
-   ['Das Blatt kommt aus der Unschaerfe wie das Profilbild',
-    /\.exblatt\.vorn\{[\s\S]{0,120}animation:halloBild 1\.25s/.test(roh)],
-   ['Die Zeilen fuellen sich von 4 bis 80, die Unterschrift bis 97',
-    /const ZEILEN_AB = 4, ZEILEN_BIS = 80, SIG_BIS = 97;/.test(roh)],
-   ['Die Unterschrift wird von links nach rechts freigelegt',
-    /clip-path:inset\(0 calc\(\(1 - var\(--s, 0\)\) \* 100%\) 0 0\)/.test(roh)],
-   /* 27.09.2026: keine violetten Balken mit Funken mehr in den Zeilen. */
-   ['Keine violetten Balken mehr in der Tabelle', !/\.exz\.schreibt/.test(roh) && !/\.exz b::after/.test(roh)],
-   ['Die Zeilen tauchen aus der Unschaerfe auf',
-    /\.exz b\{[\s\S]{0,200}opacity:0;transform:translateX\(-5px\);filter:blur\(3px\)/.test(roh) && /\.exz\.da b\{opacity:1;transform:none;filter:none\}/.test(roh)],
+   /* ─── Die Kugel schreibt, seit 25.12.2026 ────────────────────── */
+   ['Prozentzahl, Lichtspur, Welle und Glanz sind weg', !/\.(exspur|exwelle|exlicht|exb-glanz|expro|exring)\{/.test(roh)],
+   ['Auch das bewegte Bild wird nicht mehr geladen', !/moji-leben\.webp|lebenVorladen/.test(roh)],
+   ['Nichts ist unscharf', (() => { const i = roh.indexOf('Beim Export: die Kugel schreibt das Blatt'), j = roh.indexOf('.toast{position:fixed'); return i > 0 && j > i && !/blur\([1-9]/.test(roh.slice(i, j)); })()],
+   ['Der Hauptfaden zeichnet nicht mit', (() => { const i = roh.indexOf('function exOverlay('); return !/requestAnimationFrame|setInterval/.test(roh.slice(i, roh.indexOf('async function bueroHolen', i))); })()],
+   ['Bewegt werden nur transform und opacity', (() => { const i = roh.indexOf('function exOverlay('); const s = roh.slice(i, roh.indexOf('async function bueroHolen', i));
+     return !/\{ *(width|height|top|left|filter|clipPath|margin)\s*:/.test(s); })()],
+   ['Das Unterschriftenblatt faltet sich in den Punkt', /sigFalten\(\)\.then\(von => \{ sigZu\(\); buildPdf\(exList\(\), von\); \}\);/.test(roh)],
+   ['Und die Buehne faengt genau dort an', /const ov = exOverlay\(list, von\), t0 = performance\.now\(\);/.test(roh)],
    ['Der Tipp oeffnet den Tab ohne Warten davor',
-    /stapel\.onclick = e => \{ if\(!\(ansehen && ansehen\(e\)\)\) los\(\); \};/.test(roh)],
+    /stapel\.onclick = e => \{\s*if\(!ov\.classList\.contains\('tippbar'\)\) return;\s*if\(!\(ansehen && ansehen\(e\)\)\) los\(\);\s*\};/.test(roh)],
    ['Die Adresse lebt bis zum naechsten Export', /if\(_pdfAdresse\) URL\.revokeObjectURL\(_pdfAdresse\);/.test(roh)],
    ['buildPdf reicht Teilen und Ansehen weiter',
-    /await ov\.wahl\(datei \? \(\) => navigator\.share\(\{ files:\[datei\], title:name \}\) : null,\s*\n\s*e => android \? pdfZeigen\(inhalt, name, datei, e\) : pdfImTab\(adresse\)\);/.test(roh)],
-   ['Auf Android auch ohne Teilen ueber die Wahl', /if\(datei \|\| android\)\{/.test(roh)],
-   ['Fertig waechst das Blatt', /\.exdone\.fertig \.exstapel\{width:min\(68vw,258px\)/.test(roh)],
+    /await ov\.wahl\(datei \? \(\) => navigator\.share\(\{ files:\[datei\], title:name \}\) : null,\s*\n\s*e => android \? pdfZeigen\(inhalt, name, datei, e\) : pdfImTab\(adresse\),/.test(roh)],
+   ['Auf Android auch ohne Teilen ueber die Wahl', /const android = istAndroid\(\);[\s\S]{0,2200}if\(datei \|\| android \|\| post\)\{/.test(roh)],
+   ['Und der Satz unter dem Blatt passt dazu', /android \? 'Tipp aufs Blatt zum Öffnen' : 'Tipp aufs Blatt zum Ansehen'/.test(roh)],
+   ['Gesendet wird genau die Datei, die man sieht', /senden:\(\) => bueroSenden\(inhalt, list, sendung\)\.then\(\(\) => bueroVermerken\(list\)\)/.test(roh)],
+   ['Der Versand glaubt navigator.onLine nicht', (() => { const i = roh.indexOf('async function bueroSenden('); return i > 0 && !/if\(navigator/.test(roh.slice(i, roh.indexOf('\n}\n', i))); })()],
+   ['Eine Kennung je Export, nicht je Tipp', /const adresse = pdfAdresse\(inhalt\), sendung = post \? bueroKennung\(\) : '';/.test(roh)],
    ['Beim Druecken gibt es nach, solange der Finger liegt', /\.exdone\.tippbar \.exstapel:active\{scale:\.965\}/.test(roh)
     && /stapel\.addEventListener\('touchstart', \(\) => \{\}, \{ passive:true \}\);/.test(roh)],
-   ['Fertig stempelt sich das Siegel', /\.exdone\.fertig \.exb-siegel\{animation:exStempel/.test(roh)],
-   ['Und eine Lichtwelle geht vom Blatt aus, nicht zu weit',
-    /\.exdone\.fertig \.exwelle\{animation:exWelle /.test(roh) && /@keyframes exWelle\{[^}]*\}[^}]*\}[^}]*scale\(1\.28\)/.test(roh)],
+   ['Hinter Brief und Umschlag liegt kein Blatt mehr', /\.exdone:is\(\.brief,\.post,\.da\) \.exblatt:is\(\.vorn,\.h1,\.h2\)\{opacity:0/.test(roh)],
+   ['Wer Bewegung abbestellt hat, bekommt keine', /@media\(prefers-reduced-motion:reduce\)\{\s*\.exd-grund,\.exmoji,\.exblatt\.vorn/.test(roh)],
+   ['Der Stufenaufstieg wartet, bis die Buehne weg ist', /const melden = \(\) => \$\('\.exdone'\) \? setTimeout\(melden, 400\) : toast\('Stufenaufstieg!/.test(roh)],
+   ['Im Verlauf steht, was im Buero ist', /ME\.buero\[o\.y \+ '-' \+ o\.m\] \? ' · im Büro' : ''/.test(roh)],
    ['Die Buehne blendet weich aus', /await ov\.weg\(\);/.test(roh) && /\.exdone\.weg\{animation:halloWeg/.test(roh)],
-   ['Der Stapel zaehlt die Monate mit', /const ov = exOverlay\(list\.length\), t0 = performance\.now\(\);/.test(roh)],
-   /* ─── Das lebende Maennchen, seit 15.09.2026 ─────────────────── */
-   ['Das Blatt kennt die bewegte Fassung',
-    /const MOJI_LEBT\s+= 'moji-leben\.webp';/.test(roh)],
-   ['Getauscht wird nicht mitten im Warten',
-    /const lebt = _lebtDa && !ruhigGestellt\(\);/.test(roh)],
-   ['Wer Bewegung abbestellt hat, bekommt das Standbild',
-    /function lebenVorladen\(\)\{\s*\n\s*if\(_lebtDa \|\| ruhigGestellt\(\)\) return;/.test(roh)],
   ].forEach(([n, re]) => {
     const gut = (typeof re === 'boolean') ? re : re.test(roh);
     E.push({ n, ok: gut, z: gut ? '' : 'Regel fehlt' });

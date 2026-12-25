@@ -28,6 +28,7 @@ const REIHEN = [
   ['test-einstieg',     'Einstieg, die zwei Blaetter und der Funnel'],
   ['test-serie',        'Serien erkennen, fragen, wegfliegen lassen'],
   ['test-export',       'Exportseite und die PDF-Seite selbst'],
+  ['test-buero',        'Post ans Büro: Funktion, Brief, Bremse, nichts Privates'],
   ['test-vorspann',     'Vorspann, Übergabe an den Gruß, Kopfleiste'],
   ['test-menue',        'Profilmenü, Wischgeste, Fassungswechsel'],
   ['test-kalender',     'Kalender neu laden und das Osterei'],

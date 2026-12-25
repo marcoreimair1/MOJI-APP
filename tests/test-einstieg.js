@@ -456,20 +456,15 @@ ok('Weitermachen laesst alles stehen', FN.id === 'gleich' && el('zabar').getAttr
 
 /* ── 12 · Der Schluss hat eine eigene Fassung des Grusses ── */
 ok('GRUSS kennt fertig',      !!GRUSS.fertig);
-/* Seit 26.09.2026 feiert das Ende mit Licht statt Konfetti. */
+/* Seit 26.09.2026 feiert das Ende ohne Konfetti, seit 25.12.2026 mit zwei
+   feinen Wellen aus dem Punkt — ohne Leuchten und ohne Reif. */
 ok('Fertig feiert ohne Konfetti', !GRUSS.fertig.konfetti);
-ok('Und mit zwei Lichtwellen',
+ok('Und mit zwei Wellen',
    document.querySelectorAll('#hallo .hallo-rahmen > .hallo-welle').length === 2);
 ok('Der Abschied laesst sich Zeit zum Lesen', GRUSS.ab.dauer >= 2400, GRUSS.ab.dauer);
-ok('Reif liegt um das Profilbild',
-   !!document.querySelector('#hallo .hallo-rahmen .hallo-ring .rg'));
-/* Das Profilbild bleibt ein weiches Viereck wie ueberall sonst; der Reif
-   nimmt seine Form an, statt es rund zu machen. */
-ok('Der Reif ist ein weiches Viereck',
-   document.querySelector('#hallo .hallo-ring .rg').tagName.toLowerCase() === 'rect',
-   document.querySelector('#hallo .hallo-ring .rg').tagName);
-ok('Mit derselben Ecke wie das Bild',
-   document.querySelector('#hallo .hallo-ring .rg').getAttribute('rx') === '31');
+ok('Der Gruss beim Oeffnen haelt niemanden auf', GRUSS.an.dauer <= 2400, GRUSS.an.dauer);
+ok('Kein Reif mehr um das Profilbild', !document.querySelector('#hallo .hallo-ring'));
+ok('Und kein Schein dahinter', !document.querySelector('#hallo .hallo-licht'));
 ok('Der Haken steht daneben',  !!document.querySelector('#hallo .hallo-haken svg'));
 /* Der Gruss braucht jemanden zum Gruessen — sonst kehrt er sofort um. */
 ME = normalize({ id:'pGruss', vorname:'Anna', nachname:'Muster', dob:'1994-03-14' });
@@ -501,9 +496,9 @@ ok('Mit denselben fuenf Wolken wie die App',
 ok('Und ohne eigene Verlaufsflaeche', !document.querySelector('#hallo .aurahg'));
 ok('Die Kopie uebernimmt den Stand der echten Wolken', typeof halloWolken === 'function');
 ok('Die Buehne selbst traegt sie nicht mehr', !el('hallo').classList.contains('aurahg'));
-ok('Das Licht liegt hinter dem Bild', !!document.querySelector('#hallo .hallo-rahmen > .hallo-licht'));
-/* Der Lichtstreif stand als heller Stummel am Bildrand — seit 11.11.2026
-   schliesst sich nur noch der Reif. */
+ok('Der Weg vom Punkt zum Bild ist gemessen', /^-?[0-9.]+px$/.test(el('hallo').style.getPropertyValue('--punkt-y')),
+   el('hallo').style.getPropertyValue('--punkt-y'));
+/* Der Lichtstreif stand als heller Stummel am Bildrand. */
 ok('Kein Lichtstreif mehr', !document.querySelector('#hallo .hallo-komet'));
 ok('Hinter dem Bild liegt sein Pastell',
    el('hallo').style.getPropertyValue('--hallo-bg').charAt(0) === '#',
@@ -721,34 +716,42 @@ roh('Und gefragt nur bei sicherem Stand',
 /* Das Profilbild war am Funnelende das einzige runde der App. */
 roh('Der Gruss macht das Bild nicht mehr rund',
     !/\.hallo\.fertig \.hallo-bild\{ ?border-radius:50%/.test(HTML));
-roh('Der Reif laeuft ueber den gemessenen Umfang',
-    /stroke-dasharray:331; stroke-dashoffset:331/.test(HTML));
-/* ─── 26.09.2026: der neue Auftritt ─── */
-/* ─── 11.11.2026: das Medaillon ─── */
-roh('Das Bild steigt herauf, ohne Weichzeichner',
-    /@keyframes grussBild\{from\{opacity:0;transform:translateY\(28px\) scale\(\.9\)\}\}/.test(HTML)
-    && /\.hallo-bild\{[\s\S]{0,400}animation:grussBild \.72s var\(--bild-start\)/.test(HTML));
+/* ─── 25.12.2026: der Punkt oeffnet sich zum Bild ─── */
+roh('Der Punkt oeffnet sich zum Profilbild',
+    /@keyframes bildAuf\{from\{transform:scale\(\.12\)\}\}/.test(HTML)
+    && /\.hallo-bild\{[\s\S]{0,400}animation:bildAuf \.62s var\(--bild-start\) var\(--feder\) both/.test(HTML));
+roh('Rund faengt er an, mit den Ecken des Bilds hoert er auf',
+    /@keyframes bildEcken\{from\{border-radius:50%\}\}/.test(HTML) && /\.hallo-bild\{[^}]*border-radius:30%/.test(HTML));
+roh('Das Gruen der Kugel gibt das Bild frei',
+    /\.hallo-bild::after\{[\s\S]{0,160}linear-gradient\(180deg,#B0F01B,#62F58A 50%,#1BF7C4\)[\s\S]{0,80}animation:punktWeg/.test(HTML));
+roh('Es ist dasselbe Gruen wie im Vorspann',
+    (HTML.match(/linear-gradient\(180deg,#B0F01B,#62F58A 50%,#1BF7C4\)/g) || []).length >= 2);
+roh('Ohne Vorspann springt der Punkt erst auf',
+    /\.hallo:not\(\.nachspann\):not\(\.ab\) \.hallo-bild\{[\s\S]{0,200}punktKommt \.24s/.test(HTML));
+roh('Er steigt dabei von der Mitte an seinen Platz',
+    /@keyframes halloSteigt\{from\{transform:translateY\(var\(--punkt-y,0px\)\)\}\}/.test(HTML));
 roh('Es bleibt so klein, dass es scharf ist',
     /\.hallo-rahmen\{position:relative;width:clamp\(104px,31vw,124px\)/.test(HTML));
 roh('Und traegt den hellen Rand, mit dem es in der Leiste landet',
     /\.hallo-bild\{[\s\S]{0,260}box-shadow:0 0 0 6px rgba\(var\(--s-hoch\),\.96\)/.test(HTML));
-roh('Die Zeichen steigen einzeln herauf',
-    /\.hallo-in b \.hz\{[\s\S]{0,120}animation:halloZeichen [\d.]+s calc\(var\(--hz-start\) \+ var\(--i\) \* 34ms\)/.test(HTML)
-    && /\.hallo\{--bild-start:\.1s;--hz-start:\.36s;/.test(HTML));
+roh('Die Zeichen steigen dicht hintereinander aus einer Kante',
+    /\.hallo-in b \.hz\{[\s\S]{0,120}animation:halloZeichen [\d.]+s calc\(var\(--hz-start\) \+ var\(--i\) \* 14ms\)/.test(HTML)
+    && /@keyframes halloZeichen\{from\{transform:translateY\(118%\)\}\}/.test(HTML)
+    && /\.hallo-in b \.hw\{[^}]*overflow:hidden/.test(HTML));
 roh('Im Gruss wird nichts mehr weichgezeichnet', (function(){
   var a = HTML.indexOf('/* ─── Begrüßung nach dem Anmelden'), b = HTML.indexOf('/* ═══ JAHRESRÜCKBLICK');
   var teil = HTML.slice(a, b).replace(/@keyframes halloBild\{[\s\S]*?\n\}/, '');
   return a > -1 && b > a && teil.indexOf('filter:blur') === -1;
 })());
-roh('Nach dem Vorspann wartet der Gruss, bis das Maennchen Platz gemacht hat',
-    /\.hallo\.nachspann\{--bild-start:\.34s;/.test(HTML)
+roh('Nach dem Vorspann ist der Punkt schon da, das Bild geht sofort auf',
+    /\.hallo\.nachspann\{--bild-start:\.02s;/.test(HTML)
     && /hallo\.classList\.add\('nachspann'\)/.test(HTML)
     && /classList\.remove\('weg','ab','neu','fertig','fliegt','kommt','nachspann'\)/.test(HTML));
 /* Am 27.09.2026 wieder raus: die Lichtkegel waren zu kraeftig. Der Grund
    traegt nur die Farbwolken der Hauptseite. */
 roh('Der Grund traegt nur die Farbwolken der Hauptseite',
     !/\.hallo-grund::after/.test(HTML) && !/--kegel-a:/.test(HTML) && !/kegelZiehen/.test(HTML));
-roh('Das Licht hinter dem Bild bleibt leise',
+roh('Das Licht im Export bleibt leise',
     /--licht-a:\.22;/.test(HTML) && (HTML.match(/--licht-a:\.13;/g) || []).length === 2);
 roh('Das Licht kennt beide Fassungen',
     (HTML.match(/--licht-a:/g) || []).length === 3, (HTML.match(/--licht-a:/g) || []).length);
@@ -757,38 +760,49 @@ roh('Beim Abflug blitzt kein Haken auf, wo keiner stand',
     && /\.hallo\.neu\.fliegt \.hallo-haken\{opacity:1/.test(HTML)
     && !/\.hallo\.fertig[^{]*\.hallo-haken\{/.test(HTML));
 /* ─── Registrierung und Abschied im neuen Kleid ─── */
-roh('Der Reif schliesst sich bei jedem Gruss',
-    /\.hallo-ring \.rg\{[\s\S]{0,220}ringZieh \.95s cubic-bezier\(\.45,\.05,\.35,1\) var\(--ring-start\)/.test(HTML)
-    && !/\.hallo-ring\{ display:none/.test(HTML));
-roh('Am Ende der Registrierung laesst er sich Zeit',
-    /\.hallo\.fertig \.hallo-ring \.rg\{[\s\S]{0,80}ringZieh 1\.6s cubic-bezier\(\.45,\.05,\.35,1\) \.75s/.test(HTML));
-roh('Er wartet unsichtbar, sonst steht sein Ende als Punkt da',
-    /stroke-dashoffset:331; opacity:0;/.test(HTML) && /@keyframes ringZieh\{ from\{ opacity:1 \}/.test(HTML));
-roh('Reif und Wellen liegen auf derselben Form',
-    /\.hallo-ring\{ position:absolute; inset:-14%/.test(HTML) && /\.hallo-welle\{display:none;position:absolute;inset:-14%/.test(HTML));
-roh('Beim Abschied steht er geschlossen da und geht zum Schluss auf',
-    /\.hallo\.ab \.hallo-ring \.rg\{ stroke-dashoffset:0; opacity:1; animation:none \}/.test(HTML)
-    && /\.hallo\.ab\.weg \.hallo-ring \.rg\{ animation:ringAuf/.test(HTML));
+roh('Der Reif ist ganz weg', !/hallo-ring|ringZieh|ringAuf|--ring-start/.test(HTML));
+roh('Der Lichtschein des Grusses auch', !/hallo-licht|halloPuls|lichtBlitz/.test(HTML));
+roh('Und nichts schwebt mehr', !/halloSchweben|markSchweben/.test(HTML));
 roh('Der Lichtstreif ist ganz weg', HTML.indexOf('hallo-komet') === -1 && HTML.indexOf('kometLauf') === -1);
-roh('Die Wellen kommen, wenn der Reif zu ist',
-    /\.hallo\.fertig \.hallo-welle\{display:block;animation:halloWelle [\d.]+s 2\.3s/.test(HTML));
+roh('Die Wellen gehen vom aufgehenden Bild aus',
+    /\.hallo\.fertig \.hallo-welle\{display:block;animation:halloWelle 1\.1s \.42s/.test(HTML)
+    && /\.hallo\.fertig \.hallo-welle\.w2\{animation-delay:\.6s\}/.test(HTML));
+/* Bei 1,46 enden sie ueber dem Namen; 1,7 schnitt durch die Schrift. */
+roh('Und laufen nicht durch den Namen', (function(){
+  const m = /@keyframes halloWelle\{[^@]*scale\((1\.\d+)\)\}\}/.exec(HTML);
+  return !!m && +m[1] <= 1.5;
+})());
 roh('Die Wellen stehen nicht schon vor ihrem Einsatz da',
     /@keyframes halloWelle\{0%\{opacity:0;/.test(HTML));
 roh('Der Abschied kommt aus der Leiste', /function halloAnflug\(von\)\{/.test(HTML)
     && /const von = art === 'ab' \? halloZiel\(\) : null;/.test(HTML));
 roh('Dabei blendet nur der Grund auf, nicht das Bild',
-    /\.hallo\.kommt\{animation:none;/.test(HTML) && /\.hallo\.kommt \.hallo-grund\{animation:halloRein \.62s/.test(HTML));
-roh('Der Grund deckt so schnell wie bisher — das Abmelden wartet darauf',
-    /\.hallo\.kommt \.hallo-grund\{[^}]*halloRein \.62s/.test(HTML));
-roh('Zum Schluss sinkt das Bild und loest sich auf — ohne Weichzeichner',
-    /@keyframes halloEinschlafen\{to\{opacity:0;transform:translateY\(12px\) scale\(\.9\)\}\}/.test(HTML));
-roh('Das Schweben bleibt dabei in der Liste',
-    /\.hallo\.ab\.weg \.hallo-rahmen\{animation:halloSchweben [^}]*halloEinschlafen/.test(HTML));
+    /\.hallo\.on\{display:grid\}/.test(HTML) && /\.hallo\.on \.hallo-grund\{animation:halloRein \.46s/.test(HTML)
+    && /\.hallo\.kommt \.hallo-bild\{animation:none\}/.test(HTML));
+/* doLogout() wartet GRUSS_REIN ab, bevor es darunter die Seite wechselt.
+   Blendete der Grund laenger auf, schiene der Wechsel durch. */
+roh('Der Grund deckt, bevor das Abmelden die Seite wechselt', (function(){
+  const c = /\.hallo\.on \.hallo-grund\{animation:halloRein \.(\d+)s/.exec(HTML), j = /const GRUSS_REIN = (\d+);/.exec(HTML);
+  return !!c && !!j && +j[1] >= +c[1] * 10 && !/\.hallo\.kommt \.hallo-grund\{/.test(HTML);
+})());
+roh('Zum Schluss schliesst sich das Bild wieder zum Punkt',
+    /\.hallo\.ab\.weg \.hallo-bild\{animation:bildZu \.36s[\s\S]{0,80}bildRund/.test(HTML)
+    && /@keyframes bildZu\{to\{transform:scale\(\.12\)\}\}/.test(HTML));
+roh('Und wird dabei gruen', /\.hallo\.ab\.weg \.hallo-bild::after\{animation:punktDa/.test(HTML));
+roh('Der Punkt faellt an MOJIs Platz auf der Anmeldeseite',
+    /@keyframes punktFaellt\{to\{transform:translate\(var\(--zu-x,0px\),var\(--zu-y,0px\)\)\}\}/.test(HTML)
+    && /function abschiedZiel\(el\)\{/.test(HTML));
+roh('Und dort waechst MOJI aus ihm heraus',
+    /z\.el\.classList\.add\('waechst'\)/.test(HTML) && /\.ms-logo\.waechst\{animation:mojiWaechst/.test(HTML));
+roh('MOJI steht dort erst, wenn der Punkt da ist', (function(){
+  const j = /ABSCHIED_DA = (\d+)/.exec(HTML), c = /punktFaellt \.(\d+)s \.(\d+)s/.exec(HTML);
+  return !!j && !!c && +j[1] >= (+c[1]) * 10 + (+c[2]) * 100;
+})());
 roh('Beim Abmelden greift der Cloud-Zuhoerer nicht vor',
     /evt === 'SIGNED_OUT' && ME && !_meldetAb/.test(HTML)
     && /async function doLogout\(\)\{\s*_meldetAb = true;\s*try\{ await abmeldenMitAbschied\(\); \}\s*finally\{ _meldetAb = false; \}/.test(HTML));
 roh('Das Abraeumen wartet, bis der Abschied fertig ist',
-    /const GRUSS_WEG = 1000;/.test(HTML) && /@keyframes halloAbWeg/.test(HTML) && /\.hallo\.ab\.weg\{animation:halloAbWeg 1s/.test(HTML));
+    /const GRUSS_WEG = 1000;/.test(HTML) && /\.hallo\.ab\.weg\{animation:halloBleibt 1s/.test(HTML));
 roh('Das Bild fliegt in die Leiste', /function halloFlug\(ziel\)\{/.test(HTML));
 roh('Die Bahn laeuft ueber eine eigene Zeitkurve', /const zeit = kurve\(\.5, 0, \.14, 1\);/.test(HTML));
 roh('Solange es fliegt, ist sein Platz leer',
@@ -806,9 +820,12 @@ roh('Das Hereinfahren am Funnelende laeuft ueber Web Animations',
     /function kalenderRein\(\)\{[\s\S]{0,200}v\.animate\(/.test(HTML));
 roh('Und wartet nicht auf den Flug', /if\(!\$\('#hallo'\)\.classList\.contains\('fliegt'\)\) kalenderRein\(\);/.test(HTML));
 roh('Weniger Bewegung: kein Flug', /function halloZiel\(\)\{[\s\S]{0,400}prefers-reduced-motion: reduce/.test(HTML));
-roh('Das Maennchen zieht sich bei der Uebergabe rasch zusammen',
-    /@keyframes uebergabeMark\{ to\{ opacity:0; transform:scale\(\.72\) \} \}/.test(HTML)
-    && /#splash\[data-uebergabe\] \.mark-wrap\{ animation:uebergabeMark \.34s/.test(HTML));
+roh('MOJI zieht sich vor der Uebergabe in den Punkt zusammen',
+    /playIntro\._c = setTimeout\(introSammeln, rest - SAMMELN\);/.test(HTML));
+roh('Auf der Anmeldeseite kommt die Schale mit den Knoepfen dazu herauf',
+    /\.ein\.frisch \.einbox\{animation:einKommt/.test(HTML) && /if\(flug\) einFrisch\(\);/.test(HTML));
+roh('Der Schriftzug faengt nach der Landung gleich an',
+    /n === 1 \? MS_TAKT\.ankunft : MS_TAKT\.vorlauf/.test(HTML));
 /* ── 19 · Die Weiche und die Website (25.12.2026) ──
    Die Weiche steht ganz oben im Kopf und laeuft hier allein, einmal je
    Geraet. */

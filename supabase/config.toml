@@ -9,3 +9,8 @@ project_id = "kzduwbmiytusvlbotrrr"
 # x-moji-lauf), nicht mit einem JWT. Geprüft wird es in der Function selbst
 # (README, Abschnitt 15.4).
 verify_jwt = false
+
+# Post ans Buero: ruft die App mit der Anmeldung der Person auf. Das
+# Gateway prueft das Token, die Funktion danach noch einmal, wer es ist.
+[functions.buero-post]
+verify_jwt = true

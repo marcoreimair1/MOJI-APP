@@ -1,7 +1,7 @@
-/* Testlauf: Vorspann — Ladebalken und die Reihenfolge Symbol → Profilbild.
-   Abgemeldet. Geprueft werden die gesetzten Werte, nicht das Aussehen:
-   jsdom rechnet keine CSS-Uebergaenge, aber die Inline-Werte am Balken
-   sagen genau, was der Browser animieren wuerde. */
+/* Testlauf: Vorspann — MOJI und seine Kugel, und die Reihenfolge Vorspann →
+   Profilbild. Abgemeldet. Geprueft werden die gesetzten Werte, nicht das
+   Aussehen: jsdom kennt kein el.animate, die Bahn der Kugel laesst sich aber
+   nachrechnen (spBahn), und die Uebergaben stehen in Klassen und Uhren. */
 const fs = require('fs');
 const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
@@ -22,51 +22,100 @@ function ok(n, b, z){ window.__E.push({ n:n, ok:!!b, z: z===undefined?'':String(
 ok('Abgemeldet (UID === null)', UID === null, 'UID=' + UID);
 
 /* ── 1 · Zeiten stehen und sind plausibel ── */
-ok('INTRO_MIN 2,45 s', INTRO_MIN === 2450, INTRO_MIN);
+ok('INTRO_MIN 2,2 s', INTRO_MIN === 2200, INTRO_MIN);
 ok('INTRO_LANG laenger als INTRO_MIN', INTRO_LANG > INTRO_MIN, INTRO_LANG + ' > ' + INTRO_MIN);
 ok('Notbremse liegt hinter beiden', INTRO_MAX > INTRO_LANG, INTRO_MAX);
 
-/* ── 2 · Auf dem Vorspann stehen das Maennchen und ein leiser Balken ──
-   Wortmarke und Slogan sind am 14.09.2026 entfallen. Der Balken kam
-   zurueck, nachdem der Vorspann ohne ihn wie ein Haenger aussah. */
-ok('Die Lichtspur ist da',        !!document.querySelector('#splash .sp-lade #sp-bar'));
-ok('Das Licht liegt hinter dem Maennchen', !!document.querySelector('#splash .mark-wrap > .mark-licht'));
-ok('Und steht im gesicherten Markup', INTRO_HTML.indexOf('sp-bar') > -1);
-ok('Das Bild liegt im Vorspann',  !!document.querySelector('#splash .mark-logo #mark-img'));
-ok('Der Glanz liegt darueber',    !!document.querySelector('#splash .mark-logo #mark-glanz'));
-/* Seit 11.11.2026 kommt das Zeichen zuerst, die Linie waechst danach. */
-ok('Das Zeichen kommt nach dem Hintergrund und vor der Linie', LOGO_AB > 0 && LOGO_AB < BALKEN_AB,
-   LOGO_AB + ' < ' + BALKEN_AB);
-ok('Die Linie ist vor dem Ende bei der Haelfte', BALKEN_AB + BALKEN_HALB < INTRO_MIN,
-   (BALKEN_AB + BALKEN_HALB) + ' < ' + INTRO_MIN);
-ok('Das Zeichen kommt vor dem Ende', LOGO_AB < INTRO_MIN, LOGO_AB + ' < ' + INTRO_MIN);
+/* ── 2 · Auf dem Vorspann steht nur MOJI mit seiner Kugel ──
+   Seit 25.12.2026 ohne Ladebalken, Glanz und Lichtschein: die Kugel ist
+   die Ladeanzeige. MOJI liegt in Lagen, damit sich jede fuer sich bewegt. */
+{
+const wrap = document.querySelector('#splash .mark-wrap');
+ok('MOJI liegt im Vorspann', !!wrap && !!wrap.querySelector('#mark-logo'));
+ok('In zwei Lagen: Leib und Gesicht', !!wrap.querySelector('#mark-logo > #sp-leib') && !!wrap.querySelector('#mark-logo > #sp-gesicht'));
+ok('Die Kugel gibt es vor ihm', !!wrap.querySelector(':scope > .sp-kugel.vorn#sp-kugel'));
+ok('Und hinter ihm', !!wrap.querySelector(':scope > .sp-kugel.hinten#sp-hinten'));
+ok('Beides steht im gesicherten Markup', INTRO_HTML.indexOf('sp-kugel') > -1 && INTRO_HTML.indexOf('sp-gesicht') > -1);
+ok('Kein Ladebalken mehr', !document.querySelector('.sp-lade, #sp-bar'));
+ok('Kein Glanz und kein Lichtschein mehr', !document.querySelector('.mark-glanz, .mark-licht'));
+}
+ok('Erst der Hintergrund, dann der Punkt', LOGO_AB > 0 && LOGO_AB < 300, LOGO_AB);
+ok('Die Kugel laeuft erst los, wenn MOJI steht und schaut', UMLAUF_AB >= 780, UMLAUF_AB);
+/* Bei einem schnellen Start sieht man genau eine Runde — sie muss vor dem
+   Zusammenziehen zu Ende sein. */
+ok('Eine ganze Runde passt vor den Gruss',
+   LOGO_AB + UMLAUF_AB + UMLAUF * UMLAUF_ZUG <= INTRO_MIN - SAMMELN + 40,
+   (LOGO_AB + UMLAUF_AB + UMLAUF * UMLAUF_ZUG) + ' <= ' + (INTRO_MIN - SAMMELN + 40));
+ok('Und vor den Flug zur Anmeldung',
+   LOGO_AB + UMLAUF_AB + UMLAUF * UMLAUF_ZUG <= INTRO_LANG);
+ok('Zwischen zwei Runden rastet sie kurz', UMLAUF_ZUG > .5 && UMLAUF_ZUG < 1, UMLAUF_ZUG);
 /* Der Vorspann soll ein Moment sein, kein Warten: wer ihn wieder
    verlaengert, faellt hier auf. */
-ok('Das Zeichen kommt in der ersten Sekunde', LOGO_AB < 1000, LOGO_AB);
-ok('Der Vorspann steht keine drei Sekunden', INTRO_LANG < 3000, INTRO_LANG);
+ok('Der Vorspann steht keine zweieinhalb Sekunden', INTRO_LANG < 2500, INTRO_LANG);
 
-/* ── 3 · playIntro setzt das freigestellte Maennchen ── */
+/* ── 2b · Die Bahn der Kugel ── */
+{
+const bahn = spBahn(1), wo = b => { const z = b.transform.split(/[(,)]/).map(parseFloat).filter(n => !isNaN(n)); return { x:z[0], y:z[1], s:z[2] }; };
+const v = bahn.vorn.map(wo), n = bahn.vorn.length - 1;
+ok('Die Runde beginnt und endet an ihrem Platz',
+   [v[0], v[n]].every(q => Math.abs(q.x - SP_RAST.x) < 1 && Math.abs(q.y - SP_RAST.y) < 1),
+   JSON.stringify([v[0], v[n]]));
+ok('In ihrer eigenen Groesse', Math.abs(v[0].s - 1) < .001 && Math.abs(v[n].s - 1) < .001);
+const mitte = bahn.vorn.filter(b => wo(b).y < -80 && Math.abs(wo(b).x) < 200);
+ok('Hinter MOJI ist die vordere Kugel nicht zu sehen', mitte.length > 3 && mitte.every(b => b.opacity === 0), mitte.length);
+ok('Und dort ist sie kleiner', mitte.every(b => wo(b).s < 1));
+const vor = bahn.vorn.filter(b => b.opacity === 1 && Math.abs(wo(b).x) < 120);
+ok('Vor MOJI ist sie groesser', vor.length > 3 && vor.every(b => wo(b).s > 1), vor.length);
+/* Die Kugel ist mit Rand 77,5 Einheiten hoch vom Mittelpunkt, der Mund
+   endet bei 250 von 473, also 14 unter der Mitte. */
+ok('Und bleibt unter dem Mund', vor.every(b => wo(b).y - 77.5 * wo(b).s > 14),
+   Math.min.apply(null, vor.map(b => wo(b).y - 77.5 * wo(b).s)).toFixed(1));
+ok('Sie ist nie ganz weg: vorn oder hinten ist immer eine zu sehen',
+   bahn.vorn.every((b, i) => b.opacity + bahn.hinten[i].opacity >= 1));
+ok('Beim Wechsel sind fuer ein Bild beide da',
+   bahn.vorn.some((b, i) => b.opacity + bahn.hinten[i].opacity === 2));
+ok('Nur transform und opacity bewegen sich',
+   bahn.vorn.concat(bahn.hinten, bahn.blick, bahn.leib).every(b => Object.keys(b).every(k => ['offset','transform','opacity'].indexOf(k) > -1)));
+ok('In der Rast schaut MOJI geradeaus', wo(bahn.blick[n]).x === 0 && wo(bahn.blick[n]).y === 0, bahn.blick[n].transform);
+}
+
+/* ── 3 · playIntro zeichnet MOJI neu ── */
 ME = null;
 playIntro();
-var bild = document.querySelector('#mark-img');
 ok('Vorspann laeuft', window.__introLaeuft === true);
-ok('Freigestellt, nicht die Kachel', bild.getAttribute('src') === LOGO_MOJI);
-ok('Der Glanz traegt es als Maske',
-   document.querySelector('#mark-glanz').style.getPropertyValue('--moji-maske').indexOf('data:image/webp') > -1);
+ok('Der Leib ist gezeichnet', !!document.querySelector('#sp-leib svg path'));
+ok('Er traegt zwei Augen und einen Mund', document.querySelectorAll('#sp-gesicht .sp-auge').length === 2
+   && !!document.querySelector('#sp-gesicht .mj-m1'));
+ok('Im selben Mass wie die Figur', document.querySelector('#sp-leib svg').getAttribute('viewBox') === '0 0 578 473');
+ok('Dieselbe Zeichnung wie in der Registrierung', mjBild().indexOf(MJ_AUGE_L) > -1 && mjBild().indexOf(MJ_MUND) > -1);
+ok('Die Farben dazu stehen bereit', !!document.getElementById('mj-farben') && document.querySelectorAll('#mj-farben').length === 1);
 ok('Noch kein Ende gesetzt', !window.__introEnde, window.__introEnde);
+/* jsdom hat keine Web Animations: dort steht MOJI einfach da. */
+ok('Ohne Web Animations laeuft keine Runde', (spUmlauf(), _spLauf.length === 0));
+ok('Und nichts zieht sich zusammen', introSammeln() === false);
+ok('Und nichts fliegt', introFlug() === false && !document.body.classList.contains('mojiflug'));
 
-/* ── 3c · Weihnachtszeit (seit 01.12.2026) ──
-   Vom 1. Dezember bis zu den Heiligen Drei Koenigen, jedes Jahr. Die
-   Pruefungen nennen ihre Tage selbst, damit sie zu jeder Jahreszeit
-   dasselbe sagen — mittags, damit keine Zeitzone kippt. */
-ok('Die Weihnachtszeit beginnt am 1. Dezember',
-   weihnachtszeit(new Date(2026, 11, 1, 12)) && !weihnachtszeit(new Date(2026, 10, 30, 12)));
-ok('Und endet mit den Heiligen Drei Koenigen',
-   weihnachtszeit(new Date(2027, 0, 6, 12)) && !weihnachtszeit(new Date(2027, 0, 7, 12)));
-ok('Silvester und Neujahr gehoeren dazu',
-   weihnachtszeit(new Date(2026, 11, 31, 12)) && weihnachtszeit(new Date(2027, 0, 1, 12)));
+/* ── 3c · Weihnachtszeit (seit 01.12.2026, zwei Fristen seit 25.12.2026) ──
+   Der Schmuck geht um Mitternacht zum 24., der Schnee bleibt bis zum
+   7. Jaenner. Die Pruefungen nennen ihre Tage selbst, damit sie zu jeder
+   Jahreszeit dasselbe sagen. */
+ok('Der Schmuck beginnt am 1. Dezember',
+   weihnachtszeit(new Date(2026, 11, 1, 0, 0)) && !weihnachtszeit(new Date(2026, 10, 30, 23, 59)));
+ok('Am 23. Dezember haengt er bis Mitternacht', weihnachtszeit(new Date(2026, 11, 23, 23, 59)));
+ok('Am 24. um 0 Uhr ist er weg', !weihnachtszeit(new Date(2026, 11, 24, 0, 0)));
+ok('Auch zu Silvester und danach traegt MOJI keine Muetze',
+   !weihnachtszeit(new Date(2026, 11, 31, 12)) && !weihnachtszeit(new Date(2027, 0, 3, 12)));
+ok('Es schneit ab dem 1. Dezember',
+   schneezeit(new Date(2026, 11, 1, 0, 0)) && !schneezeit(new Date(2026, 10, 30, 23, 59)));
+ok('Und ueber die Feiertage weiter',
+   schneezeit(new Date(2026, 11, 24, 0, 0)) && schneezeit(new Date(2026, 11, 31, 12)) && schneezeit(new Date(2027, 0, 1, 12)));
+ok('Bis einschliesslich 7. Jaenner',
+   schneezeit(new Date(2027, 0, 7, 23, 59)) && !schneezeit(new Date(2027, 0, 8, 0, 0)));
 ok('Jedes Jahr wieder',
-   weihnachtszeit(new Date(2031, 11, 15, 12)) && !weihnachtszeit(new Date(2031, 6, 15, 12)));
+   weihnachtszeit(new Date(2031, 11, 15, 12)) && !weihnachtszeit(new Date(2031, 6, 15, 12))
+   && schneezeit(new Date(2032, 0, 5, 12)) && !schneezeit(new Date(2031, 6, 15, 12)));
+ok('Die Seite weiss, ob es schneit', document.body.classList.contains('schneit') === schneezeit());
+ok('Zurueck kommt, ob geschmueckt ist', weihnachtPruefen() === weihnachtszeit());
 ok('Die Seite traegt den Vermerk genau dann',
    document.body.classList.contains('weihnacht') === weihnachtszeit());
 ok('Die Muetze sitzt im Maennchen', !!document.querySelector('#splash .mark-logo .mark-muetze'));
@@ -86,30 +135,16 @@ ok('Es gibt eine Leinwand fuer den Schnee', !!document.getElementById('schnee'))
 ok('Ohne Zeichenflaeche schneit es nicht, und nichts bricht', schneeAn(true) === false && SCHNEE.an === false);
 ok('Ausserhalb des Kalenders schneit es nicht', (schneeAn(false), SCHNEE.an === false));
 
-/* ── 3b · Das Zeichen wartet, bis es wirklich dekodiert ist ──
-   Direkt nach playIntro() steht die Huelle noch ohne Vermerk da — und
-   damit unsichtbar. Frueher blendete sie nach fester Uhr auf und war
-   beim ersten Besuch kurz leer. */
-ok('Das Zeichen ist noch verdeckt', !document.getElementById('mark-wrap').classList.contains('da'));
-ok('Und der Balken noch bei null', document.getElementById('sp-bar').style.width === '0px'
-   || document.getElementById('sp-bar').style.width === '', document.getElementById('sp-bar').style.width);
-
-/* ── 3c · Kein Zug nimmt einen spaeteren zurueck ──
-   Meldet sich eine Ansicht frueh, laeuft der letzte Zug sofort. Der
-   Zug auf 86 %, der per Uhr noch aussteht, darf ihn nicht zurueckholen. */
-balkenZug(3, 100, '100%');
-ok('Letzter Zug sitzt', document.getElementById('sp-bar').style.width === '100%');
-balkenZug(2, 100, '86%');
-ok('Ein frueherer Zug holt ihn nicht zurueck',
-   document.getElementById('sp-bar').style.width === '100%',
-   document.getElementById('sp-bar').style.width);
+/* ── 3b · Der Punkt wartet auf den Hintergrund ── */
+ok('MOJI ist noch verdeckt', !document.getElementById('mark-wrap').classList.contains('da'));
 playIntro();
-ok('Neuer Durchlauf faengt wieder bei null an', _balkenZug === 0, _balkenZug);
+ok('Ein neuer Durchlauf zeichnet ihn wieder', !!document.querySelector('#sp-leib svg') && !document.getElementById('mark-wrap').classList.contains('da'));
 
 /* ── 4 · Ohne Anmeldung die lange Fassung ──
    Gemessen wird der gemerkte Endzeitpunkt. Frueher lief diese Pruefung
    ueber die Dauer des letzten Balkenzugs — ein Umweg, der mit dem
-   Balken weggefallen ist. */
+   Balken weggefallen ist. Lang heisst seit 25.12.2026 nur noch ein
+   Wimpernschlag mehr: der Flug zur Anmeldeseite zaehlt ja dazu. */
 introAppSteht();
 var langRest = window.__introEnde - window.__introStart;
 ok('Ohne Anmeldung: rund INTRO_LANG',
@@ -171,8 +206,10 @@ window.__WEITER = function(){
   introAppSteht();
   endIntro();
   ok('Ohne Gruss blendet der Vorspann aus', sp.classList.contains('done'));
+  ok('Ohne Flug blendet der ganze Schirm', !sp.classList.contains('fliegt'));
   ok('Ausblenden dauert INTRO_WEG', INTRO_WEG >= 900, INTRO_WEG);
   ok('Der Gruss blendet mindestens so lang aus wie frueher', GRUSS_WEG >= 560, GRUSS_WEG);
+  ok('Der Flug ist kuerzer als das Ausblenden', INTRO_FLUG < INTRO_WEG, INTRO_FLUG);
   ok('Uebergabe ist kuerzer als das Ausblenden', UEBERGABE < INTRO_WEG,
      UEBERGABE + ' < ' + INTRO_WEG);
 
@@ -268,53 +305,52 @@ setTimeout(() => {
   const roh = fs.readFileSync(DATEI, 'utf8');
   [['Abmelden wartet, bis der Gruss deckt', /const gedeckt = wait\(GRUSS_REIN\);/],
    ['Und wechselt die Seite erst danach', /await gedeckt;[\s\S]{0,400}loginScreen\(\);/],
-   ['GRUSS_REIN passt zu halloRein', /\.hallo\.on\{display:grid;animation:halloRein \.62s/],
-   /* Seit 14.09.2026 steht auf dem Vorspann nur das freigestellte Bild. */
-   ['Der Glanz liegt in einer eigenen Huelle', /\.mark-glanz::after\{[\s\S]{0,700}kartenGlanz/],
-   ['Er wandert in der gedrehten Achse', /@keyframes kartenGlanz\{[\s\S]{0,200}rotate\(45deg\) translateX/],
-   ['Die Huelle traegt das Bild als Maske', /\.mark-glanz\{[\s\S]{0,400}mask-image:var\(--moji-maske\)/],
-   ['Ohne Maskenunterstuetzung kein Band', /@supports \(\(-webkit-mask-image[\s\S]{0,220}\.mark-glanz\{ display:block \}/],
-   ['Das Bild steht frei — keine Flaeche, kein Schatten',
-    /\.mark-logo\{[\s\S]{0,260}box-shadow:none!important/],
-   ['Weniger Bewegung schaltet den Glanz ab',
-    /prefers-reduced-motion:reduce\)\{\s*\n\s*\.mark-glanz\{ display:none!important \}/],
-   /* Seit 27.09.2026 eine Lichtspur statt eines grauen Strichs: Schweif
-      in der Markenfarbe, Funke als Kopf, Glanz in der Spur. Die Schiene
-      darunter nimmt weiter die Textfarbe der Fassung. */
-   ['Die Schiene nimmt die Textfarbe der Fassung',
-    /\.sp-lade\{[\s\S]{0,200}background:rgba\(var\(--tx-rgb\),\.09\)/],
-   /* Seit 11.11.2026 eine schlichte Linie: satt in der Markenfarbe, ohne
-      Schweif, ohne Funken. Sie waechst aus der Mitte. */
-   ['Die Linie ist satt in der Markenfarbe',
-    /\.sp-lade i\{[\s\S]{0,200}linear-gradient\(90deg,var\(--butter-2\),var\(--butter\)\)/],
-   ['Sie traegt keinen Funken mehr', (roh) => roh.indexOf('.sp-lade i::after') === -1],
-   ['Und leuchtet am Ende nicht auf',
-    (roh) => roh.indexOf('.sp-lade.voll') === -1 && roh.indexOf("classList.add('voll')") === -1],
-   ['Sie waechst aus der Mitte', /\.sp-lade\{[\s\S]{0,260}transform:scaleX\(\.5\)[\s\S]{0,160}\.sp-lade\.da\{ opacity:1; transform:none \}/],
-   ['Ein Glanz wandert durch die Linie', /\.sp-lade i::before\{[\s\S]{0,300}animation:spurGlanz/],
-   ['Das Maennchen steigt herauf wie das Profilbild, ohne Weichzeichner',
-    /@keyframes markRein\{from\{opacity:0;transform:translateY\(26px\) scale\(\.9\)\}\}/],
+   ['GRUSS_REIN passt zu halloRein', (roh) => {
+     const c = /\.hallo\.on \.hallo-grund\{animation:halloRein \.(\d+)s/.exec(roh), j = /const GRUSS_REIN = (\d+);/.exec(roh);
+     return !!c && !!j && +j[1] >= +c[1] * 10 && +j[1] <= +c[1] * 10 + 60; }],
+   ['Und nirgends sonst blendet der Grund langsamer', (roh) => (roh.match(/halloRein \./g) || []).length === 2],
+   /* ─── 25.12.2026: Alles kommt aus einem Punkt ─── */
+   ['MOJI erscheint erst mit dem Vermerk', /\.mark-wrap\{[^}]*visibility:hidden\}\s*\.mark-wrap\.da\{visibility:visible\}/],
+   ['Der Punkt federt auf und wird zur Kugel', /@keyframes spPunkt\{\s*0%\{transform:translate\(0,0\) scale\(0\)[\s\S]{0,420}100%\{transform:translate\(calc\(-209 \* var\(--u\)\),calc\(-47\.5 \* var\(--u\)\)\) scale\(1\)\}/],
+   ['Ihr Platz im CSS ist der aus dem Skript', /const SP_RAST = \{ x:-209, y:-47\.5 \}/],
+   ['MOJI waechst aus ihm heraus', /@keyframes spWachs\{from\{transform:scale\(0\) rotate\(-14deg\)\}\}/],
+   ['Und macht erst dann die Augen auf', /\.mark-wrap\.da \.sp-auge\{animation:spAugen \.2s \.58s/],
+   ['Die Federkurve hat einen Ersatz fuer alte Browser', /--feder:cubic-bezier\([^)]*\)[\s\S]*?@supports[^{]*linear\(/],
+   ['Beim Zusammenziehen nie auf null — von dort springt der Browser', (roh) => {
+     const f = /function introSammeln\(\)\{[\s\S]*?\n\}/.exec(roh);
+     return !!f && f[0].indexOf("scale(.02)'") > -1 && f[0].indexOf("scale(0)'") === -1; }],
+   ['Der Punkt des Vorspanns ist so gross wie der des Grusses', (roh) => {
+     const k = /translate\(0,0\) scale\((\.\d+)\)', opacity:1/.exec(roh), b = /@keyframes bildAuf\{from\{transform:scale\((\.\d+)\)/.exec(roh);
+     /* Kugel 155 von 578 Einheiten bei 164 px, Bild 124 px */
+     return !!k && !!b && Math.abs(+k[1] * 155 / 578 * 164 - +b[1] * 124) < 2; }],
+   ['Bei der Uebergabe verschwindet er im selben Bild', /#splash\[data-uebergabe\] \.mark-wrap\{visibility:hidden\}/],
    ['Der Vorspann blendet nur ab — kein Vergroessern, keine Unschaerfe',
     /@keyframes splashOut\{to\{opacity:0;visibility:hidden\}\}/],
-   ['Das Maennchen geht dabei selbst', /#splash\.done \.mark-wrap\{animation:markRaus/],
-   ['Dahinter derselbe leise Schimmer wie im Gruss',
-    /\.mark-wrap\.da \.mark-licht\{[\s\S]{0,80}lichtAuf [\s\S]{0,60}lichtAtmen/],
-   ['Es schwebt ueber translate, nicht transform', /@keyframes markSchweben\{ to\{ translate:0 -5px \} \}/],
-   ['Weniger Bewegung: kein Auftritt, keine Spur-Effekte',
-    /\.mark-wrap\.da, \.mark-wrap\.da \.mark-logo, \.mark-wrap\.da \.mark-licht,\s*\n\s*\.sp-lade i::before\{ animation:none \}/],
-   ['Der Glanz laeuft genau einmal',
-    /\.mark-wrap\.da \.mark-glanz::after\{[\s\S]{0,120}kartenGlanz [\d.]+s [\d.]+s var\(--ease\) 1 both/],
-   ['Das Zeichen ist erst mit dem Vermerk zu sehen',
-    /\.mark-wrap\{[\s\S]{0,220}opacity:0[\s\S]{0,220}\.mark-wrap\.da\{opacity:1/],
-   ['Und es wartet auf das dekodierte Bild', /bild\.decode \? bild\.decode\(\)/],
+   ['Fliegt MOJI, blendet der Schirm nicht dazu', /#splash\.done\.fliegt\{animation:none\}/],
+   ['Solange er fliegt, ist sein Platz leer', /body\.mojiflug \.ein \.ms-logo, body\.mojiflug section\.view\.on \.mj\{opacity:0\}/],
+   ['Und die Figur in der Registrierung haelt still', /body\.mojiflug \.mj \*\{animation:none !important\}/],
+   ['Der Text dort kommt erst nach der Landung', /body\.mojiflug \.fn-innen > :not\(\.mj\)\{opacity:0;transition:none\}/],
+   ['Nach dem Flug ist der Platz wieder frei', (roh) => (roh.match(/classList\.remove\('mojiflug'\)/g) || []).length >= 3],
+   ['Im Vorspann wird nichts weichgezeichnet', (roh) => {
+     const a = roh.indexOf('/* ─── Alles kommt aus einem Punkt'), b = roh.indexOf('/* ═══ WEIHNACHTSZEIT', a);
+     return a > -1 && b > a && !/filter\s*:/.test(roh.slice(a, b)); }],
+   ['Seine Bewegungen fassen nur transform und opacity an', (roh) => {
+     const k = roh.match(/@keyframes (?:sp[A-Z]|mojiW|einK)[A-Za-z]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g) || [];
+     return k.length >= 6 && k.every(x => !/[{;](?:width|height|top|left|margin|filter|box-shadow)\s*:/.test(x)); }],
+   ['Weniger Bewegung: MOJI steht einfach da',
+    /prefers-reduced-motion:reduce\)\{\s*\.mark-wrap\.da \.sp-kugel\.vorn, \.mark-wrap\.da \.mark-logo, \.mark-wrap\.da \.sp-auge,/],
+   ['Und keine Runde, kein Flug', /function spKann\(el\)\{ return !!el && typeof el\.animate === 'function' && !schneeRuhig\(\); \}/],
+   ['Vom Ladebalken ist nichts geblieben', (roh) => !/sp-lade|spurGlanz|BALKEN_|balkenZug/.test(roh)],
    /* ─── 01.12.2026: Weihnachtszeit ─── */
    ['Die Muetze erscheint nur in der Weihnachtszeit', /body\.weihnacht \.mark-muetze\{display:block\}/],
+   ['Der Schnee haengt an seiner eigenen Frist', /classList\.contains\('schneit'\)/],
    ['Die Lichterkette ebenso', /body\.weihnacht \.sp-lichter\{display:block\}/],
    ['Die Kette wird beim Start gebaut', /if\(weihnachtPruefen\(\)\) lichterkette\(\$\('#sp-lichter'\)\);/],
    ['Es schneit nur im Kalender', /schneeAn\(id === 'v-cal'\)/],
    ['Waehrend des Vorspanns schneit es nicht', /body\.locked #schnee\{opacity:0\}/],
    ['Der Schnee liegt unter Leiste, Menue und Blaettern', /#schnee\{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;/],
    ['Der Schnee kennt alle drei Fassungsbloecke', (roh) => (roh.match(/--schnee:/g) || []).length === 3],
+   ['Ohne Schmuck bleibt die Muetze verborgen', (roh) => /\.mark-muetze\{[^}]*display:none/.test(roh) && !/\.mark-logo svg\{/.test(roh)],
    ['Ruhige Geraete: kein Fallen, kein Funkeln, kein Schnee',
     /\.mark-wrap\.da \.mark-muetze, \.sp-lichter\{animation:none\}[\s\S]{0,140}#schnee\{display:none\}/],
    ['Im Hintergrund faellt kein Schnee', /if\(document\.hidden\)\{ schneeAn\(false\); return; \}/],
@@ -335,12 +371,7 @@ setTimeout(() => {
     (roh) => /\.fabbar\{[\s\S]{0,400}rgba\(var\(--s-tief\),\.94\) 42%\)\}/.test(roh)
              && !/\.fabbar\{[\s\S]{0,400}backdrop-filter/.test(roh)],
    ['Und die klebende Knopfzeile auch',
-    (roh) => /\.navrow\.sticky\.solid\{background:linear-gradient\(180deg,rgba\(var\(--s-tief\),0\),rgba\(var\(--s-tief\),\.94\) 42%\)\}/.test(roh)],
-   /* Am 15.09.2026 war das lebende Maennchen kurz hier. Es steht jetzt
-      im Ladekreis beim Export — siehe test-export.js. Der Vorspann
-      zeigt wieder nur das Standbild aus dem Quelltext. */
-   ['Der Vorspann nimmt nur das Standbild',
-    /bild\.src = LOGO_MOJI;\s*\n\s*const glanz = \$\('#mark-glanz'\);/]
+    (roh) => /\.navrow\.sticky\.solid\{background:linear-gradient\(180deg,rgba\(var\(--s-tief\),0\),rgba\(var\(--s-tief\),\.94\) 42%\)\}/.test(roh)]
   ].forEach(([n, re]) => {
     const gut = (typeof re === 'function') ? re(roh) : re.test(roh);
     E.push({ n, ok: gut, z: gut ? '' : 'fehlt' });
@@ -353,8 +384,9 @@ setTimeout(() => {
   const splash = (roh.match(/<div id="splash"[\s\S]*?\n<\/div>/) || [''])[0];
   [['Keine Unterzeile im Vorspann', splash.indexOf('subline') < 0],
    ['Keine Wortmarke im Vorspann',  splash.indexOf('mark-wort') < 0],
-   ['Der Balken steht im Vorspann', splash.indexOf('sp-lade') > -1],
-   ['Bild und Glanz sind da',       splash.indexOf('mark-img') > -1 && splash.indexOf('mark-glanz') > -1]
+   ['Kein Balken im Vorspann',      splash.indexOf('sp-lade') < 0],
+   ['Kein Bild, das erst laden muss', splash.length > 0 && splash.indexOf('<img') < 0],
+   ['Die Kugel steht zweimal da',   (splash.match(/class="sp-kugel /g) || []).length === 2]
   ].forEach(([n, gut]) => E.push({ n, ok: gut, z: gut ? '' : 'siehe #splash' }));
   let schlecht = 0;
   console.log('');

@@ -354,13 +354,11 @@ benutzen ihn beide; `renderSched()`, `openTime()` und das Zeit-Popover sind ersa
 > Sonntag gilt in der ganzen App als frei — in `dayPlan()`, in `qTouched()` und auf der A4-Seite.
 > Sonntagsarbeit wäre ein eigener Umbau quer durch die Rechnung, nicht eine Taste mehr.
 
-Zum Schluss kommt das **Profilbild**, das MOJI gerade zugeteilt hat: ein Reif zieht sich darum,
-der Haken springt an die Ecke, Konfetti steigt. Das Bild bleibt dabei das **weiche Viereck**,
-das es überall in der App ist — bis 15. September 2026 wurde es hier rund (`border-radius:50%`)
-und war damit das einzige runde Profilbild der App. Der Reif ist jetzt ein `<rect>` mit
-derselben Ecke (`rx="31"`) statt eines Kreises; er läuft über die gemessenen 331 Einheiten
-Umfang (`getTotalLength()` sagt 330,5 — `pathLength` wäre eleganter, wird auf `<rect>` aber
-nicht überall gerechnet). Darüber steht *Hi Anna!* und darunter
+Zum Schluss kommt das **Profilbild**, das MOJI gerade zugeteilt hat: ein grüner Punkt springt auf
+und öffnet sich zum Bild, zwei feine Wellen gehen davon aus (seit 25. Dezember 2026, siehe
+*Alles kommt aus einem Punkt*). Das Bild bleibt dabei das **weiche Viereck**, das es überall in
+der App ist — bis 15. September 2026 wurde es hier rund (`border-radius:50%`) und war damit das
+einzige runde Profilbild der App. Darüber steht *Hi Anna!* und darunter
 *Willkommen bei MOJI.* Dahinter baut sich der Kalender auf und fährt herein, sobald der Gruß
 sich auflöst.
 
@@ -495,28 +493,24 @@ die Wortmarke steht darunter.
 
 ### Der Vorspann
 
-Auf dem Schirm stehen **das freigestellte Männchen und ein sehr leiser Balken.** Wortmarke und
-Slogan sind am 14. September 2026 gegangen — beim Starten liest das niemand, und zusammen
-machten sie aus einem Zeichen eine kleine Seite.
+Auf dem Schirm steht **nur MOJI mit seiner grünen Kugel.** Wortmarke und Slogan sind am
+14. September 2026 gegangen, Ladebalken, Glanz und Lichtschein am 25. Dezember 2026.
 
-**Der Ablauf, in vier Bildern:**
+**Der Ablauf:**
 
-1. **Nur der Hintergrund.** 0,24 s lang steht da nichts als die Farbwolken.
-2. **Der Balken kommt** und läuft bis zur Hälfte (`BALKEN_AB` → `LOGO_AB`).
-3. **Bei der Hälfte erscheint das Männchen**, und der Glanz wandert **einmal** darüber.
-4. Der Balken läuft weiter auf 86 %, die letzten Prozent erst, wenn eine Ansicht wirklich steht.
-   Dann der Übergang in die App.
+1. **Ein Punkt springt auf**, in der Mitte des Schirms (`LOGO_AB`, 80 ms).
+2. **MOJI wächst aus ihm heraus**, der Punkt rollt als Kugel an seinen Platz, MOJI macht die
+   Augen auf. Das steht im CSS unter `.mark-wrap.da`.
+3. **Die Kugel zieht eine Runde um ihn** (`spUmlauf()`), hinter dem Kopf vorbei und vorn unter dem
+   Mund zurück, und er schaut ihr nach. **Das ist die Ladeanzeige:** lädt es länger, zieht sie
+   weiter ihre Runden, bis eine Ansicht wirklich steht.
+4. **Der Übergang.** Angemeldet zieht sich MOJI in den Punkt zurück (`introSammeln()`), und der
+   öffnet sich zum Profilbild. Sonst gleitet er an seinen Platz auf der nächsten Seite
+   (`introFlug()`): in die Zeile der Anmeldung oder über die erste Frage der Registrierung.
 
-Zusammen dauert das **2,45 s** (angemeldet) oder **2,95 s** (ohne Anmeldung). Bis zum
-14. September 2026 waren es 4,4 und 5,4 — das las sich nicht als Vorspann, sondern als Hänger.
-Das Ausblenden von 1,1 s bleibt, wie es ist: dort ist die App schon sichtbar, gewartet wird da
-nicht mehr.
-
-**Das Männchen erscheint erst, wenn es wirklich dekodiert ist.** Es liegt als Datenzeile im
-Quelltext, *geladen* wird also nichts — *dekodiert* aber schon, und beim ersten Besuch dauert
-das einen Moment. Vorher blendete die Hülle nach fester Uhr auf und war dabei kurz leer. Jetzt
-zählt, was später kommt: die halbe Strecke **oder** das fertige Bild (`img.decode()`). Die Hülle
-behält dabei ihren Platz, damit beim Erscheinen nichts rückt.
+Angemeldet sind das **2,2 s**, ohne Anmeldung ebenso lang plus 0,64 s Flug — so lange, dass
+genau eine Runde hineinpasst. Bis zum 14. September 2026 waren es 4,4 und 5,4 — das las sich
+nicht als Vorspann, sondern als Hänger.
 
 **Und der Vorspann hat keinen eigenen Hintergrund mehr.** Er ist durchsichtig und lässt die
 Farbwolken der App durch — also genau die Fläche, auf der gleich die Anmeldeseite steht. Vorher
@@ -529,9 +523,9 @@ Er läuft **der Reihe nach**, nicht übereinander: erst das Zeichen, dann erst d
 Profilbild. Vorher lagen beide übereinander und endeten gemeinsam — vom Zeichen blieb dabei oft
 nur das Profilbild darüber zu sehen.
 
-Gezeigt wird `LOGO_MOJI`, dasselbe freigestellte Bild wie beim Osterei am Schriftzug: Körper,
-Gesicht, grüner Punkt, weißer Umriss — weder Kachel noch Hintergrund. Das App-Symbol mit Kachel
-(`LOGO_ICON`) steht weiterhin in der Datei, aber nur noch fürs PDF. Beide sind base64 im
+Gezeichnet wird MOJI aus denselben Formen wie die Figur in der Registrierung (`mjBild()`,
+`spFigur()`), aber in Lagen: Leib, Gesicht und Kugel bewegen sich jede für sich. Dekodiert werden
+muss dafür nichts mehr. `LOGO_MOJI`, das freigestellte Bild, bleibt für Osterei und Profilmenü. Das App-Symbol mit Kachel (`LOGO_ICON`) steht weiterhin in der Datei, aber nur noch fürs PDF. Beide sind base64 im
 Quelltext: als Datei geladen kämen sie regelmäßig zu spät, `icon-512.png` allein wiegt 250 KB.
 
 **In voller Auflösung seit 14. September 2026: 385 × 315 statt 120 × 98.** Das alte Bild war für
@@ -544,7 +538,7 @@ Kante wird die Kachelfarbe herausgerechnet, sonst hätte der weiße Umriss einen
 Saum.
 
 Als **WebP** statt PNG: 10,5 KB gegen 118 KB — bei dreifacher Kantenlänge also *kleiner* als das
-alte Bild. Safari kann WebP seit Version 14. Das Bild wird an vier Stellen gebraucht (Vorspann,
+alte Bild. Safari kann WebP seit Version 14. Das Bild wird an mehreren Stellen gebraucht (bis 25. Dezember 2026 auch im Vorspann,
 beide Blätter der Anmeldung, Schriftzug-Schleife, Osterei), es gibt es deshalb nur einmal.
 
 **Über das Männchen wandert ein Glanz wie über eine Metallkarte**, von links oben nach rechts
@@ -681,28 +675,62 @@ vor `TEE_LOG_AB` (2026-09-27) zählt die Summe je Paar; Bubble Tea gibt es erst 
 Geladen wird erst beim Öffnen (`jrTeeLaden()`); sind die Daten da, kommen Buddy und Abzeichen
 dazu. Prüfungen: `tests/test-jahr.js`.
 
-### Das Blatt, das sich schreibt — beim Export *(27. September 2026)*
+### Die Kugel schreibt das Blatt — beim Export *(25. Dezember 2026)*
 
-Nach dem Signieren entsteht das PDF vor den Augen: `exOverlay(seiten)` legt eine Bühne über
-den ganzen Schirm (die Farbfläche der App, `.exd-grund.aurahg`), und in der Mitte entsteht ein
-Blatt. Vorher lag eine Fläche über der Exportkachel, ein Ring schloss sich um das Männchen.
+Marco: „der ist veraltet". Der Export spricht jetzt dieselbe Sprache wie Start und Gruß
+(→ *Alles kommt aus einem Punkt*): MOJIs grüne Kugel trägt den ganzen Ablauf.
 
-- Das **Blatt** kommt aus der Unschärfe wie das Profilbild im Gruß (`halloBild`). Bei mehreren
-  Monaten liegen ein oder zwei Blätter dahinter, leicht gedreht.
-- Oben das **lebende Männchen als Briefkopf** (`moji-leben.webp`, sonst das Standbild).
-- Die **Tabelle** sieht aus wie auf dem echten Blatt: zehn Zeilen mit Datum, Zeiten und Stunden
-  in ruhigem Grau. Zwischen 4 und 80 % taucht eine nach der anderen aus der Unschärfe auf, ihre
-  drei Teile knapp nacheinander (`.exz.da`). Bis zum 27.09. füllten sich hier violette Balken
-  mit einem Funken an der Spitze — „ein bisschen zu viel".
-- Zwischen 80 und 97 % wird die **eigene Unterschrift** (`SIG_BILD`) von links nach rechts
-  freigelegt (`clip-path` über `--s`), mit einem Lichtpunkt an der Feder, der über die echte
-  Breite des Bilds läuft (`--sb`).
-- Darunter die **Lichtspur** aus dem Vorspann und die Prozentzahl.
-- **Fertig**: ein Siegel mit Haken stempelt sich auf die Ecke (`exStempel`), eine Lichtwelle in
-  der Form des Blatts läuft ein Stück hinaus (`exWelle`, bis 1,28 — mit 1,8 stand sie als
-  Rahmen um den halben Schirm), ein Glanz läuft darüber, dann Dateiname, PDF, und die Bühne
-  blendet weich aus (`ov.weg()`).
-- `MOJI_MASKE` und der Ladekreis sind raus.
+| Moment | Was passiert |
+|---|---|
+| **Unterschreiben** | Das Papier kommt vom Knopf herauf, die Kugel zieht die Linie und wartet hüpfend am Ende. Mit dem ersten Strich ist sie weg |
+| **Papier** | *Signieren* faltet das Blatt in den Punkt (`sigFalten()`), der springt in die Mitte und öffnet sich zum Dokument |
+| **Schreiben** | MOJI schaut über die Kante. Die Kugel rollt wie auf einer Kugelbahn über acht Zeilen, abwechselnd nach rechts und links (`exBahn()`), und wo sie war, steht etwas. MOJI schaut ihr nach |
+| **Fertig** | Sie zieht die eigene Unterschrift nach, hüpft auf die Ecke und wird zum Siegel. Mehrere Monate fächern dahinter auf |
+| **Senden** | → *Post ans Büro* |
+
+**Warum es nicht mehr ruckelt:** Vorher zeichnete ein `requestAnimationFrame` Zeilen, Lichtspur und
+Prozentzahl — im selben Faden, in dem jsPDF die Seiten setzt. Jetzt rechnet `exOverlay(list, von)`
+die Abläufe am Anfang einmal aus und übergibt sie als fertige `element.animate()`-Animationen, nur
+aus `transform` und `opacity`. Zeilen und Unterschrift gehen über zwei gegenläufige Verschiebungen
+auf (die Hülle fährt herein, der Inhalt ihr entgegen), nicht über `clip-path`. Endzustände stehen
+immer im CSS; ohne `element.animate` oder mit weniger Bewegung steht einfach das fertige Bild da.
+
+`EX_SCHREIBT` (rund 3,2 s) ist die Länge der Bahn und zugleich das Mindestmaß. Dauert das PDF länger,
+hüpft die Kugel am Anfang der Unterschrift weiter.
+
+Weg sind Prozentzahl, Lichtspur, Welle, Glanz, Unschärfe und das bewegte Bild `moji-leben.webp`
+(MOJI ist jetzt die gezeichnete Figur). Die Datei liegt noch da, weil ältere Fassungen auf den
+Geräten sie bis zum nächsten Start noch anfragen. Die Meldung *Stufenaufstieg!* wartet, bis die
+Bühne weg ist — sie lag auf kleinen Handys über den Knöpfen.
+
+### Post ans Büro *(25. Dezember 2026)*
+
+Nach dem Export steht groß **An … senden**: MOJI schickt die Aufzeichnung direkt an die Assistenz im
+Büro. Vorher zeigt es den Brief (*Passt das so?*). Nach *Abschicken* geht er in einen Umschlag, die
+Kugel siegelt ihn, und er fliegt davon — aber erst, wenn der Server ihn angenommen hat. Klappt es
+nicht, liegt das Blatt wieder da, mit dem Grund und mit *Teilen* als Ausweg.
+
+- **Wer die Post bekommt, steht nur in der Datenbank:** Tabelle `firmen`, Spalten `buero_name` und
+  `buero_mail`. Dieses Repo ist öffentlich, deshalb steht hier keines von beiden. Sind sie leer, gibt
+  es den Knopf nicht. Die App erfährt über `buero_name()` nur den Vornamen, die Adresse nie.
+- **Verschickt wird auf dem Server** (`buero-post.ts`, Edge Function). Vom Gerät kommen nur PDF,
+  Monate und eine Kennung; Empfänger, Name und Text bestimmt der Server. Sonst ließe sich über unsere
+  Adresse Beliebiges an Beliebige schicken. Antworten gehen an die Mail der Person (`reply_to`).
+- **Text:** `bueroText()` und `bueroMonate()` stehen in `index.html` und in `buero-post.ts`;
+  `tests/test-buero.js` vergleicht sie. Immer beide ändern.
+- **Bremse:** zehn Sendungen je Person und Tag, fünf Versuche je Sendung (`buero_post_anmelden()`).
+  Das Buch `buero_post` merkt sich nur wer und wann und vergisst nach 30 Tagen.
+- **Nicht doppelt:** eine Kennung je Export. Nochmal tippen heißt dieselbe Kennung, und die geht auch
+  als `Idempotency-Key` an Resend.
+- **`navigator.onLine` wird nicht gefragt:** Safari meldete im Simulator „offline" bei stehender
+  Verbindung. Fehlt das Netz, scheitert der Aufruf sofort von selbst.
+- **Datenschutz:** Die Aufzeichnung kann Krankenstände enthalten. Sie liegt bei uns nirgends, aber
+  Resend (USA) bewahrt verschickte Mails samt Anhang 30 Tage auf. Das steht in `datenschutz/`.
+- Im Verlauf steht danach *· im Büro* (`ME.buero`).
+
+**Einschalten, in dieser Reihenfolge:** `npx supabase db push` (Migration
+`20261225230000_buero_post.sql`), `./buero-post-deploy.sh`, dann im Table Editor in `firmen` Name und
+Adresse eintragen. Zum Ausprobieren zuerst die eigene Adresse nehmen.
 
 ### Das PDF kommt über das Teilen-Blatt *(27. September 2026)*
 
@@ -716,10 +744,10 @@ Jetzt verlässt das PDF die App nicht mehr, wo das Gerät Dateien teilen kann (i
 **PDF teilen** und **Fertig**. Das Teilen-Blatt zeigt eine Vorschau und bietet Sichern in
 Dateien, Mail, Nachrichten und Drucken. Ein Knopf statt eines Automatismus, weil iOS
 `navigator.share()` nur direkt nach einem Tipp erlaubt — nach fünf Sekunden Animation wäre das
-vorbei. **Das Blatt selbst ist dann auch ein Knopf** (`.tippbar`): es wächst auf die größere
-Darstellung, trägt oben rechts ein Zeichen zum Öffnen, darunter steht *Zum Ansehen antippen*,
-es hebt sich einmal kurz und gibt beim Drücken nach, solange der Finger liegt (`scale` über
-`:active` — Safari setzt `:active` nur mit einem `touchstart`-Horcher).
+vorbei. **Das Blatt selbst ist dann auch ein Knopf** (`.tippbar`): darunter steht *Tipp aufs Blatt
+zum Ansehen*, und es gibt beim Drücken nach, solange der Finger liegt (`scale` über `:active` —
+Safari setzt `:active` nur mit einem `touchstart`-Horcher). Ist ein Büro eingetragen, tritt *Teilen*
+neben *Fertig* zurück (→ *Post ans Büro*).
 
 **Ein Tipp aufs Blatt öffnet das PDF in einem neuen Tab** (`pdfImTab()`), mit dem PDF-Viewer
 des Browsers. Der MOJI-Tab bleibt dahinter stehen, nichts lädt neu. Die blob-Adresse dafür
@@ -738,7 +766,7 @@ fertige Blatt öffnet das PDF als blob-Adresse in einem neuen Tab — Safari am 
 Chrome auf Android nicht zuverlässig (leerer Tab oder Fehler). Auf Android (`istAndroid()`) wird
 das PDF jetzt über einen Download-Link mit Dateinamen gespeichert (`pdfSpeichern()`); Android
 meldet „Heruntergeladen · Öffnen" und zeigt es im PDF-Programm des Geräts. Unter dem Blatt steht
-dort „Zum Öffnen antippen", danach eine Meldung, wo die Datei liegt. *PDF teilen* (Mail, WhatsApp,
+dort „Tipp aufs Blatt zum Öffnen", danach eine Meldung, wo die Datei liegt. *PDF teilen* (Mail, WhatsApp,
 Drive) war nicht betroffen. iPhone und Rechner bleiben beim neuen Tab (`pdfAnsehen()`).
 
 **Zweiter Anlauf, am selben Tag:** Am Handy der Nutzerin ging auch das Speichern nicht (kein
@@ -757,7 +785,8 @@ Dazu steht im Profilmenü unter „Eine App von Studio MARU" die laufende Fassun
 klären lässt.
 
 Geprüft in `tests/test-export.js` (Android-Kennung, gespieltes pdf.js) und im Browser mit
-nachgestelltem Android und echtem pdf.js. Am echten Android-Gerät von Marco bestätigen lassen.
+nachgestelltem Android und echtem pdf.js. Am 25.12.2026 hat Marco bestätigt, dass es auf Android
+wieder geht — diesen Weg (`pdfZeigen()`, `pdfSpeichern()`) nicht ohne Not anfassen.
 
 ### Zurück vom PDF ohne Vorspann *(27. September 2026)*
 
@@ -1130,17 +1159,24 @@ lagen in einem Blatt, das man erst antippen musste. Jetzt steht alles offen in d
 
 ### Weihnachtszeit *(seit 1. Dezember 2026)*
 
-Jedes Jahr vom **1. Dezember bis zu den Heiligen Drei Königen** (6. Jänner, einschließlich)
-trägt die App ein wenig Weihnachten — auf Marcos Wunsch. Entschieden wird nach der Uhr des
-Geräts (`weihnachtszeit()`), `body.weihnacht` schaltet alles ein. Wer MOJI über Mitternacht
-offen hat, bekommt den Wechsel beim nächsten Zurückkommen mit (`visibilitychange`). Zum Prüfen:
-`?weihnacht=1` erzwingt sie, `?weihnacht=0` schaltet sie ab.
+Jedes Jahr trägt die App ein wenig Weihnachten — auf Marcos Wunsch. Seit 25. Dezember 2026 in
+zwei Teilen, die verschieden lang dauern:
+
+| | von | bis | Schalter |
+|---|---|---|---|
+| **Schmuck:** Wintermütze und Lichterkette am Ladebildschirm | 1. Dezember | 23. Dezember, aus **um Mitternacht zum 24.** | `SCHMUCK_BIS`, `weihnachtszeit()`, `body.weihnacht` |
+| **Schnee** im Kalender | 1. Dezember | 7. Jänner, einschließlich | `SCHNEE_BIS`, `schneezeit()`, `body.schneit` |
+
+Davor galt beides bis zu den Heiligen Drei Königen. Entschieden wird nach der Uhr des Geräts. Wer
+MOJI über Mitternacht offen hat, bekommt den Wechsel beim nächsten Zurückkommen mit
+(`visibilitychange`). Zum Prüfen: `?weihnacht=1` schaltet beides ein, `?weihnacht=schnee` nur den
+Schnee, `?weihnacht=0` beides aus.
 
 - **Am Ladebildschirm trägt das Männchen eine Wintermütze** — rote Bommelmütze mit weißem
   Strickrand, leicht schräg. Sie liegt als SVG (`.mark-muetze`) im selben Maß wie das Bild
   (578 × 473) über dem Männchen, fällt kurz nach ihm herab und setzt mit einem kleinen
-  Nachfedern auf. Sie geht mit, wenn das Männchen schwebt oder bei der Übergabe an den Gruß
-  kleiner wird.
+  Nachfedern auf. Sie geht mit, wenn MOJI der Kugel nachschaut oder bei der Übergabe an den
+  Gruß kleiner wird.
 - **Oben hängt eine Lichterkette** (`#sp-lichter`, gebaut in `lichterkette()`): ein Draht in
   Bögen, etwa alle 150 px einer, je drei Birnen daran in fünf Farben. Sie gehen beim Start von
   links nach rechts an und funkeln danach jede in ihrem eigenen Takt.
@@ -1156,6 +1192,38 @@ offen hat, bekommt den Wechsel beim nächsten Zurückkommen mit (`visibilitychan
 
 Nicht dabei, bewusst: der Einstieg, die Website und der Gruß — Marco wollte die Mütze
 am Ladebildschirm.
+
+### Alles kommt aus einem Punkt *(25. Dezember 2026)*
+
+Marco: *„die schauen so veraltet aus … hochwertige, minimalistische App-Ladeanimationen"*. Vorher
+hatte jeder Moment eigene Zutaten: Linie, Glanz, Lichtschein, Reif, Schweben. Jetzt gibt es
+**eine einzige Geste**, und sie trägt alle Momente: MOJIs grüne Kugel.
+
+| Moment | Was geschieht |
+|---|---|
+| **Start** | Punkt → MOJI wächst heraus → die Kugel kreist, solange geladen wird |
+| **Gruß** | MOJI zieht sich in den Punkt zurück, der Punkt öffnet sich zum Profilbild, der Name steigt aus einer Kante herauf, das Bild fliegt in die Leiste |
+| **Anmeldeseite** | MOJI gleitet in die Zeile, dort schieben sich die Buchstaben heraus, die Schale mit den Knöpfen kommt herauf |
+| **Registrierung** | MOJI gleitet über die erste Frage; die Figur dort hält still, bis er gelandet ist (`body.mojiflug`) |
+| **Abschied** | rückwärts: das Bild schließt sich zum Punkt, der fällt an MOJIs Platz auf der Anmeldeseite, und dort wächst er wieder heraus (`abschiedZiel()`) |
+
+- **Bewegt werden nur `transform` und `opacity`**, jede Lage für sich — das läuft auch dann glatt,
+  wenn die App im Hintergrund rechnet. Nichts wird weichgezeichnet.
+- **Die Federkurve** `--feder` ist eine `linear()`-Kurve mit Ersatz für ältere Browser.
+- **Die Bahn der Kugel** rechnet `spBahn()` vor: zwei Elemente, eines vor und eines hinter MOJI,
+  immer nur eines zu sehen. Gewechselt wird, wo sie ihn nicht berührt.
+- **Falle:** von einer gerechneten Matrix zu `scale(0)` kann der Browser nicht gleiten, er springt
+  auf halbem Weg um. Darum endet `introSammeln()` bei `scale(.02)`.
+- **Der Grund deckt** jetzt nach 0,46 s; `GRUSS_REIN` (480 ms) muss länger sein, weil das Abmelden
+  dahinter die Seite wechselt.
+- **Weniger Bewegung:** MOJI und das Profilbild stehen einfach da, ohne Runde und ohne Flug.
+
+Weg sind Ladebalken (`.sp-lade`, `balkenZug()`), `.mark-glanz`, `.mark-licht`, `.hallo-ring`,
+`.hallo-licht` und das Schweben. `halloBild`, `halloGlanz`, `lichtAuf` und `lichtAtmen` gehören nur
+noch dem Blatt beim Export. Was die drei Abschnitte darunter über Linie, Reif, Licht und Zeiten
+sagen, ist damit überholt; geblieben sind Medaillon, Grund, Flug und Anflug.
+
+Geprüft in `tests/test-vorspann.js` und `tests/test-einstieg.js`.
 
 ### Vorspann, Gruß und Abschied neu gezeichnet *(11. November 2026)*
 
@@ -2548,69 +2616,19 @@ derselbe Strich steht auf allen drei Seiten. Danach ist er wieder fort (`SIG_BIL
 gespeichert wird nichts, auch nicht im Profil. Beim nächsten Export wird neu gefragt. So bleibt
 es eine Unterschrift und wird kein Stempel.
 
+**Der Knopf darf nichts verdecken** *(25. Dezember 2026)*. Auf kleinen iPhones reicht das Blatt bis
+unter *Signieren*, und die Linie lag darunter. `sigMass()` misst, wie viel verdeckt ist (`--zu`), und
+Linie, Kugel und *Neu* rücken darüber. Die Leinwand nimmt ihr Maß von `offsetWidth`, nicht vom
+Rechteck auf dem Schirm: Das Blatt fährt beim Messen noch verkleinert herein, und der Strich läge
+sonst neben dem Finger.
+
 **Kein Glätten.** Ein Zug mit dem Finger liefert genug Punkte; jede Kurvenglättung macht aus
 einer Unterschrift die Zeichnung einer Unterschrift.
 
 ### Das Warten danach
 
-Nach *Signieren* legt sich `exOverlay()` über die Kachel: das freigestellte Männchen, ein
-Lichtband, das darüber wandert, und ein **Ring, der sich um es schließt**. Darunter *Deine
-Arbeitszeit wird geschrieben …* und die Zahl.
-
-Der Ring ist ein SVG-Kreis (r 54) mit `stroke-dasharray` über den Umfang; der Stand läuft dem
-Ziel weich hinterher, statt zu springen. Der Farbverlauf steckt in einem `linearGradient` —
-`stop-color` muss dabei **über CSS** kommen, ein Attribut mit `var(--butter)` löst sich nicht
-auf. Das Lichtband benutzt dieselbe Machart wie der Vorspann: das Bild ist die Maske, das Band
-liegt darin (`--moji-maske`), hier aber in Schleife — es ist ein Warten, kein Moment.
-
-Der Ring läuft nach der Uhr bis 96 % (3,6 s) und wartet dort, falls das Setzen länger braucht.
-Auf 100 % geht er erst, wenn das Dokument fertig ist; **gespeichert wird 1,25 s danach**, wenn
-der Ring wirklich geschlossen ist und das Männchen einmal gehüpft hat.
-
-Davor füllte sich hier ein Glas mit goldener Flüssigkeit, mit Wellen, Blasen und einem *Prost!*
-zum Schluss — hübsch gebaut, und mit Arbeitszeit hatte es nichts zu tun.
-
-**Und seit 15. September 2026 atmet das Männchen im Ring.** Es ist kein Standbild mehr, sondern
-**dreizehn Einzelbilder als bewegtes WebP** (`moji-leben.webp`, 84 KB), 1,35 s im Kreis: der
-Körper wird größer und wieder kleiner wie beim Atmen, dazwischen blinzelt und zwinkert er, und
-ab und zu fliegen Schwungstriche mit.
-
-Die Vorlage war ein Bogen mit 24 gezeichneten Fassungen, 8 × 3. Ausgeschnitten sind sie über die
-Alphakanten, ausgerichtet über **Körpermitte und Grundlinie** — der grüne Punkt hat als
-Passmarke gedient, sein Durchmesser schwankt über alle 24 nur zwischen 50,3 und 51,8 px, die
-Vorlagen stehen also im selben Maßstab. Ausgewählt und sortiert sind die dreizehn **nach
-Körperhöhe**: 157 → 166 → 170 → 172 → 174 → 176 → 179 und wieder hinunter über 176 → 172 → 170 →
-167 → 165 → 150. Bodenbündig gestellt liest sich das als Atemzug mit einem kleinen Nachfedern am
-Ende. Die Blinzler liegen auf dem Weg nach unten, nicht verstreut — sonst flackern sie. Wie gut
-zwei aufeinanderfolgende Bilder zusammenpassen, ist nachgemessen (Überdeckung der Silhouetten):
-im Schnitt 0,91, im schlechtesten Übergang 0,84 — das ist der Atemzug selbst, kein Versatz.
-
-**Es steht hier und sonst nirgends.** Im Vorspann war es einen Nachmittag lang drin und ist
-wieder heraus: dort dauert das Warten 2,45 s, und 84 KB für anderthalb Sekunden Bewegung, die
-*jeder* Start mitlädt, ist kein guter Tausch. Beim Export dauert das Warten länger, und es ist
-die einzige Stelle, an der man wirklich zusieht.
-
-**Geholt wird die Datei beim Aufmachen der Exportseite** (`lebenVorladen()` in `go()`). Bis
-jemand die Monate gewählt und unterschrieben hat, ist sie da; wer nie exportiert, lädt sie nie.
-**Getauscht wird nicht mitten im Warten:** entweder sie liegt vor, wenn der Kreis aufgeht, oder
-es bleibt beim eingebetteten Standbild. Der Grund ist das Maß — die Einzelbilder brauchen oben
-und unten Luft für die Schwungstriche und haben mit 237 × 227 einen flacheren Rahmen als das
-Standbild mit 385 × 315.
-
-**Gleich groß steht es trotzdem im Ring.** `.exmoji.lebt` wächst im selben Verhältnis mit:
-78 · (237 · 381/218) / 385 = **84 px**. Nachgemessen im Browser ist der Körper in beiden
-Fassungen **78 bzw. 79 px** breit. Dazu ein `translateY(2.6 %)`, weil der Körper in den
-Einzelbildern auf einer Grundlinie bei 84,6 % der Rahmenhöhe steht und ohne den Versatz zu hoch
-im Ring hinge; gerechnet ist er auf die **mittlere** Körperhöhe, der Rest des Ausschlags ist das
-Atmen selbst (±2 px um die Ringmitte).
-
-**Das Atmen per CSS ist dafür aus.** `exAtmen` skalierte das Standbild alle 3,4 s — zweimal
-atmen wäre einmal zu viel. Der Hüpfer am Schluss (`exHuepf`) bleibt, der ist ein Moment. Und der
-Glanz trägt jetzt die **Schnittmenge aller dreizehn** Silhouetten als Maske (`MOJI_MASKE`, eine
-Datenzeile von 1,9 kB), damit das Lichtband nie über den Rand hinaus ins Leere leuchtet.
-
-Wer **Bewegung abbestellt** hat (`prefers-reduced-motion`), bekommt das Standbild — ein bewegtes
-Bild lässt sich mit CSS nicht anhalten, also wird es gar nicht erst geholt.
+→ *Die Kugel schreibt das Blatt* in Abschnitt 1. Davor gab es hier nacheinander ein Glas mit
+goldener Flüssigkeit und *Prost!*, einen Ring um das Männchen und eine Lichtspur mit Prozentzahl.
 
 **Zugeschnitten wird auf den beschriebenen Teil.** `sigBild()` liest die Alphawerte der
 Leinwand, sucht die Randpunkte und schneidet mit 8 px Rand aus — sonst hinge die Unterschrift
@@ -3032,6 +3050,12 @@ ihn an beiden Stellen.
 
 Projekt-Ref: `kzduwbmiytusvlbotrrr`.
 
+### 12.4 Was über Resend hinausgeht
+
+Anmeldecodes (Supabase über SMTP), die Monats-Erinnerung (`monatsmail.ts`, Abschnitt 15) und seit
+25.12.2026 auf Wunsch die Arbeitszeitaufzeichnung ans Büro (`buero-post.ts`, → *Post ans Büro*).
+Beide Functions nehmen dasselbe Secret `RESEND_API_KEY`.
+
 ---
 
 ## 13 · Mailvorlagen und Code *(erledigt)*
@@ -3429,17 +3453,26 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 | `mail-av/av-1.jpg` … `av-116.jpg` | Die Profilbilder quadratisch als JPEG (120 px, Ausschnitt wie in der App) für die Bubble-Tea-Liste der Monats-Erinnerung — Outlook zeigt kein WebP. Kommen neue Bilder dazu: hier nachziehen und `AV_MAX` in `monatsmail.ts` hochsetzen |
 | `mail-tee.png` | Der Becher in der Bubble-Tea-Karte der Erinnerung, aus `tee-1.webp` |
 
+**Post ans Büro**
+
+| Datei | Wofür |
+|---|---|
+| `buero-post.ts` | Code der Edge Function |
+| `buero-post-deploy.sh` | veröffentlicht sie vom Rechner aus |
+| `supabase/migrations/20261225230000_buero_post.sql` | Empfänger je Firma, Bremse, Versandbuch |
+
 **Testreihen**
 
 | Datei | Wofür |
 |---|---|
-| `tests/alle.js` | startet alle 16 Reihen und fasst zusammen. `node tests/alle.js` prüft `index.html`, mit einem Pfad als Argument eine andere Fassung |
+| `tests/alle.js` | startet alle 17 Reihen und fasst zusammen. `node tests/alle.js` prüft `index.html`, mit einem Pfad als Argument eine andere Fassung |
 | `tests/test-rhythmus.js` | Wochenrhythmus über Jahre mit 53 Kalenderwochen |
 | `tests/test-dienstzeiten.js` | Dienstzeiten mit Datum, `schedAlt` und `schedFuer()` |
 | `tests/test-erinnerung.js` | die einmalige Frage nach der Monats-Erinnerung |
 | `tests/test-einstieg.js` | Einstieg, die zwei Blätter, die 60-Sekunden-Sperre, der Weg samt Arbeitszeiten und jedem Turnus, dazu die Weiche je Gerät und die Website |
 | `tests/test-serie.js` | Serien erkennen, fragen, wegfliegen lassen |
 | `tests/test-export.js` | Exportseite — und die PDF-Seite selbst, mit echtem jsPDF |
+| `tests/test-buero.js` | Post ans Büro: die Function mit nachgestelltem Server, Brief, Bremse, nichts Privates im Repo |
 | `tests/test-vorspann.js` | Vorspann, Übergabe an den Gruß, Anlauf der Kopfleiste |
 | `tests/test-menue.js` | Profilmenü, Wischgeste, Fassungswechsel |
 | `tests/test-kalender.js` | Kalender neu laden und das Osterei |
