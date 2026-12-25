@@ -1570,56 +1570,49 @@ h1.dis i{font-style:italic;color:var(--butter)}
    94 Prozent. */
 .navrow.sticky.solid{background:linear-gradient(180deg,rgba(var(--s-tief),0),rgba(var(--s-tief),.94) 42%)}
 
-/* Monatsgitter */
-.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
-@media(max-width:520px){.mgrid{grid-template-columns:repeat(3,1fr)}}
-/* Nur im Monatsgitter: höhere Kacheln mit mehr Luft dazwischen. Der Platz
-   war ohnehin da — die Karte endete weit über der Knopfleiste. Die Chips
-   in der Profilauswahl bleiben unberührt. */
-.mgrid .chip{min-height:54px;display:flex;align-items:center;justify-content:center;
-  font-size:13.5px;letter-spacing:.01em}
-/* Noch nicht dran: sichtbar, aber deutlich zurückgenommen. */
-.mgrid .chip.zu{opacity:.3;color:var(--tx-3);border-style:dashed;cursor:default}
-.mgrid .chip.zu:hover{background:none;transform:none}
+/* Monatsgitter. Seit 25.12.2026 vier nebeneinander und ohne Rahmen: die
+   Auswahl ist das Einzige, was leuchtet, dafuer hat das Blatt darueber
+   Platz. */
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.mgrid .chip{position:relative;min-height:48px;padding:0 4px;display:flex;align-items:center;justify-content:center;
+  border-color:transparent;border-radius:15px;background:var(--kachel);box-shadow:var(--kachel-schatten);
+  font-size:14px;letter-spacing:.01em;-webkit-tap-highlight-color:transparent;
+  transition:scale .22s var(--ease-out),background .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease)}
+.mgrid .chip:hover{transform:none}
+.mgrid .chip:active{scale:.93}
+.mgrid .chip:focus-visible{outline:2px solid var(--butter);outline-offset:2px}
+.mgrid .chip.on{background:linear-gradient(130deg,var(--butter-2),var(--butter));box-shadow:0 8px 18px -10px rgba(var(--marke-rgb),.8)}
+/* Noch nicht dran: nur noch das Wort, ganz leise. */
+.mgrid .chip.zu{opacity:.6;color:var(--tx-3);background:none;box-shadow:none;cursor:default}
+.mgrid .chip.zu:active{scale:none}
 
 /* ─── Schon abgegeben ─────────────────────────────────────────────
-   Bisher sagte die Kachel nur, ob der Monat gerade GEWÄHLT ist. Ob er
-   schon einmal abgegeben wurde, stand ausschliesslich im Verlauf
-   hinter einem kleinen Knopf — man sah einen Jahrgang voller
-   erledigter Monate und keinen Unterschied zum leeren.
+   Gewaehlt und abgegeben sind zwei voneinander unabhaengige Zustaende,
+   beide muessen zugleich ablesbar sein: gewaehlt ist die Flaeche,
+   abgegeben das Siegel auf der Ecke. Es ist dasselbe Siegel wie am Ende
+   des Exports und neben der Unterschrift im PDF — MOJIs gruene Kugel mit
+   Haken. Es traegt einen eigenen Ring und liegt dadurch auf Weiss, auf
+   Violett und im Dunkeln gleich gut.
 
-   Das sind zwei voneinander unabhaengige Zustaende, und beide muessen
-   zugleich ablesbar sein: gewaehlt traegt die Kachel wie bisher,
-   abgegeben kommt als gruener Haken in der Ecke dazu. Gruen, weil es
-   dieselbe Bedeutung hat wie beim Sicherungsstand im Menue. */
-.mgrid .chip{position:relative}
-/* :not(.on) ist hier nicht Zierde, sondern noetig. .mgrid .chip.fertig
-   steht spaeter in der Datei als .chip.on und ist gleich stark — die
-   blasse gruene Flaeche gewann also gegen das Violett der Auswahl,
-   waehrend die weisse Schrift der Auswahl blieb. Ein gewaehlter und
-   zugleich abgegebener Monat war dadurch unlesbar. So beschreibt die
-   Regel genau den Fall, fuer den sie gilt: abgegeben und NICHT gewaehlt. */
-.mgrid .chip.fertig:not(.on){
-  border-color:rgba(var(--za-plus-rgb),.42);
-  background:rgba(var(--za-plus-rgb-f),.09);
-}
-.mgrid .chip .exhaken{
-  position:absolute; top:6px; right:6px; width:16px; height:16px;
-  border-radius:50%; display:grid; place-items:center;
-  background:var(--za-plus); color:var(--ink);
-  opacity:0; transform:scale(.5);
-  transition:opacity .22s var(--ease), transform .26s var(--ease-out);
-}
-.mgrid .chip.fertig .exhaken{opacity:1; transform:none}
-.mgrid .chip .exhaken svg{width:10px; height:10px}
-/* Auf der gewaehlten Kachel liegt der Haken auf Violett — dort traegt
-   er Weiss und einen eigenen Ring, sonst verschwimmt er. */
-.mgrid .chip.on .exhaken{
-  background:var(--on-primary); color:var(--butter);
-  box-shadow:0 0 0 1px rgba(var(--s-tief),.18);
-}
-.yearnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
-.yearnav b{font-family:var(--font-dis);font-size:26px;font-weight:400;font-variant-numeric:tabular-nums}
+   :not(.on) ist hier nicht Zierde, sondern noetig: die Regel steht
+   spaeter in der Datei als .chip.on und ist gleich stark. Ohne sie
+   gewaenne die blasse Schrift gegen die weisse der Auswahl. */
+.mgrid .chip.fertig:not(.on){color:var(--tx-2)}
+.siegel{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;color:#0F3B26;
+  background:linear-gradient(180deg,#B0F01B,#62F58A 50%,#1BF7C4)}
+.siegel svg{width:62%;height:62%;stroke-width:3.8}
+.mgrid .chip .exhaken{position:absolute;top:-4px;right:-3px;width:16px;height:16px;box-shadow:0 0 0 2px var(--siegel-ring)}
+/* Gerade erst abgegeben: das Siegel springt auf die Kachel. */
+.mgrid .chip .exhaken.neu{animation:exSiegel .62s .3s var(--feder) backwards}
+@keyframes exSiegel{from{opacity:0;transform:scale(2.6) rotate(-24deg)}40%{opacity:1}}
+:root{--siegel-ring:#1b1428;--kachel:rgba(255,255,255,.065);--kachel-schatten:none}
+:root[data-theme="light"]{--siegel-ring:#fff;--kachel:rgba(255,255,255,.82);--kachel-schatten:0 1px 2px rgba(58,24,88,.05),0 4px 12px -6px rgba(58,24,88,.12)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--siegel-ring:#fff;--kachel:rgba(255,255,255,.82);--kachel-schatten:0 1px 2px rgba(58,24,88,.05),0 4px 12px -6px rgba(58,24,88,.12)}}
+.yearnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.yearnav b{font-family:var(--font-dis);font-size:20px;font-weight:400;font-variant-numeric:tabular-nums}
+.yearnav .rnd{width:36px;height:36px;-webkit-tap-highlight-color:transparent}
+.yearnav .rnd:active{scale:.9}
+.yearnav .rnd:disabled{opacity:.25;cursor:default;background:none;color:inherit;border-color:var(--line-2)}
 .rnd{width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;transition:.2s}
 .rnd:hover{border-color:var(--butter-dim);color:var(--butter);background:rgba(var(--marke-rgb),.07)}
 .rnd svg{width:16px;height:16px}
@@ -1961,7 +1954,14 @@ body.nobar .topbar{display:none}
 .exhead{display:flex;align-items:center;gap:10px;height:52px;margin:0 0 11px}
 /* Der Knopf sitzt am rechten Ende der Kopfzeile — dort war schon Platz,
    die Ansicht füllt das Fenster nämlich genau und darf nicht wachsen. */
-.exhbtn{margin-left:auto;flex:none}
+.exhbtn{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px 0 9px;
+  border-radius:99px;background:var(--kachel);box-shadow:var(--kachel-schatten);color:var(--tx-2);font-size:12.5px;font-weight:500;
+  transition:scale .22s var(--ease-out);-webkit-tap-highlight-color:transparent}
+.exhbtn[hidden]{display:none}
+.exhbtn b{font-weight:700;color:var(--tx);font-variant-numeric:tabular-nums}
+.exhbtn:active{scale:.94}
+.exhbtn:focus-visible{outline:2px solid var(--butter);outline-offset:2px}
+@media(max-width:345px){.exhbtn span{display:none}}
 .exh{font-family:var(--font-dis);font-size:23px;font-weight:400;letter-spacing:-.01em;
   line-height:1;white-space:nowrap;margin:0}
 .exh i{font-style:normal;color:var(--butter)}
@@ -1990,11 +1990,16 @@ body.sigmodus .exhbtn{display:none}
   :root:not([data-theme="light"]) .sigpad{background:#ded9e6;
     box-shadow:inset 0 0 0 1px rgba(20,16,34,.10)}
 }
-/* Das Papier kommt von dem Knopf herauf, den man gerade gedrueckt hat, und
-   legt sich ueber die Monate. Dann zieht die Kugel die Linie: dort wird
-   unterschrieben. Seit 25.12.2026, vorher blendete die Flaeche nur auf. */
-.sigpad.da{display:block;transform-origin:50% 92%;animation:sigRein .56s var(--feder) both}
-@keyframes sigRein{0%{opacity:0;transform:translateY(34px) scale(.9)}30%{opacity:1}}
+/* Das kleine Blatt aus der Vorschau kommt nach vorn und legt sich ueber
+   die Karte. sigAuf() misst, wo es gerade liegt. Dann zieht die Kugel die
+   Linie: dort wird unterschrieben. */
+.sigpad.da{display:block;transform-origin:0 0;animation:sigRein .5s var(--ease-blatt) both}
+@keyframes sigRein{from{transform:translate(var(--vx,0px),var(--vy,34px)) scale(var(--vs,.9),var(--vt,.9))}}
+/* MOJI sieht dabei zu. */
+.sig-moji{position:absolute;z-index:3;right:24px;top:-43px;width:78px;display:none}
+.sig-moji .mj{width:100%;margin:0}
+.sig-moji .mj-schatten{opacity:0}
+body.sigmodus .sig-moji{display:block;animation:exSpaeht .55s .42s var(--feder) backwards}
 .sigpad canvas{position:absolute;inset:0;width:100%;height:100%;
   touch-action:none;z-index:2;display:block}
 /* Die Linie, auf der unterschrieben wird — sehr leicht, sie soll
@@ -2023,7 +2028,7 @@ body.sigmodus .exhbtn{display:none}
 .sigpad.da .sig-wort{animation:sigWort .4s .66s var(--ease-out) backwards}
 @keyframes sigWort{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){
-  .sigpad.da,.sigpad.da .sig-linie,.sigpad.da .sig-kugel,.sigpad.da .sig-kugel::after,.sigpad.da .sig-wort{animation:none}
+  body.sigmodus .sig-moji,.sigpad.da,.sigpad.da .sig-linie,.sigpad.da .sig-kugel,.sigpad.da .sig-kugel::after,.sigpad.da .sig-wort{animation:none}
 }
 /* Zwei kleine Knoepfe in den Ecken: neu ansetzen und abbrechen. */
 .sig-neu,.sig-zu{position:absolute;z-index:3;border-radius:11px;
@@ -3354,7 +3359,7 @@ body.halloflug .tabbar .avatar, body.halloflug #av-zaehler{opacity:0;transition:
 }
 /* ─── Das Banner ─── */
 .jr-banner{position:relative;display:flex;align-items:center;gap:13px;width:100%;border:0;text-align:left;cursor:pointer;
-  margin:0 0 14px;padding:14px 14px 14px 12px;border-radius:24px;overflow:hidden;isolation:isolate;color:#fff;font-family:var(--font-ui);
+  margin:0 0 8px;padding:9px 12px 9px 9px;border-radius:21px;overflow:hidden;isolation:isolate;color:#fff;font-family:var(--font-ui);
   background:
     radial-gradient(70% 90% at 0% 0%, var(--jr-hell), transparent 70%),
     radial-gradient(80% 120% at 100% 100%, var(--jr-tief), transparent 70%),
@@ -3371,13 +3376,14 @@ body.halloflug .tabbar .avatar, body.halloflug #av-zaehler{opacity:0;transition:
   transform:translateX(-120%);animation:jrBannerGlanz 4.8s 1s var(--ease-blend) infinite}
 .jr-banner.gesehen::after{animation:none}
 @keyframes jrBannerGlanz{0%,8%{transform:translateX(-120%)}46%,100%{transform:translateX(120%)}}
-.jr-banner img{width:46px;height:46px;border-radius:15px;object-fit:cover;object-position:center 86%;background:#fff;flex:none;
+.jr-banner img{width:40px;height:40px;border-radius:13px;object-fit:cover;object-position:center 86%;background:#fff;flex:none;
   box-shadow:0 8px 16px -8px rgba(0,0,0,.5)}
 .jr-banner > span{display:flex;flex-direction:column;gap:2px;min-width:0}
-.jr-banner small{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.82}
-.jr-banner b{font-family:var(--font-dis);font-weight:600;font-size:21px;letter-spacing:-.015em;line-height:1.05}
+.jr-banner small{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.82}
+.jr-banner b{font-family:var(--font-dis);font-weight:600;font-size:19px;letter-spacing:-.015em;line-height:1.05}
 .jr-banner em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap;
-  padding:8px 11px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3)}
+  padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3)}
+@media(max-width:380px){.jr-banner em span{display:none}.jr-banner em{padding:4px 12px;font-size:16px}}
 
 /* ─── Die Buehne ─── */
 .jr{position:fixed;inset:0;z-index:65;display:none;color:#fff;touch-action:none;font-family:var(--font-ui);
@@ -4423,7 +4429,92 @@ body.halloflug .tabbar .avatar, body.halloflug #av-zaehler{opacity:0;transition:
 .pfleer{text-align:center;color:var(--tx-3);font-size:13.5px;padding:40px 0 8px;line-height:1.6}
 .pfleer svg{display:block;width:34px;height:34px;margin:0 auto 12px;color:var(--tx-3);opacity:.5}
 
-#ex-card{position:relative}
+#ex-card{position:relative;padding:18px}
+
+/* ─── Das Blatt in klein ─────────────────────────────────────────────
+   Seit 25.12.2026. Vorher war die Seite ein Feld aus zwoelf grauen
+   Kacheln, und was man da unterschreibt, sah man erst danach. Jetzt liegt
+   der gewaehlte Monat als Blatt da: derselbe Zeitstrahl, dieselben Farben
+   und dieselbe Summe wie im PDF. Ein Tipp auf einen Monat legt sein Blatt
+   dazu, noch einer nimmt es wieder weg, und MOJI schaut hin.
+
+   --vb ist die Breite des Blatts, alles andere haengt daran. */
+.exv{--vb:88px;--vh:calc(var(--vb) * 1.38);--vm:calc(var(--vb) * .74);
+  display:flex;align-items:flex-end;gap:14px}
+.exv-t{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end}
+.exv-titel{display:block;font-family:var(--font-dis);font-weight:500;font-size:30px;line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
+/* Eine Zeile, immer: wuechse die Karte beim Antippen, rutschten die Monate
+   unter dem Finger weg. */
+.exv-note{display:flex;align-items:center;gap:8px;margin:5px 0 0;font-size:13px;line-height:18px;color:var(--tx-2);white-space:nowrap}
+.exv-note > span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.exv-ab{flex:none;display:inline-flex;align-items:center;gap:4px;font-style:normal}
+.exv-ab .siegel{width:14px;height:14px}
+.exv-std{margin-top:auto;padding-top:8px;font-family:var(--font-dis);font-size:17px;font-weight:600;line-height:1;color:var(--butter)}
+.exv-std b{font-size:26px;font-weight:600;letter-spacing:-.01em;color:var(--tx);font-variant-numeric:tabular-nums}
+/* Woraus sich die Stunden zusammensetzen. Die Teile stehen immer alle da
+   und wachsen oder schrumpfen, so wandert der Balken von Monat zu Monat. */
+.exv-balken{display:flex;height:7px;margin-top:9px}
+.exv-balken i{flex:var(--g,0) 1 0;min-width:0;border-radius:9px;background:var(--c);transition:flex-grow .6s var(--ease-out),margin .3s,min-width .3s}
+.exv-balken i.da{min-width:7px;margin-right:2px}
+.exv-teile{display:flex;flex-wrap:wrap;gap:1px 10px;min-height:17px;margin-top:8px;font-size:12px;line-height:17px;color:var(--tx-2)}
+.exv-teile span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.exv-teile i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.exv.leer .exv-std,.exv.leer .exv-balken{visibility:hidden}
+
+.exv-stapel{position:relative;z-index:2;isolation:isolate;flex:none;width:var(--vb);height:var(--vh);margin:calc(var(--vm) * .5) 10px 0 0}
+.exv-moji{position:absolute;z-index:0;left:50%;top:calc(var(--vm) * -.53);width:var(--vm);margin-left:calc(var(--vm) * -.5);
+  animation:exSpaeht .6s .2s var(--feder) backwards}
+.exv-moji .mj{width:100%;margin:0}
+.exv-moji .mj-schatten{opacity:0}
+/* Kein Monat: nur der Platz, auf den das Blatt gehoert. */
+.exv-leer{position:absolute;inset:0;z-index:1;border-radius:9px;border:1.5px dashed rgba(var(--marke-rgb),.4);background:var(--siegel-ring)}
+.exv-blatt{position:absolute;inset:0;z-index:4;border-radius:9px;background:#fff;color:#190B24;
+  box-shadow:0 14px 26px -14px rgba(var(--s-schatten),.6),0 0 0 1px rgba(25,11,36,.07);
+  transition:transform .52s var(--feder)}
+.exv-blatt svg{display:block;width:100%;height:100%}
+.exv-blatt text{font-family:var(--font-dis);font-weight:600;font-size:9.5px;letter-spacing:-.01em}
+.exv-blatt.p1{z-index:3;transform:translate(7px,-2px) rotate(5deg)}
+.exv-blatt.p2{z-index:2;transform:translate(-7px,-3px) rotate(-5deg)}
+.exv-blatt.weg{z-index:5}
+:root[data-theme="dark"] .exv-blatt{background:#ded9e6}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .exv-blatt{background:#ded9e6}}
+
+/* Der eine Knopf. Darin wartet die Kugel, die danach die Linie zieht. */
+#ex-go{width:100%;height:54px;margin-top:16px;border-radius:17px;font-size:16px;gap:11px;
+  transition:scale .22s var(--ease-out),opacity .24s var(--ease),box-shadow .24s var(--ease)}
+#ex-go:hover{transform:none}
+#ex-go:active:not(:disabled){scale:.97}
+.exball{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2.5px #fff;
+  background:linear-gradient(180deg,#B0F01B,#62F58A 50%,#1BF7C4)}
+
+/* Uebliche Handys: solange der Jahresrueckblick darueber steht, soll der
+   Knopf trotzdem ganz ueber der Leiste liegen. */
+@media(max-height:860px){.yearnav{margin-top:12px}.mgrid .chip{min-height:45px}#ex-go{margin-top:13px}}
+/* Kleine Handys: das Blatt gibt nach, die Tasten bleiben gross genug. */
+@media(max-height:720px),(max-width:345px){
+  #ex-card{padding:15px 16px 16px}
+  .exhead{height:44px;margin-bottom:8px}
+  .exv{--vb:72px}
+  .exv-titel{font-size:25px}
+  .exv-note{margin-top:1px}
+  .exv-std{padding-top:4px;font-size:15px}
+  .exv-std b{font-size:20px}
+  .exv-balken{margin-top:7px}
+  .exv-teile{margin-top:6px;font-size:11.5px;line-height:16px}
+  .yearnav{margin-top:9px}
+  .yearnav .rnd{width:34px;height:34px}
+  .mgrid{gap:7px;margin-top:8px}
+  .mgrid .chip{min-height:42px}
+  #ex-go{height:50px;margin-top:12px}
+}
+/* Grosse Handys haben Platz fuer mehr Blatt. Erst ab 890: bei Symbolen
+   von vor dem 26.09.2026 zaehlt die Statusleiste zur Hoehe mit. */
+@media(min-height:890px) and (min-width:380px){.exv{--vb:102px}.exv-titel{font-size:32px}.mgrid .chip{min-height:52px}}
+@media(min-width:700px){.exv{--vb:112px}.exv-titel{font-size:36px}}
+@media(prefers-reduced-motion:reduce){
+  .exv-moji,.mgrid .chip .exhaken.neu{animation:none}
+  .exv-blatt,.exv-balken i{transition:none}
+}
 .linkbtn{font-size:12.5px;color:var(--tx-3);text-decoration:underline;text-underline-offset:3px;
   text-decoration-color:var(--line);transition:.2s;padding:4px 0}
 .linkbtn:hover{color:var(--butter);text-decoration-color:var(--butter-dim)}
@@ -6629,18 +6720,19 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
       <button class="jr-banner" id="jr-banner" type="button" hidden>
         <img id="jr-banner-img" alt="">
         <span><small id="jr-banner-j">Dein Jahr</small><b>Jahresrückblick</b></span>
-        <em>Jetzt ansehen ›</em>
+        <em><span>Jetzt ansehen</span> ›</em>
       </button>
       <div class="exhead">
         <h1 class="exh">Export <i>als PDF</i></h1>
-        <button class="rnd exhbtn" id="ex-histbtn" aria-label="Verlauf ansehen" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
-        </button>
+        <!-- Wie viel schon weg ist, und der Weg zum Verlauf. -->
+        <button class="exhbtn" id="ex-histbtn" aria-label="Verlauf ansehen" hidden><i class="siegel" id="ex-hist-s" aria-hidden="true"></i><b id="ex-hist-n">0</b><span>abgegeben</span></button>
       </div>
 
       <p class="sig-titel" id="sig-titel" hidden>Unterschrift</p>
 
       <div class="card" id="ex-card">
+        <!-- MOJI schaut beim Unterschreiben ueber die Kante des Papiers. -->
+        <span class="sig-moji" id="sig-moji" aria-hidden="true"><span class="mj"></span></span>
         <!-- Liegt ueber der ganzen Kachel, sobald unterschrieben wird:
              weisses Papier, eine hellgraue Linie, sonst nichts. -->
         <div class="sigpad" id="sigpad" aria-hidden="true">
@@ -6651,19 +6743,27 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
           <button class="sig-neu" id="sig-neu" hidden>Neu</button>
           <button class="sig-zu" id="sig-zu" aria-label="Abbrechen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
+        <!-- Das Blatt in klein: was gewaehlt ist, sieht man, bevor man es
+             unterschreibt. Gezeichnet in exVorschau(). -->
+        <div class="exv" id="ex-vor">
+          <div class="exv-t">
+            <div role="status"><b class="exv-titel" id="ex-titel"></b><p class="exv-note" id="ex-note"></p></div>
+            <div class="exv-std" id="ex-std"><b id="ex-std-z">0</b> h</div>
+            <div class="exv-balken" id="ex-balken" aria-hidden="true"></div>
+            <div class="exv-teile" id="ex-teile"></div>
+          </div>
+          <div class="exv-stapel" id="ex-stapel" aria-hidden="true">
+            <span class="exv-moji"><span class="mj" id="ex-mj"></span></span>
+            <i class="exv-leer"></i>
+          </div>
+        </div>
         <div class="yearnav">
-          <button class="rnd" data-exyr="-1" aria-label="Jahr zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button class="rnd" data-exyr="-1" aria-label="Jahr zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
           <b id="ex-year"></b>
-          <button class="rnd" data-exyr="1" aria-label="Jahr vor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button class="rnd" data-exyr="1" aria-label="Jahr vor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
         <div class="mgrid" id="ex-months"></div>
-        <p class="hint" style="margin-top:16px" id="ex-note"></p>
-        <div style="margin-top:18px">
-          <button class="btn btn-p" id="ex-go">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>
-            PDF erstellen
-          </button>
-        </div>
+        <button class="btn btn-p" id="ex-go"><i class="exball" aria-hidden="true"></i>PDF erstellen</button>
       </div>
     </section>
 
@@ -7529,7 +7629,7 @@ function toast(msg, bleib){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-25-2355';
+const APP_STAND = '2026-12-25-2358';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -11987,6 +12087,7 @@ function merkeExporte(list){
   const jetzt = Date.now();
   list.forEach(o => {
     const k = o.y + '-' + o.m;
+    if(!ME.exp[k]) EXV.neu.add(k);
     ME.exp[k] = jetzt;
     if(!(ME.expErst[k] > 0)) ME.expErst[k] = jetzt;
   });
@@ -13530,7 +13631,11 @@ function fmtStempel(ts){
 }
 function malVerlaufKnopf(){
   const b = $('#ex-histbtn'); if(!b) return;
-  b.hidden = expAnzahl() === 0;
+  const n = expAnzahl(), s = $('#ex-hist-s');
+  b.hidden = n === 0;
+  $('#ex-hist-n').textContent = n;
+  b.setAttribute('aria-label', n + (n === 1 ? ' Monat' : ' Monate') + ' abgegeben – Verlauf ansehen');
+  if(!s.firstChild) s.innerHTML = PK_HAKEN;
 }
 function malVerlauf(){
   malVerlaufKnopf();
@@ -16977,7 +17082,9 @@ function monatOffen(y, m){
   const h = new Date();
   return y < h.getFullYear() || (y === h.getFullYear() && m <= h.getMonth());
 }
-function exYear(){
+/* von: die Kachel, auf die gerade getippt wurde. richtung: beim Blaettern
+   -1 oder 1. Beides nur fuer die Bewegung. */
+function exYear(von, richtung){
   const h = new Date();
   $('#ex-year').textContent = EX.year;
   /* Sollte doch ein künftiger Monat in der Auswahl liegen — etwa aus einem
@@ -16989,7 +17096,10 @@ function exYear(){
   });
   if(entfernt && ME){ ME.months = exList(); save(); }
   const buch = expBuch();
-  $('#ex-months').innerHTML = MONTHS.map((n,i) => {
+  /* Vor dem Neuzeichnen messen: von dieser Kachel fliegt das Blatt los. */
+  const ort = von && von.getBoundingClientRect ? von.getBoundingClientRect() : null;
+  const feld = $('#ex-months'), gleich = feld.children.length === 12 && feld.dataset.jahr === String(EX.year);
+  const kacheln = MONTHS.map((n,i) => {
     const offen = monatOffen(EX.year, i);
     const gewaehlt = EX.set.has(EX.year+'-'+i);
     const fertig = !!buch[EX.year+'-'+i];
@@ -16998,32 +17108,154 @@ function exYear(){
     const sagt = n + ' ' + EX.year
       + (!offen ? (vorDemStart(EX.year, i) ? ' liegt vor dem Start von MOJI' : ' liegt noch in der Zukunft')
                 : (fertig ? ' – schon abgegeben' : '') + (gewaehlt ? ' – gewählt' : ''));
-    return '<button class="chip'+(gewaehlt?' on':'')+(offen?'':' zu')+(fertig?' fertig':'')+'"'
-      + ' data-m="'+i+'" aria-label="'+esc(sagt)+'"'+(offen?'':' disabled')+'>'
-      + MSHORT[i]
-      + (fertig ? '<span class="exhaken" aria-hidden="true">'+PK_HAKEN+'</span>' : '')
-      + '</button>';
-  }).join('');
+    return { kl:'chip' + (gewaehlt ? ' on' : '') + (offen ? '' : ' zu') + (fertig ? ' fertig' : ''), sagt, zu:!offen,
+      in:MSHORT[i] + (fertig ? '<span class="siegel exhaken' + (EXV.neu.has(EX.year+'-'+i) ? ' neu' : '') + '" aria-hidden="true">' + PK_HAKEN + '</span>' : '') };
+  });
+  /* Im selben Jahr bleiben die Kacheln stehen und bekommen nur ihren neuen
+     Zustand — sonst gaebe es zwischen zwei Farben keinen Uebergang. */
+  if(!gleich){
+    feld.dataset.jahr = EX.year;
+    feld.innerHTML = kacheln.map((k, i) => '<button data-m="' + i + '"></button>').join('');
+  }
+  kacheln.forEach((k, i) => {
+    const b = feld.children[i];
+    b.className = k.kl; b.disabled = k.zu; b.setAttribute('aria-label', k.sagt);
+    if(b._in !== k.in){ b._in = k.in; b.innerHTML = k.in; }
+  });
+  EXV.neu.clear();
+  if(richtung && !ruhigGestellt()) $$('#ex-months .chip').forEach((b, i) => {
+    if(typeof b.animate !== 'function') return;
+    b.animate([{ opacity:0, transform:'translateX(' + 26 * richtung + 'px)' }, { opacity:1, transform:'none' }],
+      { duration:320, delay:(richtung > 0 ? i % 4 : 3 - i % 4) * 26, fill:'backwards', easing:'cubic-bezier(.2,.7,.3,1)' });
+  });
   /* Kein Blättern in Jahre, in denen ohnehin nichts wählbar ist. */
   const vor = $('[data-exyr="1"]');
   if(vor) vor.disabled = EX.year >= h.getFullYear();
   const zurueck = $('[data-exyr="-1"]');
   if(zurueck) zurueck.disabled = EX.year <= START.y;
   const list = exList();
-  /* Ein schon abgegebener Monat darf erneut raus — das kommt vor, wenn
-     nachträglich etwas korrigiert wurde. Zählen tut er kein zweites
-     Mal, und hier steht, dass es einer ist. */
-  const schon = list.filter(o => !!buch[o.y+'-'+o.m]).length;
-  $('#ex-note').textContent = list.length
-    ? list.length + (list.length === 1 ? ' Monat' : ' Monate') + ' gewählt · '
-      + list.map(o => MSHORT[o.m]+' '+o.y).join(', ')
-      + (schon ? ' · ' + (schon === list.length
-            ? (list.length === 1 ? 'schon abgegeben' : 'alle schon abgegeben')
-            : schon + ' davon schon abgegeben') : '')
-    : 'Wähle mindestens einen Monat.';
+  exVorschau(list, ort);
   $('#ex-go').disabled = !list.length;
   malVerlaufKnopf();
   fitAll();
+}
+/* ═══ Das Blatt in klein ═══════════════════════════════════════════════
+   Oben auf der Karte liegt, was gleich unterschrieben wird. Gerechnet
+   wird mit denselben Funktionen wie im PDF (monthRows, monthSums,
+   blattBloecke), damit Blatt und Dokument nie Verschiedenes sagen. */
+const EXV = { neu:new Set() };   /* gerade erst abgegeben — das Siegel springt auf */
+const exFarbe = c => 'rgb(' + c.join(',') + ')';
+/* Die Monate, die gewaehlt sind, in Worten. */
+function exWorte(list){
+  const a = list[0], z = list[list.length - 1];
+  if(list.length === 1) return [MONTHS[a.m], String(a.y)];
+  const luecke = (z.y - a.y) * 12 + z.m - a.m + 1 !== list.length;
+  let t;
+  if(!luecke) t = MSHORT[a.m] + (a.y !== z.y ? ' ' + a.y : '') + ' – ' + MSHORT[z.m] + ' ' + z.y;
+  else {
+    const j = {};
+    list.forEach(o => (j[o.y] = j[o.y] || []).push(MSHORT[o.m]));
+    t = Object.keys(j).sort().map(y => j[y].join(', ') + ' ' + y).join(' · ');
+  }
+  return [list.length + ' Monate', t];
+}
+/* Ein Monat als Blatt, 88 x 121,4: Name, Zusammensetzung, ein Strich je
+   Arbeitsblock. Ist er abgegeben, sitzt das Siegel unten. */
+function exMini(o, rows, s, fertig){
+  const { bloecke, von, bis } = blattBloecke(ME, rows);
+  const r2 = v => Math.round(v * 100) / 100, L = 9, B = 70, X = h => L + B * (h - von) / (bis - von);
+  const bar = (x, y, w, h, c) => '<rect x="' + r2(x) + '" y="' + r2(y) + '" width="' + r2(w) + '" height="' + h + '" rx="' + h / 2 + '" fill="' + exFarbe(c) + '"/>';
+  let h = '<text x="' + L + '" y="18" fill="#190B24">' + MONTHS[o.m] + '</text>';
+  const teile = exTeile(s).filter(t => t[0] > 0), ges = teile.reduce((a, t) => a + t[0], 0);
+  let x = L;
+  teile.forEach(t => { const w = B * t[0] / ges; h += bar(x, 23, Math.max(1, w - 1), 2.4, t[1]); x += w; });
+  const oben = 31, schritt = 73 / rows.length;
+  rows.forEach((r, i) => bloecke[i].forEach(b => {
+    if(b[2] || r.type) h += bar(X(b[0]), oben + i * schritt, X(b[1]) - X(b[0]), 1.5, b[2] ? PAP.arbeit : TYPES[r.type].pdf);
+  }));
+  h += '<path d="M' + L + ' 113H38" stroke="#D6CCE2" stroke-width=".8"/>';
+  if(fertig) h += '<circle cx="73" cy="110" r="6" fill="url(#mjB)"/><path d="M70.3 110.2l1.9 1.9 3.6-4" fill="none" stroke="#0F3B26" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>';
+  return '<svg viewBox="0 0 88 121.4">' + h + '</svg>';
+}
+/* Stunden und Farbe je Teil, in der Reihenfolge des PDFs. */
+function exTeile(s){
+  return [[s.work, PAP.arbeit], [s.urlaub, TYPES.urlaub.pdf], [s.krank, TYPES.krank.pdf],
+          [s.feier, TYPES.feier.pdf], [s.sonst, TYPES.eigen.pdf], [s.zeit, TYPES.zeit.pdf]];
+}
+/* „162,5" statt „162,50", „200" statt „200,00". */
+const exKurz = v => fmtH(v).replace(/,00$/, '').replace(/(,\d)0$/, '$1');
+/* Was ausser Arbeit im Monat steckt, in Tagen — unter einem Zehntel in Stunden. */
+function exFrei(daten){
+  const u = { t:0, h:0 }, k = { t:0, h:0 }, f = { t:0, h:0 }, e = { t:0, h:0 }, z = { t:0, h:0 };
+  daten.forEach(({ s }) => {
+    u.t += s.dUrlaub; u.h += s.urlaub; k.t += s.dKrank; k.h += s.krank; f.t += s.dFeier; f.h += s.feier;
+    e.t += s.dSonst; e.h += s.sonst; z.t += s.dZeit; z.h += s.zeit;
+  });
+  return [[u, 'Urlaub', 'urlaub'], [k, 'krank', 'krank'], [f, f.t > 1.04 ? 'Feiertage' : 'Feiertag', 'feier'], [e, 'Sonstiges', 'eigen'], [z, 'Zeitausgleich', 'zeit']]
+    .filter(([x]) => x.h > 0.004)
+    .map(([x, wort, art]) => '<span><i style="--c:' + exFarbe(TYPES[art].pdf) + '"></i>' + (x.t > 0.04 ? fmtUT(x.t) : exKurz(x.h) + ' h') + ' ' + wort + '</span>').join('');
+}
+function exVorschau(list, ziel){
+  const box = $('#ex-vor'), stapel = $('#ex-stapel'), moji = $('#ex-mj'); if(!box) return;
+  mjWecken(box);
+  const buch = expBuch(), kenn = o => o.y + '-' + o.m;
+  const bewegt = !ruhigGestellt() && typeof box.animate === 'function' && !!stapel.offsetWidth;
+  box.classList.toggle('leer', !list.length);
+
+  /* Ein schon abgegebener Monat darf erneut raus — das kommt vor, wenn
+     nachträglich etwas korrigiert wurde. Zählen tut er kein zweites
+     Mal, und hier steht, dass es einer ist. */
+  const schon = list.filter(o => !!buch[kenn(o)]).length;
+  const worte = list.length ? exWorte(list) : ['Los geht’s', 'Welcher Monat soll raus?'];
+  $('#ex-titel').textContent = worte[0];
+  /* Bei mehreren reicht das Siegel mit der Zahl, sonst verdraengt der
+     Zusatz die Monate. Vorlesegeraete bekommen den ganzen Satz. */
+  $('#ex-note').innerHTML = '<span>' + esc(worte[1]) + '</span>' + (!schon ? '' : '<em class="exv-ab" role="img" aria-label="'
+    + (list.length === 1 ? 'schon abgegeben' : schon < list.length ? schon + ' davon schon abgegeben' : 'alle schon abgegeben') + '"><i class="siegel">' + PK_HAKEN + '</i>'
+    + (list.length === 1 ? 'abgegeben' : schon < list.length ? schon : 'alle') + '</em>');
+
+  const daten = new Map(list.map(o => { const rows = monthRows(ME, o.y, o.m); return [kenn(o), { o, rows, s:monthSums(rows) }]; }));
+  const teile = exTeile({ work:0, urlaub:0, krank:0, feier:0, sonst:0, zeit:0 });
+  let gesamt = 0;
+  daten.forEach(d => { gesamt += d.s.total; exTeile(d.s).forEach((t, i) => { teile[i][0] += t[0]; }); });
+  /* Unterwegs nur ganze Stunden, sonst flackern die Nachkommastellen. */
+  zaehlAuf($('#ex-std-z'), gesamt, v => Math.abs(v - gesamt) < 0.005 ? exKurz(gesamt) : String(Math.round(v)), bewegt ? 520 : 0);
+  $('#ex-teile').innerHTML = exFrei(daten);
+  const balken = $('#ex-balken');
+  if(!balken.firstChild) balken.innerHTML = teile.map(t => '<i style="--c:' + exFarbe(t[1]) + '"></i>').join('');
+  teile.forEach((t, i) => { const b = balken.children[i]; b.style.setProperty('--g', t[0]); b.classList.toggle('da', t[0] > 0); });
+
+  /* Zuletzt angetippt liegt vorn, hoechstens drei sind zu sehen. */
+  const vorn = Array.from(EX.set).filter(k => daten.has(k)).slice(-3).reverse();
+  /* Von der Kachel aufs Blatt gerechnet: dort kommt es her, dorthin geht es. */
+  const beiKachel = () => {
+    const r = stapel.getBoundingClientRect();
+    return 'translate(' + Math.round(ziel.left + ziel.width / 2 - r.left - r.width / 2) + 'px,' + Math.round(ziel.top + ziel.height / 2 - r.top - r.height / 2) + 'px) scale(.3) rotate(-10deg)';
+  };
+  $$('.exv-blatt:not(.weg)', stapel).forEach(b => {
+    if(vorn.includes(b.dataset.k)) return;
+    if(!bewegt || !ziel || daten.has(b.dataset.k)){ b.remove(); return; }
+    b.classList.add('weg');
+    b.animate([{}, { transform:beiKachel(), opacity:0 }], { duration:300, easing:'cubic-bezier(.5,0,.8,.5)', fill:'forwards' });
+    setTimeout(() => b.remove(), 300);
+  });
+  vorn.forEach((k, i) => {
+    let b = $$('.exv-blatt:not(.weg)', stapel).find(e => e.dataset.k === k);
+    const neu = !b;
+    if(neu){ b = document.createElement('div'); b.dataset.k = k; stapel.appendChild(b); }
+    const d = daten.get(k), bild = exMini(d.o, d.rows, d.s, !!buch[k]);
+    if(b._bild !== bild){ b._bild = bild; b.innerHTML = bild; }
+    b.className = 'exv-blatt p' + i;
+    if(neu && bewegt && ziel && i === 0) b.animate([{ transform:beiKachel(), opacity:0 }, { opacity:1, offset:.25 }, { transform:'none', opacity:1 }],
+      { duration:480, easing:'cubic-bezier(.3,1.32,.5,1)', fill:'backwards' });
+  });
+
+  /* MOJI schaut zur Kachel und dann aufs Blatt. */
+  if(ziel && moji){
+    mjSchau(moji, { getBoundingClientRect:() => ziel });
+    clearTimeout(EXV.t);
+    EXV.t = setTimeout(() => mjSchau(moji, null), 620);
+  }
 }
 function exList(){
   return Array.from(EX.set).map(s => { const [y,m] = s.split('-'); return { y:+y, m:+m }; })
@@ -17039,12 +17271,12 @@ $('#ex-months').addEventListener('click', e => {
   }
   const k = EX.year + '-' + b.dataset.m;
   EX.set.has(k) ? EX.set.delete(k) : EX.set.add(k);
-  ME.months = exList(); save(); exYear();
+  ME.months = exList(); save(); exYear(b);
 });
 $$('[data-exyr]').forEach(b => b.addEventListener('click', () => {
   const z = EX.year + (+b.dataset.exyr);
   if(z < START.y) return;
-  EX.year = z; exYear();
+  EX.year = z; exYear(null, +b.dataset.exyr);
 }));
 /* ═══ Unterschreiben ═══════════════════════════════════════════════
    Vor jedem Export. Die Unterschrift wird nicht gespeichert: sie gilt
@@ -17082,6 +17314,7 @@ function sigLeeren(){
   const c = $('#sig-canvas'); if(!c || !SIG.ctx) return;
   SIG.ctx.clearRect(0, 0, c.width, c.height);
   SIG.leer = true; SIG.letzte = null;
+  sigBlick(null);
   sigPad().classList.remove('hatstrich');
   $('#sig-neu').hidden = true;
   $('#sig-ok').disabled = true;
@@ -17089,6 +17322,14 @@ function sigLeeren(){
 function sigAuf(){
   if(_busy || !exList().length) return;
   const e = sigPad(); if(!e) return;
+  /* Wo das kleine Blatt liegt — von dort waechst das grosse. */
+  const klein = $('#ex-stapel .exv-blatt.p0'), k = klein && klein.getBoundingClientRect(), g = e.parentNode.getBoundingClientRect();
+  if(k && k.width && g.width){
+    [['--vx', (k.left - g.left) + 'px'], ['--vy', (k.top - g.top) + 'px'], ['--vs', k.width / g.width], ['--vt', k.height / g.height]]
+      .forEach(([n, w]) => e.style.setProperty(n, w));
+  }
+  mjWecken($('#sig-moji'));
+  sigBlick(null);
   e.classList.add('da');
   e.setAttribute('aria-hidden','false');
   document.body.classList.add('sigmodus');
@@ -17127,7 +17368,7 @@ function sigZu(){
     SIG.ctx.beginPath();
     SIG.ctx.arc(SIG.letzte.x, SIG.letzte.y, SIG.ctx.lineWidth / 2, 0, Math.PI * 2);
     SIG.ctx.fillStyle = SIG.ctx.strokeStyle; SIG.ctx.fill();
-    sigStrich();
+    sigStrich(); sigBlick(e);
     e.preventDefault();
   });
   c.addEventListener('pointermove', e => {
@@ -17138,6 +17379,7 @@ function sigZu(){
     SIG.ctx.lineTo(p.x, p.y);
     SIG.ctx.stroke();
     SIG.letzte = p;
+    sigBlick(e);
     e.preventDefault();
   });
   const los = () => { SIG.letzte = null; };
@@ -17145,6 +17387,12 @@ function sigZu(){
   c.addEventListener('pointercancel', los);
   c.addEventListener('pointerleave', los);
 })();
+/* MOJI schaut dem Stift nach. Ohne Stift schaut er aufs Papier. */
+function sigBlick(e){
+  const m = $('#sig-moji .mj'); if(!m) return;
+  if(!e){ m.style.setProperty('--bx', -12); m.style.setProperty('--by', 20); return; }
+  mjSchau(m, { getBoundingClientRect:() => ({ left:e.clientX, top:e.clientY, width:0, height:0 }) });
+}
 function sigStrich(){
   if(!SIG.leer) return;
   SIG.leer = false;
@@ -17317,6 +17565,20 @@ function pdfVermerk(r){
   return { text: blattText(text), stunden: stunden > 0 ? fmtH(stunden) + ' h' : '' };
 }
 
+/* Die Bloecke jedes Tages auf dem Zeitstrahl: von, bis, gearbeitet. Das
+   PDF und das kleine Blatt auf der Exportseite nehmen dieselben. */
+function blattBloecke(p, rows){
+  const std = t => t2m(t) / 60;
+  const bloecke = rows.map(r => {
+    const d = dayPlan(schedFuer(p, r.date), r.date), c = d.cfg;
+    return [r.vmFrom ? [std(r.vmFrom), std(r.vmTo), true] : c && d.vm > 0 ? [std(c.vmFrom), std(c.vmTo), false] : null,
+            r.nmFrom ? [std(r.nmFrom), std(r.nmTo), true] : c && d.nm > 0 ? [std(c.nmFrom), std(c.nmTo), false] : null]
+           .filter(b => b && b[1] > b[0]);
+  });
+  let von = 8, bis = 18;
+  bloecke.forEach(t => t.forEach(b => { von = Math.min(von, Math.floor(b[0])); bis = Math.max(bis, Math.ceil(b[1])); }));
+  return { bloecke, von, bis };
+}
 function drawPage(doc, p, y, m){
   const L = 16, R = 196, W = R - L;
   const rows = monthRows(p, y, m), s = monthSums(rows);
@@ -17422,15 +17684,7 @@ function drawPage(doc, p, y, m){
      Der Zeitstrahl nimmt seine Grenzen aus den Dienstzeiten des Monats,
      mindestens 8 bis 18 Uhr. An freien Tagen zeigt er den Plan in der
      Farbe der Abwesenheit: so sieht man, was ausgefallen ist. */
-  const std = t => t2m(t) / 60;
-  const bloecke = rows.map(r => {
-    const d = dayPlan(schedFuer(p, r.date), r.date), c = d.cfg;
-    return [r.vmFrom ? [std(r.vmFrom), std(r.vmTo), true] : c && d.vm > 0 ? [std(c.vmFrom), std(c.vmTo), false] : null,
-            r.nmFrom ? [std(r.nmFrom), std(r.nmTo), true] : c && d.nm > 0 ? [std(c.nmFrom), std(c.nmTo), false] : null]
-           .filter(b => b && b[1] > b[0]);
-  });
-  let von = 8, bis = 18;
-  bloecke.forEach(t => t.forEach(b => { von = Math.min(von, Math.floor(b[0])); bis = Math.max(bis, Math.ceil(b[1])); }));
+  const { bloecke, von, bis } = blattBloecke(p, rows);
   const sx = L + 17, sb = 38, zu = h => sx + sb * (h - von) / (bis - von);
   const X = { vm: L + 66, nm: L + 88, pause: L + 106, std: L + 121, verm: L + 127 };
 

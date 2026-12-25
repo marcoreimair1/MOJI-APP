@@ -2591,6 +2591,29 @@ Knopf zeigt das an. Dasselbe gilt für Urlaub, Krankenstand und Eigener Text.
 Ein Monat = eine A4-Seite: Name, Geburtsdatum, Dienstgeber, Zeitraum, alle Tage mit Vormittag,
 Nachmittag, Pause, Arbeitsstunden und Vermerk, die getrennten Summen, dazu die Unterschrift.
 
+### Die Exportseite *(25. Dezember 2026)*
+
+Oben, **was gleich hinausgeht**, darunter die Monate, darunter ein breiter Knopf. Mehr nicht.
+
+| | |
+|---|---|
+| **Kopf** | *Export als PDF*, rechts die Pille mit dem Siegel und der Zahl der abgegebenen Monate. Sie öffnet den Verlauf und fehlt, solange nichts abgegeben ist |
+| **Vorschau** (`#ex-vor`) | Monat, Gesamtstunden, ein Balken mit den Anteilen und was davon frei war. Rechts das Blatt in klein, MOJI schaut über die Kante |
+| **Monate** (`#ex-months`) | Vier je Reihe. Gewählt ist violett, abgegeben trägt das Siegel in der Ecke |
+
+**Das kleine Blatt lügt nicht.** `exMini()` und das PDF nehmen dieselben Blöcke (`blattBloecke()`),
+dieselben Zeilen (`monthRows()`) und dieselben Summen (`monthSums()`). Es liegen höchstens drei
+Blätter da, das zuletzt angetippte vorn.
+
+**Bewegung mit Sinn:** Das Blatt fliegt von der angetippten Kachel in den Stapel und beim
+Abwählen zurück. Beim Unterschreiben wächst aus ihm das große Blatt auf, danach springt das neue Siegel einmal
+auf (`EXV.neu`). Mit *Bewegung reduzieren* steht alles sofort da.
+
+**Die Karte wächst beim Antippen nicht**, sonst rutschten die Monate unter dem Finger weg. Der
+Zusatz unter dem Titel bleibt deshalb eine Zeile; nur auf 320 px Breite kann die Legende bei
+vielen Arten eine dritte Zeile brauchen. Der Knopf liegt auch mit dem Banner des
+Jahresrückblicks darüber ganz über der Leiste, ab 375 × 667 ohne Blättern.
+
 ### Wie die Seite gebaut ist
 
 Sie muss **zwei Dinge zugleich** sein: eine Aufzeichnung nach § 26 AZG, die beim Dienstgeber
@@ -2647,6 +2670,9 @@ breiter Knopf: **Signieren**. Er bleibt stumpf, bis ein Strich auf dem Blatt lie
 Im Hellen ist das Blatt weiß. Im Dunkeln ein **ruhiger Papierton** (`#ded9e6`) statt reinem
 Weiß — eine grelle Fläche mitten in einer dunklen Seite blendet, und geschrieben wird darauf
 ohnehin mit dunkler Tinte.
+
+**MOJI schaut zu** *(25. Dezember 2026)*: Es sitzt hinter der oberen Kante, und die Augen folgen dem
+Strich (`sigBlick()`).
 
 **Eine Unterschrift, alle Monate.** Wer drei Monate auf einmal abgibt, unterschreibt einmal;
 derselbe Strich steht auf allen drei Seiten. Danach ist er wieder fort (`SIG_BILD = null`) —
@@ -2738,18 +2764,18 @@ Zwei Dinge, die leicht verwechselt werden und **beide zugleich** an der Monatska
 | | woher | wie es aussieht |
 |---|---|---|
 | **gewählt** | `EX.set`, gespiegelt in `ME.months` | violett gefüllt |
-| **abgegeben** | `ME.exp` — Monat → Zeitstempel | grüner Haken in der Ecke |
+| **abgegeben** | `ME.exp` — Monat → Zeitstempel | Siegel in der Ecke, auch auf dem kleinen Blatt |
 
 Das Exportbuch `ME.exp` gab es schon, geschrieben von `merkeExporte()` nach jedem fertigen PDF
 und über `data: ME` mit in die Cloud. Nur **sehen** konnte man es nicht: die Kachel zeigte
 allein die Auswahl, und ein Jahrgang erledigter Monate sah aus wie ein leerer. Deshalb der
 Eindruck, es werde nichts mitgeführt. Seit 13. September 2026 trägt die Kachel den Haken, und
-die Zeile darunter nennt, wie viele der gewählten Monate schon draußen sind.
+die Vorschau nennt, wie viele der gewählten Monate schon draußen sind.
 
 Ein abgegebener Monat darf erneut raus — das kommt vor, wenn nachträglich etwas korrigiert
 wurde. Gezählt wird er kein zweites Mal: `ME.exp` hält je Monat einen Eintrag.
 
-**Der Verlauf** (Uhrsymbol oben rechts) listet alles mit Zeitstempel. Er zeigte früher zwei
+**Der Verlauf** (Pille mit dem Siegel oben rechts) listet alles mit Zeitstempel. Er zeigte früher zwei
 Daten nebeneinander ohne ein Wort dazwischen — *Dezember* links, *27.11.2025* rechts —, was
 sich las wie ein Widerspruch. Links steht aber der aufgezeichnete Monat und rechts der Tag der
 Abgabe, und die liegen fast immer auseinander. Jetzt steht es untereinander und
@@ -3928,6 +3954,12 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **Exportseite neu** (25. Dezember 2026): Oben liegt das Blatt in klein mit Stunden, Anteilen und
+  freien Tagen, darunter die Monate zu viert, darunter ein breiter Knopf. Das Blatt fliegt beim
+  Antippen herein und wächst zum Unterschreiben auf, MOJI schaut dabei zu. Abgegebene Monate
+  tragen ein Siegel, ihre Zahl steht oben. Das Banner des Jahresrückblicks ist flacher und stößt
+  auf schmalen Handys nicht mehr an seinen Knopf. Einzelheiten in [Abschnitt 4](#4--pdf-export).
+  2381 Prüfungen in 17 Reihen
 - **PDF direkt ansehen, Senden ohne Bestätigen, Leiste bleibt unten** (25. Dezember 2026): Vom
   Homebildschirm öffnet der Tipp aufs Blatt das PDF in MOJI statt des Teilen-Blatts. *An … senden*
   fragt nicht mehr nach, ein Balken lässt fünf Sekunden zum Abbrechen. Die Leiste unten wandert bei

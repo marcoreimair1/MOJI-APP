@@ -79,17 +79,86 @@ ok('Vorlesegeraete bekommen beides als Text',
    kacheln[7].getAttribute('aria-label'));
 
 /* ── 3 · Die Zeile darunter sagt es auch ── */
-ok('Hinweis nennt die schon abgegebenen',
-   /1 davon schon abgegeben/.test(document.querySelector('#ex-note').textContent),
-   document.querySelector('#ex-note').textContent);
+/* Sichtbar ist das Siegel mit der Zahl, vorgelesen der ganze Satz. */
+var sagtAb = function(){ var e = document.querySelector('#ex-note em'); return e ? e.getAttribute('aria-label') : ''; };
+ok('Hinweis nennt die schon abgegebenen', sagtAb() === '1 davon schon abgegeben', sagtAb());
+ok('Mit Siegel und Zahl', !!document.querySelector('#ex-note .siegel svg') && document.querySelector('#ex-note em').textContent === '1');
 EX.set = new Set(['2026-0']); exYear();
 ok('Ein einzelner schon abgegebener Monat',
-   /· schon abgegeben/.test(document.querySelector('#ex-note').textContent),
+   sagtAb() === 'schon abgegeben' && /abgegeben/.test(document.querySelector('#ex-note').textContent),
    document.querySelector('#ex-note').textContent);
+EX.set = new Set(['2026-0','2026-1']); exYear();
+ok('Und wenn es alle sind', sagtAb() === 'alle schon abgegeben', sagtAb());
 EX.set = new Set(['2026-8']); exYear();
 ok('Ein frischer Monat bekommt keinen Zusatz',
    !/abgegeben/.test(document.querySelector('#ex-note').textContent),
    document.querySelector('#ex-note').textContent);
+
+/* ── 3b · Das Blatt in klein (seit 25.12.2026) ──
+   Es zeigt, was gleich unterschrieben wird. Darum muss es dasselbe sagen
+   wie das PDF. */
+{
+  const q = s => document.querySelector(s), qa = s => Array.from(document.querySelectorAll(s));
+  const expAlt = ME.exp, evAlt = ME.events, schedAlt = ME.sched;
+  ME.sched = defaultSched(); ME.exp = { '2026-0':1 };
+  ME.events = {}; [[4,'urlaub'],[5,'urlaub'],[11,'krank']].forEach(function(p){ ME.events[key(2026, 7, p[0])] = { t:p[1], s:'full', text:'', aw:false }; });
+  const waehl = l => { EX.set = new Set(l); exYear(); };
+  const blaetter = () => qa('#ex-stapel .exv-blatt').map(b => b.dataset.k + (b.classList.contains('p0') ? ' vorn' : ''));
+  const summe = l => l.reduce((a, m) => a + monthSums(monthRows(ME, 2026, m)).total, 0);
+
+  waehl(['2026-7']);
+  ok('Ein Monat heisst beim Namen', q('#ex-titel').textContent === 'August' && q('#ex-note').textContent === '2026', q('#ex-titel').textContent + ' ' + q('#ex-note').textContent);
+  ok('Und liegt als ein Blatt da', blaetter().join() === '2026-7 vorn', blaetter().join());
+  ok('Die Stunden sind die Gesamtstunden des PDFs', +q('#ex-std-z').dataset.wert === summe([7]) && summe([7]) > 100, q('#ex-std-z').dataset.wert + ' / ' + summe([7]));
+  const rows = monthRows(ME, 2026, 7), bl = blattBloecke(ME, rows);
+  const striche = qa('#ex-stapel rect[height="1.5"]').map(r => r.getAttribute('fill'));
+  const soll = rows.reduce((a, r, i) => a + bl.bloecke[i].filter(b => b[2] || r.type).length, 0);
+  ok('Ein Strich je Block, wie im PDF', striche.length === soll && soll > 30, striche.length + ' / ' + soll);
+  ok('Urlaub und Krankenstand in ihren Farben',
+     striche.filter(f => f === exFarbe(TYPES.urlaub.pdf)).length === 4 && striche.filter(f => f === exFarbe(TYPES.krank.pdf)).length === 2,
+     striche.filter(f => f !== exFarbe(PAP.arbeit)).join(' '));
+  ok('Darunter steht, was frei war', /2 Urlaub/.test(q('#ex-teile').textContent) && /1 krank/.test(q('#ex-teile').textContent), q('#ex-teile').textContent);
+  ok('Der Balken zeigt nur, was es gibt', qa('#ex-balken i.da').length === qa('#ex-teile span').length + 1, qa('#ex-balken i.da').length);
+  const teile = exTeile(monthSums(rows)).reduce((a, x) => a + x[0], 0);
+  ok('Und seine Teile ergeben das Ganze', Math.abs(teile - summe([7])) < 0.005, teile);
+  ok('Kein Siegel, solange nichts abgegeben ist', !q('#ex-stapel .exv-blatt circle'));
+
+  waehl(['2026-0']);
+  ok('Abgegeben: das Siegel sitzt auch auf dem Blatt', !!q('#ex-stapel .exv-blatt circle'));
+  waehl(['2026-8','2026-6','2026-7']);
+  ok('Drei am Stueck: von bis', q('#ex-titel').textContent === '3 Monate' && q('#ex-note').textContent === 'Jul – Sep 2026', q('#ex-note').textContent);
+  ok('Zuletzt angetippt liegt vorn', blaetter().sort().join() === '2026-6,2026-7 vorn,2026-8', blaetter().join());
+  ok('Die Stunden zaehlen zusammen', Math.abs(+q('#ex-std-z').dataset.wert - summe([6,7,8])) < 0.005, q('#ex-std-z').dataset.wert);
+  waehl(['2026-0','2026-3','2025-10','2026-7','2026-8']);
+  ok('Mit Luecken werden sie aufgezaehlt', q('#ex-note span').textContent === 'Nov 2025 · Jän, Apr, Aug, Sep 2026', q('#ex-note span').textContent);
+  ok('Mehr als drei Blaetter liegen nie da', blaetter().length === 3, blaetter().length);
+  waehl([]);
+  ok('Ohne Auswahl: kein Blatt, kein Knopf, eine Frage', !blaetter().length && q('#ex-go').disabled && q('#ex-vor').classList.contains('leer') && /Welcher Monat/.test(q('#ex-note').textContent), q('#ex-note').textContent);
+  ok('Ganze Stunden ohne Nullen, halbe mit Komma', exKurz(200) === '200' && exKurz(162.5) === '162,5' && exKurz(7.75) === '7,75' && exKurz(0) === '0' && exKurz(100) === '100', [200,162.5,7.75,0,100].map(exKurz).join(' '));
+
+  /* Der Knopf oben: wie viel weg ist, und der Weg zum Verlauf. */
+  ME.exp = { '2026-0':1, '2026-1':1, '2026-2':1 }; exYear();
+  ok('Oben steht, wie viele abgegeben sind', !q('#ex-histbtn').hidden && q('#ex-hist-n').textContent === '3' && /3 Monate abgegeben/.test(q('#ex-histbtn').getAttribute('aria-label')), q('#ex-histbtn').getAttribute('aria-label'));
+  ME.exp = {}; exYear();
+  ok('Ohne Abgabe ist er weg', q('#ex-histbtn').hidden);
+
+  /* Die Kacheln bleiben stehen, nur ihr Zustand wechselt. */
+  EX.year = 2026; exYear(); const kach = q('#ex-months [data-m="7"]');
+  kach.click();
+  ok('Ein Tipp waehlt, ohne die Kachel auszutauschen', q('#ex-months [data-m="7"]') === kach && kach.classList.contains('on') && EX.set.has('2026-7'));
+  kach.click();
+  ok('Der naechste nimmt sie wieder heraus', !kach.classList.contains('on') && !EX.set.has('2026-7') && !blaetter().length);
+
+  /* Frisch abgegeben: das Siegel springt auf, aber nur dieses eine Mal. */
+  merkeExporte([{ y:2026, m:4 }]); exYear();
+  ok('Frisch abgegeben springt das Siegel auf', !!q('#ex-months [data-m="4"] .exhaken.neu'));
+  exYear();
+  ok('Danach sitzt es ruhig', !!q('#ex-months [data-m="4"] .exhaken') && !q('#ex-months .exhaken.neu'));
+  merkeExporte([{ y:2026, m:4 }]); exYear();
+  ok('Noch einmal abgegeben: nichts springt', !q('#ex-months .exhaken.neu'));
+  $$('.qdone').forEach(e => e.remove());
+  ME.exp = expAlt; ME.events = evAlt; ME.sched = schedAlt; exYear();
+}
 
 /* ── 4 · Der Zeitstempel rechnet in Ortszeit ──
    Frueher new Date(ts).toISOString().slice(0,10) — also UTC. Wer um
@@ -687,7 +756,10 @@ setTimeout(function auswerten(){
   /* Regeln, die jsdom nicht rechnet — aber dastehen muessen. */
   [['Abgegeben faerbt nur, wenn nicht gewaehlt', /\.mgrid \.chip\.fertig:not\(\.on\)\{/],
    ['Der Haken liegt in der Ecke der Kachel', /\.mgrid \.chip \.exhaken\{/],
-   ['Auf der gewaehlten Kachel kehrt er sich um', /\.mgrid \.chip\.on \.exhaken\{/],
+   ['Und traegt einen Ring, damit er auch auf Violett steht', /\.mgrid \.chip \.exhaken\{[^}]*box-shadow:0 0 0 2px var\(--siegel-ring\)/],
+   ['PDF und kleines Blatt nehmen dieselben Bloecke', (roh.match(/= blattBloecke\(/g) || []).length === 2],
+   ['Beim Unterschreiben liegt das Papier ueber dem kleinen Blatt', /\.exv-stapel\{position:relative;z-index:2;isolation:isolate/.test(roh) && /\.sigpad\{position:absolute;inset:0;z-index:4/.test(roh)],
+   ['Der Zusatz unter dem Titel bleibt eine Zeile, sonst springt das Raster', /\.exv-note\{[^}]*white-space:nowrap/],
    ['Verlaufszeile steht untereinander', /\.exh-t b\{display:block/],
    /* Nur echter Code zaehlt — der Kommentar, der den alten Stand
       erklaert, enthaelt den Ausdruck absichtlich. */
