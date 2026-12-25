@@ -264,6 +264,61 @@ try {
   ok('... und die Basis steht jetzt', _basis && _basis.updated === 2000);
 }
 
+/* ── 3b · Einladungscode (seit 25.12.2026) ──
+   Ein neues Konto kommt erst mit Code weiter. Die Datenbank entscheidet,
+   die App fragt nur — hier ist die Datenbank nachgebaut. */
+{
+  const RUF = { firma:null, wort:'falsch', kaputt:false, codes:[] };
+  sb.rpc = (n, a) => {
+    if(RUF.kaputt) return Promise.resolve({ data:null, error:{ message:'keine Verbindung' } });
+    if(n === 'meine_firma') return Promise.resolve({ data:RUF.firma, error:null });
+    if(n === 'firma_beitreten'){ RUF.codes.push(a.code); if(RUF.wort === 'ok') RUF.firma = 'test'; return Promise.resolve({ data:RUF.wort, error:null }); }
+    return Promise.resolve({ data:null, error:null });
+  };
+  const an = () => { const v = document.querySelector('.view.on'); return v ? v.id : ''; };
+  const neu = { user:{ id:'u-neu', email:'neu@test.invalid' } };
+  const leer = () => { document.querySelectorAll('.view.on').forEach(v => v.classList.remove('on')); NACH_ZUGANG = null; ME = null; UID = null; WOLKE.zeile = null; WOLKE.schreiben = 0; _dirty = false; DB.profiles = [];
+    localStorage.removeItem('simply.cloud.u-neu'); localStorage.removeItem('simply.basis.u-neu'); };
+  const tippe = v => { const i = document.getElementById('zg-code'); i.value = v; i.dispatchEvent(new Event('input')); return i.value; };
+  const knopf = document.getElementById('zg-go'), fehler = document.getElementById('zg-err');
+
+  leer(); await afterLogin(neu, true);
+  ok('Neues Konto: zuerst der Einladungscode', an() === 'v-zugang', an());
+  ok('... ohne Leiste und ohne Kopfzeile', document.getElementById('tabbar').style.display === 'none' && document.body.classList.contains('nobar'));
+  ok('... nichts angelegt', ME === null && WOLKE.schreiben === 0);
+  ok('Weiter erst mit acht Zeichen', knopf.disabled && (tippe('abcd2'), knopf.disabled) && (tippe('abcd2345'), !knopf.disabled));
+  ok('Klein und ohne Strich getippt wird zu ABCD-2345', tippe('abcd2345') === 'ABCD-2345' && tippe(' ab cd-23 45 99') === 'ABCD-2345');
+
+  await zugangPruefen();
+  ok('Falscher Code: bleibt stehen und sagt es', an() === 'v-zugang' && fehler.classList.contains('da') && fehler.textContent.indexOf('stimmt nicht') > 0, fehler.textContent);
+  ok('... geschickt wird der Code ohne Strich', RUF.codes[0] === 'ABCD2345', RUF.codes[0]);
+  ok('... und man darf es noch einmal versuchen', !knopf.disabled);
+  RUF.wort = 'zu_oft'; await zugangPruefen();
+  ok('Zu viele Versuche: sagt, wann es weitergeht', fehler.textContent.indexOf('In einer Stunde') > 0, fehler.textContent);
+  RUF.kaputt = true; await zugangPruefen();
+  ok('Keine Verbindung sieht nicht wie ein falscher Code aus', fehler.textContent.indexOf('nicht prüfen') > 0 && an() === 'v-zugang', fehler.textContent);
+  tippe('ABCD2346');
+  ok('Beim Weitertippen geht der Hinweis weg', !fehler.classList.contains('da'));
+  RUF.kaputt = false; RUF.wort = 'ok'; await zugangPruefen();
+  ok('Mit dem richtigen Code beginnt der Funnel', an() === 'v-onboard', an());
+
+  leer(); await afterLogin(neu, true);
+  ok('Wer den Code schon hatte, wird nicht wieder gefragt', an() === 'v-onboard', an());
+
+  leer(); RUF.firma = null; DB.profiles = [profil()]; await afterLogin(neu, true); clearTimeout(_saveT);
+  ok('Auch ein lokales Profil wandert erst nach dem Code hoch', an() === 'v-zugang' && ME === null && WOLKE.schreiben === 0, an());
+
+  leer(); RUF.kaputt = true; await afterLogin(neu, true);
+  ok('Laesst sich der Zugang nicht pruefen: warten statt anlegen', an() === 'v-wait' && ME === null, an());
+
+  /* Bestehende Profile sehen von alldem nichts. */
+  leer(); RUF.kaputt = true; const alt = profil(); alt.mailGefragt = true;
+  WOLKE.zeile = { user_id:'u-neu', data: kopie(alt), updated_at:'' };
+  await afterLogin(neu, false); clearTimeout(_saveT);
+  ok('Mit Profil kommt nie eine Frage nach dem Code', !!ME && ME.vorname === 'Tina' && an() !== 'v-zugang' && an() !== 'v-wait' && NACH_ZUGANG === null, an());
+  delete sb.rpc; DB.profiles = [];
+}
+
 /* ── 4 · Im Quelltext ── */
 {
   const roh = document.documentElement.outerHTML;

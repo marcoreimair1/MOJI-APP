@@ -13,8 +13,7 @@ cd "$(dirname "$0")"
 mkdir -p supabase/functions/monatsmail
 cp monatsmail.ts supabase/functions/monatsmail/index.ts
 
-npx supabase functions deploy monatsmail --project-ref kzduwbmiytusvlbotrrr
+npx supabase functions deploy monatsmail --remote=kzduwbmiytusvlbotrrr "$@"
 
 echo
-echo "Fertig. Testen: Dashboard → Edge Functions → monatsmail → Test,"
-echo "Header 'Authorization: Bearer <service_role>'. Antwort 200 mit Bericht = gut."
+echo "Fertig. Probelauf ohne Versand: README, Abschnitt 15.5."

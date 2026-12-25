@@ -5650,7 +5650,7 @@ section#v-onboard.on > #ob-nav{margin-top:auto}
    Geraet hat, wird einmal gefragt. Gebaut wie der Einstieg: oben Luft,
    in der Mitte die Frage, unten derselbe Kasten mit denselben zwei
    Knoepfen — es ist ja auch dieselbe Entscheidung. */
-#v-pkask{ padding-top:0 }
+#v-pkask, #v-zugang{ padding-top:0 }
 .fid{ display:flex; flex-direction:column;
   min-height:100vh; min-height:100svh;
   padding:calc(env(safe-area-inset-top) + 16px) 4px calc(env(safe-area-inset-bottom) + 14px);
@@ -5664,6 +5664,10 @@ section#v-onboard.on > #ob-nav{margin-top:auto}
 .fid-h{ font-family:var(--font-dis); font-weight:400; letter-spacing:-.03em;
   font-size:clamp(26px,7.2vw,34px); line-height:1.08; margin:0 }
 .fid-t{ margin:0; font-size:13.5px; line-height:1.5; color:var(--tx-3) }
+/* Einladungscode: dieselbe Frage-Ansicht mit einem Feld in der Mitte. */
+.zg-feld{ width:min(300px,100%); margin-top:6px }
+.zg-feld input{ text-align:center; font-size:21px; letter-spacing:.14em; text-transform:uppercase }
+.zg-feld label{ left:0; right:0; text-align:center; transform-origin:50% 0 }
 
 /* ─── Blatt: E-Mail und Code ─────────────────────────────────────
    Legt sich ueber den Einstieg statt ihn zu ersetzen. Man ist nicht
@@ -6532,6 +6536,29 @@ body.blattoffen #lg-start{ transform:scale(.93); opacity:.5 }
         <div class="einbox">
           <button class="einb prim" id="pk-ask-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.6V6.4A2.4 2.4 0 0 1 6.4 4h2.2M15.4 4h2.2A2.4 2.4 0 0 1 20 6.4v2.2M20 15.4v2.2a2.4 2.4 0 0 1-2.4 2.4h-2.2M8.6 20H6.4A2.4 2.4 0 0 1 4 17.6v-2.2"/><path d="M9 10.2v1.6M15 10.2v1.6M12 10v3.6l-1.2.7"/><path d="M9.3 16.1a4.2 4.2 0 0 0 5.4 0"/></svg>Einrichten</button>
           <button class="einb zweit" id="pk-ask-skip">Später</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────── EINLADUNGSCODE ───────────
+         Nur fuer neue Konten, einmal, vor dem Funnel. Seit 25.12.2026:
+         vorher kam jede Mailadresse von selbst ins Team. Geprueft wird in
+         der Datenbank (firma_beitreten) — diese Seite fragt nur. -->
+    <section class="view" id="v-zugang">
+      <div class="fid">
+        <div class="fid-mitte">
+          <span class="fid-zeichen" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2 20 3.5M16.5 7l3 3M13.8 9.7l2 2"/></svg></span>
+          <h1 class="fid-h">Dein Einladungscode</h1>
+          <p class="fid-t">Du bekommst ihn von deinem Team. MOJI fragt nur dieses eine Mal.</p>
+          <div class="field zg-feld" id="f-zugang">
+            <input id="zg-code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="9" placeholder=" ">
+            <label for="zg-code">Code, z. B. ABCD-2345</label>
+          </div>
+          <p class="ein-err" id="zg-err" role="alert"></p>
+        </div>
+        <div class="einbox">
+          <button class="einb prim" id="zg-go" disabled>Weiter</button>
+          <button class="einb zweit" id="zg-out">Abmelden</button>
         </div>
       </div>
     </section>
@@ -7638,7 +7665,7 @@ function toast(msg, bleib){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-01-1200';
+const APP_STAND = '2026-12-25-1600';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -9688,7 +9715,7 @@ function go(id){
      ganzen Flaeche — sie bringen ihre eigene Kopfzeile mit. Und ein offenes Blatt der Anmeldung darf
      nirgends stehenbleiben: es liegt fest ueber allem. */
   document.body.classList.toggle('nobar',
-    id === 'v-onboard' || id === 'v-zeitassi' || id === 'v-pkask' || id === 'v-hours'
+    id === 'v-onboard' || id === 'v-zugang' || id === 'v-zeitassi' || id === 'v-pkask' || id === 'v-hours'
     || id === 'v-firma' || (id === 'v-login' && CLOUD_ON));
   if(id !== 'v-login'){
     try{ blattAllesZu(); }catch(e){}
@@ -9704,7 +9731,7 @@ function go(id){
      im Profilmenue. Nur der Einstieg kennt sie nicht: dort gibt es
      noch kein Profil, zu dem sie fuehren koennte, und der Assistent
      hat seine eigene Fuehrung unten. */
-  const OHNE_LEISTE = ['v-login','v-onboard','v-zeitassi','v-pkask','v-erinask'];
+  const OHNE_LEISTE = ['v-login','v-onboard','v-zugang','v-zeitassi','v-pkask','v-erinask'];
   $('#tabbar').style.display = (ME && OHNE_LEISTE.indexOf(id) < 0) ? 'grid' : 'none';
   /* Wer die Dienstzeiten verlaesst, auf welchem Weg auch immer, bekommt
      die Leiste zurueck (siehe hrSchloss). */
@@ -18853,6 +18880,91 @@ function bootLocal(){
   else { obInit(); go('v-onboard'); }
 }
 
+/* Noch kein Datensatz in der Cloud: ein lokales Profil uebernehmen oder
+   den Funnel beginnen. */
+async function neuBeginnen(offline, frisch){
+  /* Erstes Anmelden: liegt hier noch ein lokales Profil, wandert es mit hoch */
+  const local = DB.profiles[0];
+  if(local){
+    ME = normalize(JSON.parse(JSON.stringify(local)));
+    cloudQueue();
+    toast('Deine Daten sind jetzt gesichert');
+    /* Erst der Passkey, dann die Erinnerung — beide nur, wenn offen.
+       Das lokale Profil kennt die Frage nach der Erinnerung noch nicht,
+       jetzt gibt es erstmals eine Adresse dafür. */
+    await askPasskey(() => askErinnerung(() => appBetreten(frisch)));
+    return;
+  }
+  /* Kein Datensatz UND keine Verbindung: das kann auch eine Person mit
+     vollen Aufzeichnungen sein, die MOJI gerade nicht laden kann. Hier darf
+     kein neuer Funnel starten — sein Abschluss würde den echten Datensatz
+     überschreiben. Also lieber warten lassen. */
+  if(offline){ setSync('offline'); go('v-wait'); return; }
+  setSync('ok');
+  /* Direkt in den Funnel. Der Passkey wird dort als Schalter gefragt,
+     zusammen mit der Erinnerung — eine eigene Seite davor war ein
+     Zwischenhalt, den niemand gebraucht hat. */
+  obInit(); go('v-onboard');
+  return;
+}
+
+/* ─── Einladungscode ───────────────────────────────────────────────
+   Wer zum Team gehoert, steht in der Datenbank (Tabelle zugang). Ohne
+   Eintrag laesst sie weder ein Profil anlegen noch das Team sehen — die
+   Seite hier ist nur die Frage dazu, nicht das Schloss. */
+async function zugangDa(){
+  const r = await sb.rpc('meine_firma');
+  if(r.error) throw r.error;
+  return !!r.data;
+}
+let NACH_ZUGANG = null, _zgLaeuft = false;
+function askZugang(weiter){
+  NACH_ZUGANG = weiter;
+  $('#zg-code').value = '';
+  $('#f-zugang').classList.remove('filled');
+  $('#zg-go').disabled = true;
+  fehlerZeile($('#zg-err'), '');
+  go('v-zugang');
+}
+const zgRein = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+async function zugangPruefen(){
+  const code = zgRein($('#zg-code').value);
+  if(code.length < 8 || _zgLaeuft) return;
+  _zgLaeuft = true;
+  const btn = $('#zg-go'); btn.disabled = true;
+  fehlerZeile($('#zg-err'), '');
+  let wort = null;
+  try{
+    const r = await sb.rpc('firma_beitreten', { code: code });
+    if(r.error) throw r.error;
+    wort = r.data;
+  }catch(e){ console.warn('[MOJI] Einladungscode', e); }
+  _zgLaeuft = false;
+  if(wort === 'ok'){
+    const w = NACH_ZUGANG; NACH_ZUGANG = null;
+    if(w) w();
+    return;
+  }
+  btn.disabled = false;
+  fehlerZeile($('#zg-err'),
+      wort === 'falsch' ? 'Der Code stimmt nicht. Frag am besten kurz im Team nach.'
+    : wort === 'zu_oft' ? 'Zu viele Versuche. In einer Stunde geht es wieder.'
+    : 'Das liess sich gerade nicht prüfen. Bitte versuche es gleich noch einmal.');
+}
+$('#zg-code').addEventListener('input', e => {
+  const v = zgRein(e.target.value);
+  e.target.value = v.length > 4 ? v.slice(0, 4) + '-' + v.slice(4) : v;
+  $('#f-zugang').classList.toggle('filled', !!v);
+  $('#zg-go').disabled = v.length < 8 || _zgLaeuft;
+  fehlerZeile($('#zg-err'), '');
+});
+$('#zg-code').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); zugangPruefen(); } });
+$('#zg-go').addEventListener('click', zugangPruefen);
+$('#zg-out').addEventListener('click', async () => {
+  try{ if(sb) await sb.auth.signOut(); }catch(e){}
+  location.reload();
+});
+
 /* frisch === true heißt: hier hat sich gerade jemand angemeldet — Passkey
    oder Code. Nur dann wird begrüßt. Eine bloß wiederhergestellte Sitzung
    beim Öffnen der App bekommt keine zweite Animation nach dem Vorspann. */
@@ -18899,28 +19011,16 @@ async function afterLogin(session, frisch){
   else if(cached && rec && (cached.updated || 0) > (rec.updated || 0)){ rec = cached; push = true; }
 
   if(!rec){
-    /* Erstes Anmelden: liegt hier noch ein lokales Profil, wandert es mit hoch */
-    const local = DB.profiles[0];
-    if(local){
-      ME = normalize(JSON.parse(JSON.stringify(local)));
-      cloudQueue();
-      toast('Deine Daten sind jetzt gesichert');
-      /* Erst der Passkey, dann die Erinnerung — beide nur, wenn offen.
-         Das lokale Profil kennt die Frage nach der Erinnerung noch nicht,
-         jetzt gibt es erstmals eine Adresse dafür. */
-      await askPasskey(() => askErinnerung(() => appBetreten(frisch)));
-      return;
+    /* Ein neues Konto — oder eines, das gerade nicht zu laden ist. Nur wenn
+       die Cloud da ist, laesst sich beides unterscheiden: dann braucht es
+       den Einladungscode, einmal, bevor irgendetwas angelegt wird. */
+    if(!offline){
+      let da = false;
+      try{ da = await zugangDa(); }
+      catch(e){ console.warn('[MOJI] Zugang', e); setSync('offline'); go('v-wait'); return; }
+      if(!da){ setSync('ok'); askZugang(() => neuBeginnen(offline, frisch)); return; }
     }
-    /* Kein Datensatz UND keine Verbindung: das kann auch eine Person mit
-       vollen Aufzeichnungen sein, die MOJI gerade nicht laden kann. Hier darf
-       kein neuer Funnel starten — sein Abschluss würde den echten Datensatz
-       überschreiben. Also lieber warten lassen. */
-    if(offline){ setSync('offline'); go('v-wait'); return; }
-    setSync('ok');
-    /* Direkt in den Funnel. Der Passkey wird dort als Schalter gefragt,
-       zusammen mit der Erinnerung — eine eigene Seite davor war ein
-       Zwischenhalt, den niemand gebraucht hat. */
-    obInit(); go('v-onboard');
+    await neuBeginnen(offline, frisch);
     return;
   }
 

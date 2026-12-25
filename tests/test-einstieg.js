@@ -776,6 +776,20 @@ roh('Eine aeltere Schleife tritt ab, wenn die Buehne wechselt',
 roh('Der Schalter am Rechner schaltet wie der am Einstieg',
     /\$\('#dg-fassung'\)\.addEventListener\('click', \(\) => \{\s*try\{ erscheinungUmschalten\(\); \}/.test(HTML));
 
+/* ── Einladungscode in der Datenbank (seit 25.12.2026) ──
+   Das Schloss sitzt in der Migration, nicht in der App. */
+const ein = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261225160000_einladungscode.sql'), 'utf8');
+roh('Der Code selbst steht nirgends im Repo — es ist oeffentlich',
+    /gen_random_bytes\(8\)/.test(ein) && !/insert into public\.firmen[^;]*'[A-HJ-NP-Z2-9]{8}'/.test(ein));
+roh('Codes und Zugang sind von aussen nicht lesbar',
+    ein.includes('revoke all on public.firmen, public.zugang, public.zugang_versuche from anon, authenticated;'));
+roh('Ohne Zugang kein Datensatz', /create policy "eigene Zeile anlegen"[\s\S]*?meine_firma\(\) is not null\);/.test(ein));
+roh('Ohne Zugang keine Zeile in der Namensliste',
+    (ein.match(/with check \(user_id = auth\.uid\(\) and firma = public\.meine_firma\(\)\);/g) || []).length === 2);
+roh('Der Ausloeser macht niemanden mehr zum Mitglied', /if f is null then\s*\n\s*return new;/.test(ein));
+roh('Zehn falsche Codes, dann eine Stunde Pause', /interval '1 hour'\) >= 10 then\s*\n\s*return 'zu_oft';/.test(ein));
+roh('Wer schon dabei ist, bleibt dabei', ein.includes('jemand Bestehendes haette keinen Zugang mehr'));
+
 let schlecht = 0;
 console.log('');
 E.forEach(e => {

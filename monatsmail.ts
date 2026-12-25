@@ -20,9 +20,10 @@
    Automatisch vorhanden:
      SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
      Achtung: SUPABASE_SERVICE_ROLE_KEY enthaelt inzwischen den
-     neuen sb_secret-Schluessel (41 Zeichen), nicht den Legacy-JWT
-     (219 Zeichen), den der Zeitplan mitschickt. Deshalb prueft
-     darfRein() beide Formen.
+     neuen sb_secret-Schluessel. Der alte service_role-JWT wird
+     nirgends mehr gebraucht.
+   Aufrufen darf nur, wer das Kennwort monatsmail_aufruf aus dem
+   Vault mitschickt — siehe Deno.serve unten.
    ══════════════════════════════════════════════════════════════ */
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -311,44 +312,36 @@ async function sendeMitGeduld(key: string, inhalt: unknown): Promise<Response> {
 
 Deno.serve(async (req) => {
   /* ── Wer darf die Funktion aufrufen? ───────────────────────────
-     Am Gateway ist "Verify JWT with legacy secret" eingeschaltet,
-     die Signatur ist also schon geprueft, wenn wir hier ankommen.
-     Der anon-Schluessel steht aber offen in index.html — deshalb
-     muss zusaetzlich die Rolle stimmen.
+     Nur, wer das Kennwort aus dem Vault mitschickt (Kopfzeile
+     x-moji-lauf). Die Datenbank hat es selbst gewuerfelt, der Zeitplan
+     liest es dort bei jedem Lauf. Es kann nur diese Funktion anstossen.
 
-     Zwei erlaubte Formen:
-       a) der Schluessel aus SUPABASE_SERVICE_ROLE_KEY (neues
-          sb_secret-Format, direkter Vergleich)
-       b) der Legacy-JWT mit role = service_role
-
-     WICHTIG: "Verify JWT with legacy secret" muss eingeschaltet
-     bleiben. Ohne die Signaturpruefung am Gateway koennte sonst
-     jeder ein JWT mit role=service_role zusammenbasteln.
+     Bis 25.12.2026 kam hier der Dienstschluessel der ganzen Datenbank
+     an — er stand dafuer im Klartext im Zeitplan. "Verify JWT" am
+     Gateway ist seither aus (supabase/config.toml): der Aufruf traegt
+     kein JWT mehr, geprueft wird hier.
      ─────────────────────────────────────────────────────────── */
   const dienst = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
   if(!dienst){
     return new Response('SUPABASE_SERVICE_ROLE_KEY nicht verfuegbar', { status: 500 });
   }
-
-  const mitgebracht = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
-
-  function darfRein(t: string): boolean {
-    if(!t) return false;
-    if(t === dienst) return true;                 /* a) */
-    const teile = t.split('.');                   /* b) */
-    if(teile.length !== 3) return false;
-    try{
-      const roh = teile[1].replace(/-/g, '+').replace(/_/g, '/');
-      const p = JSON.parse(atob(roh + '='.repeat((4 - roh.length % 4) % 4)));
-      return p.role === 'service_role';
-    }catch(_e){ return false; }
-  }
-
-  if(!darfRein(mitgebracht)){
-    return new Response('nein', { status: 401 });
-  }
+  const geheim = req.headers.get('x-moji-lauf') || '';
+  /* Was nicht einmal die Form hat, kostet keine Abfrage. */
+  if(!/^[0-9a-f]{64}$/.test(geheim)) return new Response('nein', { status: 401 });
 
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, dienst);
+  const { data: darf, error: darfFehler } = await sb.rpc('monatsmail_darf', { geheim });
+  if(darfFehler){
+    console.error('[monatsmail] Kennwort nicht pruefbar', darfFehler.message);
+    return new Response('Pruefung nicht moeglich', { status: 500 });
+  }
+  if(darf !== true) return new Response('nein', { status: 401 });
+
+  /* Probelauf: { "probe": true } geht alles durch und zaehlt, verschickt
+     aber nichts und schreibt nichts ins Protokoll. */
+  const auftrag: any = await req.json().catch(() => ({}));
+  const probe = !!auftrag && auftrag.probe === true;
+
   const key = Deno.env.get('RESEND_API_KEY');
   const von = Deno.env.get('MAIL_VON') || 'MOJI <no-reply@moji-app.at>';
   const antwortAn = Deno.env.get('MAIL_ANTWORT') || 'maru.arbeitszeiten@gmail.com';
@@ -369,6 +362,7 @@ Deno.serve(async (req) => {
   if(error) return new Response(error.message, { status: 500 });
 
   const bericht = { gesendet: 0, rueckblick: 0, uebersprungen: 0, vertagt: 0, fehler: [] as string[] };
+  let wuerdeSenden = 0;
   let zuletzt = 0;
   const schluss = Date.now() + ZEIT_MS;
 
@@ -410,6 +404,7 @@ Deno.serve(async (req) => {
     const vorname = (p.vorname || '').trim() || 'du';
     const tee = wartendFuer(r.user_id, teeReihen || [], person);
 
+    if(probe){ wuerdeSenden++; continue; }
     if(Date.now() > schluss){ bericht.vertagt++; continue; }
     /* Abstand zur vorigen Mail — auch nach einem Fehler. */
     const seit = Date.now() - zuletzt;
@@ -443,6 +438,10 @@ Deno.serve(async (req) => {
     }
   }
 
-  return new Response(JSON.stringify({ monat, lauf, ...bericht }, null, 2),
+  /* Beim Probelauf dazu, mit welcher Art Schluessel die Funktion selbst
+     arbeitet — den alten darf man erst abschalten, wenn hier "neu" steht. */
+  const zurProbe = probe
+    ? { probe: true, wuerdeSenden, schluessel: dienst.startsWith('sb_secret_') ? 'neu' : 'alt' } : {};
+  return new Response(JSON.stringify({ monat, lauf, ...bericht, ...zurProbe }, null, 2),
     { headers: { 'Content-Type': 'application/json' } });
 });

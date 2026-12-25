@@ -25,20 +25,23 @@ create extension if not exists pg_net   with schema extensions;
 select cron.unschedule('moji-monatsmail')
 where exists (select 1 from cron.job where jobname = 'moji-monatsmail');
 
--- 4 · Am Ersten jedes Monats um 07:10 Wien (= 05:10 UTC im Sommer)
---     Vor dem Ausführen nur noch SERVICE_ROLE_KEY ersetzen:
---       Settings → API → service_role (der geheime Schlüssel).
---     Die Projektadresse ist schon eingesetzt.
+-- 4 · Am Ersten jedes Monats, drei Läufe (05:10, 06:10, 08:10 UTC).
+--     Hier wird kein Schlüssel eingesetzt: das Kennwort würfelt die
+--     Migration 20261225140000_monatsmail_geheimnis.sql in den Vault,
+--     der Zeitplan liest es dort bei jedem Lauf. Sie muss vorher
+--     eingespielt sein.
 select cron.schedule(
   'moji-monatsmail',
-  '10 5 1 * *',
+  '10 5,6,8 1 * *',
   $$
   select net.http_post(
     url     := 'https://kzduwbmiytusvlbotrrr.supabase.co/functions/v1/monatsmail',
     headers := jsonb_build_object(
-                 'Content-Type',  'application/json',
-                 'Authorization', 'Bearer SERVICE_ROLE_KEY'),
-    body    := '{}'::jsonb
+                 'Content-Type', 'application/json',
+                 'x-moji-lauf',  (select decrypted_secret from vault.decrypted_secrets
+                                   where name = 'monatsmail_aufruf')),
+    body    := '{}'::jsonb,
+    timeout_milliseconds := 120000
   );
   $$
 );

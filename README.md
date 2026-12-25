@@ -389,6 +389,11 @@ Die einmaligen Nachfragen `#v-pkask` und `#v-erinask` gibt es weiterhin — sie 
 **bestehenden** Profilen, die den Funnel nie gesehen haben (→ Abschnitt 15.7). Neue Profile
 beantworten beides mit den Schaltern in Schritt 3.
 
+Vor dem Funnel steht seit 25. Dezember 2026 einmal `#v-zugang`: der **Einladungscode** des Teams
+(→ [Abschnitt 16](#16--mitarbeiter-aufnehmen-und-konten-verwalten)). Gefragt werden nur neue
+Konten. Auch ein auf dem Gerät angelegtes Profil wandert erst nach dem Code in die Cloud. Lässt
+sich der Zugang gerade nicht prüfen, wartet MOJI (`#v-wait`), statt etwas anzulegen.
+
 `#v-pkask` trägt seit 14. September 2026 dieselbe Bauform wie der Einstieg: die ganze Fläche
 ohne Kopfleiste, in der Mitte Zeichen, Überschrift **Face ID jetzt einrichten** und eine Zeile,
 unten der Kasten mit *Einrichten* und *Später*. Vorher standen dort Augenbraue, Fließtext, zwei
@@ -2709,6 +2714,10 @@ In einer Postgres-Datenbank bei **Supabase in Frankfurt**, eine Zeile pro Person
 **in der Datenbank** durch, dass jede Person ausschließlich ihre eigene Zeile sieht — auch wer
 den Quelltext liest und den öffentlichen Schlüssel kennt, kommt nicht an fremde Daten.
 
+Wer zum Team gehört, steht seit 25.12.2026 in einer eigenen Tabelle `zugang`. Hinein kommt nur,
+wer den **Einladungscode** kennt (→ [Abschnitt 16](#16--mitarbeiter-aufnehmen-und-konten-verwalten)).
+Ohne Eintrag dort lässt die Datenbank weder ein Profil anlegen noch die Teamliste lesen.
+
 Im Browser liegt zusätzlich ein Zwischenspeicher, damit die App offline weiterläuft. Oben rechts
 zeigt eine Anzeige den Stand: **Gesichert**, **Sichere …**, **Offline · wird nachgeholt** oder
 **Nicht gesichert**. Änderungen werden nach kurzer Ruhe gesammelt hochgeschrieben und beim
@@ -2857,6 +2866,9 @@ grant execute on function public.konto_loeschen() to authenticated;
 ```
 
 Diese Regeln sind der eigentliche Datenschutz. Sie greifen in der Datenbank, nicht in der App.
+
+Seit 25.12.2026 verlangt *eigene Zeile anlegen* zusätzlich einen Eintrag in `zugang`
+(`supabase/migrations/20261225160000_einladungscode.sql`).
 
 ### 11.3 Die zwei Werte in `index.html` *(erledigt)*
 
@@ -3096,9 +3108,10 @@ Geprüft in `tests/test-mail.js` (6b, 8, 9).
 ### 15.3 Funktion veröffentlichen *(erledigt)*
 
 Läuft als `monatsmail` unter
-`https://kzduwbmiytusvlbotrrr.supabase.co/functions/v1/monatsmail`, *Verify JWT with legacy
-secret* eingeschaltet. Zusätzlich prüft die Funktion selbst, ob der Aufruf den
-`service_role`-Schlüssel mitbringt — der öffentliche anon-Schlüssel genügt nicht.
+`https://kzduwbmiytusvlbotrrr.supabase.co/functions/v1/monatsmail`. Das Gateway verlangt kein
+JWT (`verify_jwt = false`); die Funktion prüft selbst, ob der Aufruf das Kennwort aus dem Vault
+in der Kopfzeile `x-moji-lauf` mitbringt. Alles andere bekommt `401 nein`, auch der
+öffentliche Schlüssel und der Dienstschlüssel.
 
 Neu veröffentlichen im **Dashboard**: **Edge Functions** → `monatsmail` → **Code** → Inhalt von
 `monatsmail.ts` einfügen → **Deploy updates**.
@@ -3106,35 +3119,31 @@ Neu veröffentlichen im **Dashboard**: **Edge Functions** → `monatsmail` → *
 Oder auf dem Rechner mit der CLI:
 
 ```bash
-mkdir -p supabase/functions/monatsmail
-cp monatsmail.ts supabase/functions/monatsmail/index.ts
-npx supabase login
-npx supabase link --project-ref PROJEKT_REF
-npx supabase functions deploy monatsmail
+bash monatsmail-deploy.sh
 ```
 
 ### 15.4 Tabelle und Zeitplan *(erledigt)*
 
 Tabelle `mail_log`, `pg_cron`, `pg_net` und der Zeitplan `moji-monatsmail` sind angelegt und
-aktiv. Der Plan steht auf `10 5 1 * *` — am Ersten um 05:10 UTC, im Sommer 07:10 Wiener Zeit.
-Im Winter wird es 06:10; falls das stören sollte, zweimal im Jahr die Stunde anpassen.
+aktiv. Der Plan steht auf `10 5,6,8 1 * *`: am Ersten um 05:10, 06:10 und 08:10 UTC. Die
+späteren Läufe holen nach, was beim ersten nicht hinausging; doppelt schickt keiner.
 
-Neu aufsetzen ginge über `monatsmail.sql`; darin ist nur `SERVICE_ROLE_KEY` zu ersetzen.
+Neu aufsetzen ginge über `monatsmail.sql`, nach der Migration
+`20261225140000_monatsmail_geheimnis.sql`. Einen Schlüssel einzusetzen gibt es nicht mehr.
 
-> **Der Schlüssel im Zeitplan ist der *legacy* `service_role`-JWT**
-> (Settings → API Keys → *Legacy anon, service_role API keys*), nicht `sb_secret_…`.
-> Er steht im Klartext in `cron.job.command` — dort kommt nur die `postgres`-Rolle hin.
+**Das Kennwort `monatsmail_aufruf`** hat die Datenbank am 25.12.2026 selbst gewürfelt und in
+den Supabase-Vault gelegt. Der Zeitplan liest es dort bei jedem Lauf, die Funktion lässt es von
+`monatsmail_darf()` prüfen. Niemand muss es kennen; es kann nur diese Mails anstoßen. Neu würfeln:
 
-**Diese zwei Einstellungen müssen bleiben, sonst steht die Automatik:**
+```sql
+select vault.update_secret(
+  (select id from vault.secrets where name = 'monatsmail_aufruf'),
+  encode(extensions.gen_random_bytes(32), 'hex'));
+```
 
-- Function `monatsmail` → Settings → **Verify JWT with legacy secret** bleibt **an**.
-  Sie prüft die Signatur; die Funktion prüft danach nur noch die Rolle.
-- Settings → API Keys → **„Disable JWT-based API keys" nicht drücken.**
-
-**Stolperstein, den wir hatten:** in der Umgebung der Edge Function liefert
-`SUPABASE_SERVICE_ROLE_KEY` inzwischen den **neuen** `sb_secret`-Schlüssel (41 Zeichen), der
-Zeitplan schickt aber den **Legacy-JWT** (219 Zeichen). Ein direkter Vergleich schlug deshalb
-mit `401 nein` fehl. `darfRein()` in `monatsmail.ts` akzeptiert jetzt beide Formen.
+Bis dahin trug der Zeitplan den *legacy* `service_role`-JWT im Klartext, und jeder Lauf schrieb
+ihn noch einmal ins Protokoll. Beides ist bereinigt. Die alten JWT-Schlüssel braucht seither
+nichts mehr: die App benutzt den `sb_publishable`-, die Funktion den `sb_secret`-Schlüssel.
 
 ### 15.5 Vorher einmal trocken prüfen
 
@@ -3147,16 +3156,30 @@ where r.data->>'mailOk' = 'true'
   and not (r.data->'exp' ? '2026-6');   -- 2026-6 = Juli 2026, Monat ab 0 gezählt
 ```
 
-Danach die Funktion einmal von Hand anstoßen (**Edge Functions** → `monatsmail` → **Test**,
-Header `Authorization: Bearer <service_role>`). Sie antwortet mit
-`{ monat, lauf, gesendet, uebersprungen, fehler }`. Ein zweiter Aufruf im selben Monat schickt
-nichts mehr — dafür ist `mail_log` da.
+**Probelauf ohne Versand** (seit 25.12.2026), im SQL Editor:
+
+```sql
+select net.http_post(
+  url     := 'https://kzduwbmiytusvlbotrrr.supabase.co/functions/v1/monatsmail',
+  headers := jsonb_build_object('Content-Type', 'application/json',
+               'x-moji-lauf', (select decrypted_secret from vault.decrypted_secrets
+                                where name = 'monatsmail_aufruf')),
+  body    := '{"probe": true}'::jsonb,
+  timeout_milliseconds := 60000);
+-- ein paar Sekunden später:
+select status_code, content from net._http_response order by id desc limit 1;
+```
+
+Er geht alle Profile durch, verschickt nichts und schreibt nichts ins `mail_log`. Im Bericht
+steht `wuerdeSenden` und ob die Funktion mit dem neuen Schlüssel arbeitet (`schluessel: neu`).
+**Ohne `probe` gehen echte Mails hinaus.** Ein zweiter Aufruf im selben Monat schickt nichts
+mehr — dafür ist `mail_log` da.
 
 **Antworten der Funktion beim Prüfen:**
 
 | Antwort | Bedeutung |
 |---|---|
-| `401 nein` | Aufruf ohne `service_role`-Rolle — Sperre greift, Code läuft |
+| `401 nein` | Aufruf ohne das Kennwort aus dem Vault — Sperre greift, Code läuft |
 | `500 SUPABASE_SERVICE_ROLE_KEY nicht verfuegbar` | Dienstschlüssel fehlt in der Umgebung |
 | `500 RESEND_API_KEY fehlt` | Secret nicht gesetzt |
 | `200` mit Bericht | alles in Ordnung |
@@ -3219,14 +3242,25 @@ Voreinstellung für neue Konten ist **aus** — es gilt nur, was ausdrücklich a
 
 ## 16 · Mitarbeiter aufnehmen und Konten verwalten
 
-Es braucht keine Einladung. Jede Person tippt ihre Adresse in die App, bekommt Link und Code,
-und beim ersten Mal läuft danach der Funnel. Wer sich angemeldet hat, erscheint unter
-**Authentication** → **Users**.
+**Seit 25.12.2026 braucht es einen Einladungscode** (Marcos Wahl). Jede Person tippt ihre
+Adresse in die App, bekommt Link und Code per Mail, und beim allerersten Mal fragt MOJI nach dem
+Einladungscode des Teams. Danach läuft der Funnel. Bestehende Profile werden nie gefragt.
 
-**Wenn du zusperren willst:** sag Bescheid, dann kommt eine Liste erlaubter Adressen hinein —
-dann nur `@miller.at` oder ausdrücklich freigegebene Personen. Ohne Schranke könnte theoretisch
-jeder mit der Adresse der Seite ein Konto anlegen; er sähe nur seine eigenen leeren Daten,
-aber sauberer ist eine Schranke.
+**Code ansehen oder ändern:** Supabase → **Table Editor** → `firmen` → Spalte `code`. Acht
+Zeichen, Großbuchstaben und Ziffern ohne I, O, 0 und 1. Ein neuer Code gilt sofort; wer schon
+dabei ist, bleibt dabei. Der Code steht nicht im Repo — das ist öffentlich.
+
+| Tabelle | Wozu |
+|---|---|
+| `firmen` | je Firma ein Einladungscode |
+| `zugang` | wer zu welcher Firma gehört; die einzige Quelle für `meine_firma()` |
+| `zugang_versuche` | falsche Codes; nach zehn in einer Stunde ist eine Stunde Pause |
+
+Alle drei sind von außen nicht lesbar. Hinein führt nur `firma_beitreten(code)`. Vorher wurde
+jedes neue Konto von selbst Mitglied und sah Vornamen, Filialen und „zuletzt online“ aller.
+
+**Jemand verlässt das Team:** die Zeilen der Person in `zugang` und `mitglieder` löschen. Sie
+sieht dann das Team nicht mehr, ihre eigenen Aufzeichnungen aber weiterhin.
 
 **Konten löschen:** **Authentication** → **Users** → Zeile → *Delete user*. Alle Fremdschlüssel
 auf `auth.users` stehen auf `cascade`, Profil und Passkeys gehen also mit. Vorher prüfen:
@@ -3327,10 +3361,19 @@ Die einmalige Frage nach der Monats-Erinnerung ist gebaut und seit 13. September
 Mal öffnen. Mit der Abfrage aus 15.5 lässt sich zählen, wer inzwischen zugestimmt hat — erst
 danach ist der Punkt wirklich erledigt.
 
-**2 · Schlüssel erneuern.** Alle früher einmal offen gezeigten Schlüssel gehören getauscht,
-insbesondere der Supabase-`service_role` und das Gmail-App-Passwort, das inzwischen nicht mehr
-gebraucht wird. Beim `service_role` daran denken: er steht auch im Zeitplan `moji-monatsmail`
-im Klartext (→ Abschnitt 15.4), muss dort also mitgetauscht werden — sonst steht die Automatik.
+**2 · Die alten Schlüssel in Supabase abschalten.** Der *legacy* `service_role`-Schlüssel wurde
+früher einmal offen gezeigt. Seit 25.12.2026 braucht ihn nichts mehr (→ Abschnitt 15.4). Zuerst
+einen Probelauf machen (→ Abschnitt 15.5): er muss `schluessel: neu` melden. Dann im Dashboard:
+
+1. *Settings → API Keys → Legacy API keys*: `anon` und `service_role` deaktivieren
+2. *Settings → JWT signing keys*: unter *Previously used* das *Legacy JWT secret* widerrufen
+   (*Revoke*). Erst damit ist ein früher kopierter Schlüssel wirklich wertlos
+
+Beides lässt sich im Dashboard zurücknehmen. Abgemeldet wird niemand: die Anmeldungen sind mit
+dem neuen Schlüssel (ES256) unterschrieben.
+
+Danach die App einmal öffnen und den Probelauf wiederholen. Das Gmail-App-Passwort wird
+ebenfalls nicht mehr gebraucht und gehört gelöscht.
 
 **3 · Aufräumen in Resend.** Die zwei alten Schlüssel **„MARU SMTP"** und
 **„MARU Anmeldemails"** löschen — sie hängen an `studiomaru.at` und funktionieren nicht mehr.

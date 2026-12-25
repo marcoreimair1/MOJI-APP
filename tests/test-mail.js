@@ -301,7 +301,47 @@ ok('Rueckblick einmal je Konto und Jahr', mon.includes(".eq('user_id', r.user_id
 ok('Erst nach dem Versand ins Protokoll, beide Arten',
    /if\(!antwort\.ok\) throw new Error[^\n]*\n\s*if\(erinnern\) await sb\.from\('mail_log'\)\.insert/.test(mon));
 ok('Nicht zweimal im Monat', mon.includes(".eq('user_id', r.user_id).eq('lauf', lauf).maybeSingle();"));
-ok('Die Rolle wird weiter geprueft', mon.includes("return p.role === 'service_role';"));
+
+/* ── 9b · Wer darf die Funktion anstossen? (seit 25.12.2026) ──
+   Nicht mehr der Dienstschluessel der ganzen Datenbank, sondern ein
+   Kennwort aus dem Vault, das nur diese Funktion kennt. Hier laeuft die
+   ganze Funktion gegen eine nachgebaute Datenbank — ohne Netz. */
+const geh = lies('supabase/migrations/20261225140000_monatsmail_geheimnis.sql');
+ok('Das Kennwort wuerfelt die Datenbank selbst', geh.includes("encode(extensions.gen_random_bytes(32), 'hex')"));
+ok('Die Pruefung ist von aussen nicht aufrufbar',
+   geh.includes('revoke all on function public.monatsmail_darf(text) from public, anon, authenticated;'));
+ok('Der alte Schluessel verschwindet auch aus den Protokollen', geh.includes('update cron.job_run_details'));
+ok('Nirgends steht mehr ein Platz fuer den Dienstschluessel', ![geh, lies('monatsmail.sql')].some(s => s.includes('SERVICE_ROLE_KEY')));
+ok('Kein JWT wird mehr anerkannt', !mon.includes('atob(') && !mon.includes("p.role === 'service_role'"));
+ok('Das Gateway verlangt keines mehr', /\[functions\.monatsmail\][\s\S]*verify_jwt = false/.test(lies('supabase/config.toml')));
+async function zugangPruefen(){
+  const GUT = 'a'.repeat(64), ALT = 'x.' + Buffer.from('{"role":"service_role"}').toString('base64') + '.y';
+  const NETZ2 = { mails: 0, log: 0 };
+  let ruf;
+  try{
+    const js = require('node:module').stripTypeScriptTypes(mon.replace(/^import \{ createClient \}.*$/m, ''));
+    const reihen = [{ user_id: 'A', data: { vorname: 'Ann', mailOk: true, exp: {} } }, { user_id: 'B', data: { vorname: 'Ben', mailOk: false } }];
+    const cc = () => ({
+      rpc: async (n, a) => ({ data: n === 'monatsmail_darf' && a.geheim === GUT, error: null }),
+      from: t => { const k = { select: () => k, eq: () => k, maybeSingle: async () => ({ data: null }),
+        insert: async () => { NETZ2.log++; return {}; }, then: f => f({ data: t === 'records' ? reihen : [], error: null }) }; return k; },
+      auth: { admin: { getUserById: async id => ({ data: { user: { email: id + '@test.invalid' } } }) } } });
+    const deno = { env: { get: k => ({ SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_test', SUPABASE_URL: 'http://x', RESEND_API_KEY: 'y' })[k] }, serve: h => { ruf = h; } };
+    new Function('createClient', 'Deno', 'fetch', js)(cc, deno, async () => { NETZ2.mails++; return new Response('{}'); });
+  }catch(e){ ok('Die Funktion laesst sich nachbauen', false, e.message); return; }
+  const frag = (kopf, koerper) => ruf(new Request('http://x', { method: 'POST', headers: kopf, body: JSON.stringify(koerper || {}) }));
+  ok('Ohne Kennwort: nein', (await frag({})).status === 401);
+  ok('Mit falschem Kennwort: nein', (await frag({ 'x-moji-lauf': 'b'.repeat(64) })).status === 401);
+  ok('Mit dem alten Dienstschluessel: nein', (await frag({ authorization: 'Bearer ' + ALT })).status === 401);
+  ok('Auch nicht mit dem neuen im Kopf', (await frag({ authorization: 'Bearer sb_secret_test' })).status === 401);
+  ok('Bis dahin ging keine Mail hinaus', NETZ2.mails === 0);
+  const probe = await (await frag({ 'x-moji-lauf': GUT }, { probe: true })).json();
+  ok('Der Probelauf zaehlt nur', probe.probe === true && probe.wuerdeSenden >= 1 && probe.gesendet === 0
+     && NETZ2.mails === 0 && NETZ2.log === 0, JSON.stringify(probe));
+  ok('Und nennt die Art des Schluessels, nicht den Schluessel', probe.schluessel === 'neu' && !JSON.stringify(probe).includes('sb_secret'));
+  const echt = await (await frag({ 'x-moji-lauf': GUT })).json();
+  ok('Mit Kennwort geht die Erinnerung hinaus, nur an wer zugestimmt hat', echt.gesendet === 1 && NETZ2.mails >= 1, JSON.stringify(echt));
+}
 
 /* ── 10 · Die App schreibt mailStand bei jeder eigenen Wahl ── */
 const app = fs.readFileSync(APP, 'utf8');
@@ -311,7 +351,7 @@ ok('An allen vier Stellen, an denen man waehlt, und beim Anlegen',
 ok('normalize erfindet ihn nicht — sonst wuerde ein alter Stand als eigene Wahl gelten',
    !/function normalize\([\s\S]{0,4000}mailStand/.test(app));
 
-versandPruefen().then(ende);
+versandPruefen().then(zugangPruefen).then(ende);
 function ende(){
 let schlecht = 0;
 console.log('');
