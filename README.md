@@ -525,8 +525,8 @@ nur das Profilbild darüber zu sehen.
 
 Gezeichnet wird MOJI aus denselben Formen wie die Figur in der Registrierung (`mjBild()`,
 `spFigur()`), aber in Lagen: Leib, Gesicht und Kugel bewegen sich jede für sich. Dekodiert werden
-muss dafür nichts mehr. `LOGO_MOJI`, das freigestellte Bild, bleibt für Osterei und Profilmenü. Das App-Symbol mit Kachel (`LOGO_ICON`) steht weiterhin in der Datei, aber nur noch fürs PDF. Beide sind base64 im
-Quelltext: als Datei geladen kämen sie regelmäßig zu spät, `icon-512.png` allein wiegt 250 KB.
+muss dafür nichts mehr. `LOGO_MOJI`, das freigestellte Bild, bleibt für Osterei und Profilmenü. Es ist base64 im
+Quelltext: als Datei geladen käme es regelmäßig zu spät.
 
 **In voller Auflösung seit 14. September 2026: 385 × 315 statt 120 × 98.** Das alte Bild war für
 26 px im Menüband gemacht; im Vorspann auf 240 px gezogen war es matschig. Dieselbe Rechnung
@@ -1043,7 +1043,7 @@ Geprüft in `tests/test-dienstzeiten.js` (12) und `tests/test-einstieg.js` (11d,
   „unter 0,1 Tag".
 - *Vermerk-Spalte einzeilig:* erst kleiner (bis 5,8 pt), dann gekürzt mit „…" — der Stundenteil
   bleibt immer ganz. Vorher brach der Text um und schrieb in die nächste Tageszeile.
-- *Feiertag mit Arbeit:* „Mariä Empfängnis · 8,00 h · +6,00 h ZA" statt zweier unbenannter 8,00 h.
+- *Feiertag mit Arbeit:* „Mariä Empfängnis · ZA +6,00 h", rechts die 8,00 h des Feiertags, statt zweier unbenannter 8,00 h.
 - *Zeitausgleich:* Wird genau ein (eindeutiger) Block eingelöst, fällt er weg wie beim halben
   Urlaub, ohne Pause. Sonst bleiben die Plan-Zeiten, und die Zeile sagt „Zeiten laut Plan" (bzw.
   „Zeiten nicht erfasst" an einem Tag ohne Plan) — MOJI erfindet keine Uhrzeiten. Unter den Kacheln
@@ -2565,39 +2565,46 @@ Nachmittag, Pause, Arbeitsstunden und Vermerk, die getrennten Summen, dazu die U
 
 Sie muss **zwei Dinge zugleich** sein: eine Aufzeichnung nach § 26 AZG, die beim Dienstgeber
 und notfalls beim Arbeitsinspektorat besteht — und etwas, das man gern in der Hand hält.
-Deshalb bleibt jede Pflichtangabe, wo sie war, und die Gestaltung passiert daneben.
+Neu gezeichnet am **25. Dezember 2026** (`drawPage()`), in dieser Reihenfolge:
 
 | | |
 |---|---|
-| **Kopfband** (0–37 mm) | Leichter Verlauf von Hellblau nach fast Weiß. Links das App-Symbol, der Titel und *Aufzeichnung gemäß § 26 AZG*. Rechts die Einladung in MOJIs Schrift und der QR-Code auf einer weißen Karte |
-| **Vier Karten** (42–57) | Dienstnehmer/in, Geburtsdatum, Dienstgeber, Zeitraum — je mit einem Streifen in einem der fünf Wolkentöne |
-| **Tabelle** (ab 61,6) | Kein Kasten um alles. Eine Kopfpille in Lavendel, darunter Zeilen mit haarfeinen Trennern. Zeilen mit Eintrag im Pastellton ihrer Kategorie, die volle Farbe trägt ein Streifen an der Kante |
-| **Summen** | Karten mit farbigem Streifen oben; *Gesamt* in Violett |
-| **Unterschrift** (273) | Die auf dem Telefon **gezeichnete** Unterschrift, bis 58 mm breit und so hoch, wie das Blatt es hergibt (9–15 mm). Die Leiste darunter richtet sich nach ihr (46–68 mm). Darunter der Vermerk *Elektronisch unterschrieben in der MOJI App* |
+| **Kopf** (0–52 mm) | *Arbeitszeitaufzeichnung gemäß § 26 AZG* klein, der Monat groß in MOJIs Anzeigeschrift, darunter die vier Pflichtangaben. Rechts die Karte mit der Gesamtsumme, MOJI schaut über die Kante. Dahinter die Farbwolken der App, ganz blass |
+| **Woraus sich der Monat zusammensetzt** (58–76) | Ein Balken mit den Anteilen, darunter Stunden und Tage je Art. Oben, weil die Lohnverrechnung genau diese Zahlen braucht |
+| **Die Tage** (ab 84) | Tag, Zeitstrahl, Vormittag, Nachmittag, Pause, Stunden, Vermerk, angerechnete Stunden. Sonntage ohne Eintrag sind schmaler, am linken Rand hängt die Kalenderwoche |
+| **Summenzeile** | Jede Spalte lässt sich nachrechnen: *Stunden* ergibt die Arbeitszeit, *angerechnet* ergibt Gesamt minus Arbeitszeit |
+| **Unterschrift** (274,5) | Die auf dem Telefon **gezeichnete** Unterschrift, bis 58 mm breit und 9–16 mm hoch. Am Ende der Linie das Siegel, darunter Name und *elektronisch unterschrieben am … in der MOJI App* |
+| **Einladung** | Klein unten rechts, mit QR-Code. Bis dahin stand sie groß im Kopf |
 
-**Farbflächen nur in schmalen Bändern, nie ganzseitig.** Das Blatt wird gedruckt, und Toner
-kostet. Den Verlauf im Kopfband zeichnet `verlauf()` aus achtzig schmalen Streifen mit einer
-Zehntelmillimeter Überlappung — jsPDF kennt keine Verläufe, und auf Papier sind die Streifen
-nicht als Stufen zu erkennen. Davor lagen dort weiche Farbkreise; die waren als Feld gedacht,
-sahen aber als Kreise aus, und auf einer Arbeitsaufzeichnung wirkt das schnell wie ein Fleck.
+**Der Zeitstrahl zeigt, was als Zahl daneben steht**, er ersetzt nichts. Seine Grenzen kommen aus
+den Dienstzeiten des Monats, mindestens 8 bis 18 Uhr. An freien Tagen zeigt er den Plan in der
+Farbe der Abwesenheit: So sieht man, was ausgefallen ist.
 
-**Keine Legende mehr.** Vier Pastellchips erklärten unter der Tabelle, was Feiertag, Urlaub,
-Krankenstand und Eigener Text bedeuten. Jede Zeile mit Eintrag schreibt ihre Art aber ohnehin
-in die Vermerkspalte, direkt neben dasselbe Zeichen — die Chips erklärten etwas, das drei
-Zentimeter weiter oben schon dastand. Die gewonnenen sieben Millimeter gehen an die Tabelle.
+**Arbeit ist zart, Abwesenheit kräftig.** Farbe steht nur, wo sie etwas sagt, und nie ganzseitig —
+das Blatt wird gedruckt, und Toner kostet. In Graustufen bleibt beides auseinanderzuhalten, und
+jede Art steht zusätzlich als Zeichen und Wort im Vermerk.
 
-**Das App-Symbol ist freigestellt.** Die Vorlage `MOJI-APP-ICON.png` zeigt die Kachel auf einem
-violetten Seitenhintergrund. Ein Zuschnitt allein hilft nicht: die Kachel ist ein abgerundetes
-Quadrat, also bleibt in den vier Ecken Violett stehen — genau das war im PDF zu sehen.
-`LOGO_ICON` ist jetzt ein PNG mit Alpha. Getrennt wurde nicht über Helligkeit, sondern über
-**R minus G**, das Maß für „wie violett": der Grund liegt oben bei 55 und unten bei 32, die
-Kachel bei −2 bis 12. Über den Grünkanal allein ließ sich die Unterkante nicht finden, dort
-liegen Grund und Kachel zu nah beieinander.
+**Rechts stehen nur Stunden ohne Arbeit** (`pdfVermerk()`). Gesammelter Zeitausgleich ist
+gearbeitet und steht deshalb im Text (*Zeitausgleich +2,00 h*, am Feiertag *ZA +6,00 h*);
+eingelöster steht rechts. Nur so geht die Spalte auf.
 
-**Die Farben sind dieselben wie in der App.** `TYPES[x].pdf` ist die kräftige Farbe,
-`TYPES[x].pdfF` der Pastellton — beide aus `--c-urlaub` und `--c-urlaub-rgb-f` und so fort.
+**Eine Wochensumme gibt es nur für ganze Wochen.** Die halbe am Monatsrand trägt nur ihre Nummer,
+sonst läse man sie neben der des Nachbarmonats falsch.
+
+**Gekürzt wird nur der Vermerk**, nie die Stunden und nie der Name: Ein sehr langer Name wird
+kleiner und bricht dann um. Zeichen, die die Schrift nicht kennt, behandelt `blattText()` — Emojis
+fallen weg, seltene Häkchen auch (*ễ* wird *e*), fremde Schriften werden zu Fragezeichen.
+
+**Die Bilder liegen fertig in der Datei** (`BLATT_BILD`: MOJI, Siegel, Wolken, zusammen gut
+50 KB). Zur Laufzeit gemalt sähen sie je nach Gerät anders aus. Das App-Symbol `LOGO_ICON` und
+der gestreifte Verlauf im Kopf sind mit dem alten Blatt entfallen.
+
+**Die Farben sind dieselben wie in der App.** `TYPES[x].pdf` kommt aus `--c-urlaub` und so fort.
 Vorher stammten sie aus der Zeit vor dem Umbranden (Gold, Orange, Blauviolett), und wer die App
 neben den Ausdruck legte, sah zwei verschiedene Urlaubsfarben.
+
+Geprüft in `tests/test-export.js` (7): Die Reihe liest vom fertigen Blatt, was wo steht — jeden Tag
+mit seinen Zahlen, beide Spaltensummen, und dass in 24 Monaten nichts über den Rand ragt.
 
 ### Unterschreiben
 
@@ -2637,19 +2644,14 @@ mit und bestimmt, wie sie ins Feld gesetzt wird: erst auf die Breite (58 mm), un
 zu hoch, auf die Höhe. **Gestaucht wird nie**.
 
 **Die Höhe rechnet das Blatt selbst aus**, statt fest zu sein: von der Unterkante der
-Unterschrift herauf bis anderthalb Millimeter über die letzte Erklärzeile, begrenzt auf 9 bis
-15 mm. Bei einem Monat mit 31 Zeilen sind das gut 12 mm, bei einem kurzen Februar 15 — kürzere
-Tabelle, mehr Platz.
+Linie herauf bis einen Millimeter unter die letzte Erklärzeile, begrenzt auf 9 bis 16 mm. Auch
+bei 31 Zeilen und einer Zeile zum Zeitausgleich bleiben mehr als 9 mm.
 
 **Warum das zählt:** die Breite einer Unterschrift hängt an ihrer Höhe, sobald das
 Seitenverhältnis klein ist. Bei fest 8 mm wurde eine hohe, schmale Unterschrift nur 10 mm breit
 und kam auf einer 62-mm-Linie winzig heraus. **Und die Leiste richtet sich jetzt nach der
-Unterschrift**, nicht umgekehrt: `bre + 10`, begrenzt auf 46 bis 68 mm. Ohne gezeichnete
-Unterschrift bleibt sie bei 62.
-
-Damit das hineinpasst, ist der Fuß zwei Millimeter tiefer gerückt (Linie 284 statt 281) und die
-Erklärung darüber einen halben herauf — Grundlinie 261,0, Unterkante der Unterschrift 275.
-Alles gemessen, nicht geschätzt.
+Unterschrift**, nicht umgekehrt: `bre + 14`, begrenzt auf 52 bis 74 mm, und nie kürzer als der
+Name darunter — sonst säße das Siegel darauf. Ohne gezeichnete Unterschrift bleibt sie bei 62.
 
 Und der Vermerk steht **unter** der Leiste statt rechtsbündig am Blattrand: dort drüben gehörte
 er zu nichts und ging verloren.
@@ -2658,8 +2660,8 @@ er zu nichts und ging verloren.
 
 `HAND_TTF` ist **Architects Daughter**, auf Latin-1 und Latin Extended-A zusammengestrichen —
 309 Glyphen, 24 KB, als base64 in `index.html`. Eine echte Blockhandschrift: gedruckte
-Buchstaben mit leicht unruhiger Grundlinie. `handAn(doc)` meldet sie einmal je Dokument an;
-schlägt das fehl, fällt der Name auf Kursiv zurück. Sie trägt seit 14. September 2026 nur noch
+Buchstaben mit leicht unruhiger Grundlinie. `handAn(doc)` meldet sie nur an, wenn sie gebraucht
+wird; schlägt das fehl, fällt der Name auf Kursiv zurück. Sie trägt seit 14. September 2026 nur noch
 den **Rückfall**: liegt keine gezeichnete Unterschrift vor, steht dort der Name — ohne
 irgendeine Unterschrift ist die Aufzeichnung nichts wert.
 
@@ -2667,17 +2669,22 @@ Vorher wurde die Unterschrift auf eine Leinwand gemalt, in *Dancing Script* mit 
 Ausweichschrift. Die Schrift liegt aber nirgends im Projekt — am iPhone kam Snell Roundhand
 heraus, am Mac etwas anderes, unter Windows wieder etwas anderes.
 
-### Die Anzeigeschrift
+### Text- und Anzeigeschrift
 
-`BRICO_TTF` ist **Bricolage Grotesque** in Gewicht 500 — MOJIs Anzeigeschrift, auf Basis-Latin
-und die deutschen Sonderzeichen zusammengestrichen (126 Glyphen, 27 KB). Sie trägt im PDF genau
-eine Zeile: die Einladung neben dem QR-Code. Die spricht für die Marke und soll deshalb auch
-wie die Marke klingen; der Rest des Blattes bleibt bei Helvetica, weil eine Aufzeichnung nach
-§ 26 AZG sachlich aussehen darf.
+Seit 25. Dezember 2026 steht das ganze Blatt in MOJIs eigenen Schriften statt in Helvetica:
 
-Das ist teuer für eine Zeile — rund 36 KB base64. Wer die Schrift auch für die Überschrift
-*ARBEITSZEITAUFZEICHNUNG* haben will, bekommt sie zum selben Preis: `doc.setFont('MojiBrico')`
-vor dem `doc.text(...)` im Kopfband.
+| | | |
+|---|---|---|
+| `TEXT_TTF`, `FETT_TTF` | Plus Jakarta Sans, 500 und 750 | Latin-1 und Latin Extended-A, je 24 KB. Namen wie Šarić, Yıldız oder Kovács gehören dazu |
+| `BRICO_TTF` | Bricolage Grotesque, 500, optische Größe 40 | nur die Monate, Zahlen und die Einladung, 5 KB |
+
+Alle drei haben **gleich breite Ziffern**, damit Zahlen untereinander stehen. `schriftAn()` meldet
+sie je Dokument an; schlägt das fehl, springt Helvetica ein, und das Blatt kommt trotzdem.
+
+Zugeschnitten mit fontTools aus `moji-jakarta.woff2`, `moji-jakarta-ext.woff2` und
+`moji-bricolage.woff2`: Gewicht festlegen (`varLib.instancer`), die Ziffern im `cmap` auf die
+`tnum`-Formen umhängen, auf die Zeichen beschränken, als TTF ohne Layout-Tabellen speichern. Wer
+in der Anzeigeschrift **einen neuen Text** setzen will, muss `BRICO_TTF` neu zuschneiden.
 
 ### Der QR-Code
 
@@ -2685,9 +2692,9 @@ vor dem `doc.text(...)` im Kopfband.
 ändert sich nicht, und so braucht es keine zweite Bibliothek. Version 2, Fehlerkorrektur Q,
 487 Bytes.
 
-Er sitzt auf einer **weißen Karte**, und das ist kein Zierrat: ein QR braucht rundum eine helle
-Ruhezone, sonst findet ihn die Kamera nicht — und das Kopfband ist lavendel. Im Bild stecken
-zwei Module Ruhezone, empfohlen sind vier; die Karte legt den Rest dazu.
+Er sitzt unten rechts, 14 mm groß, und lässt sich am Schirm auch antippen. Rundum bleibt das Blatt
+weiß: Ein QR braucht eine helle Ruhezone, sonst findet ihn die Kamera nicht. In Druckgröße
+(200 dpi, Graustufen) nachgelesen.
 
 **Ein Knopf, eine Datei:** alle gewählten Monate zusammen, ein Monat pro Seite. Daneben stand
 bis 13. September 2026 *Lieber pro Monat eine eigene Datei* — der hat mehr Fragen aufgeworfen
@@ -3891,6 +3898,10 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **Neues Arbeitszeitblatt** (25. Dezember 2026): der Monat groß oben, MOJI an der Karte mit der
+  Gesamtsumme, ein Balken mit den Anteilen, ein Zeitstrahl für jeden Tag, Wochen am Rand, eine
+  Summenzeile und das Siegel neben der Unterschrift; MOJIs Schriften statt Helvetica. Einzelheiten
+  in [Abschnitt 4](#4--pdf-export). 2330 Prüfungen in 17 Reihen
 - **PDF nachgezogen** (13. September 2026): Farbkreise raus, Kopfband als leichter hellblauer
   Verlauf; App-Symbol freigestellt (die violetten Ecken kamen vom Seitenhintergrund der
   Vorlage); die Einladung in MOJIs Anzeigeschrift statt in Handschrift; Legende entfernt.

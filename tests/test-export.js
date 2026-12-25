@@ -139,13 +139,10 @@ if (window.jspdf && window.jspdf.jsPDF) {
   var geknallt = null;
   try { drawPage(doc, ME, 2026, 0); } catch(e){ geknallt = String(e); }
   ok('Die Seite baut sich ohne Absturz', !geknallt, geknallt);
-  ok('Die Blockhandschrift steckt im Dokument', doc.__hand === true);
-  ok('Und MOJIs Anzeigeschrift auch', doc.__brico === true);
-  ok('Beide sind angemeldet',
-     Object.keys(doc.getFontList()).indexOf('MojiBrico') >= 0);
-  ok('Sie ist auch als Schrift angemeldet',
-     Object.keys(doc.getFontList()).indexOf('MojiHand') >= 0,
-     Object.keys(doc.getFontList()).join(','));
+  ok('Ohne Unterschrift steckt die Blockhandschrift im Dokument', doc.__schriften.MojiHand === true);
+  ['MojiText', 'MojiFett', 'MojiBrico', 'MojiHand'].forEach(function(n){
+    ok('Angemeldet: ' + n, doc.__schriften[n] === true && Object.keys(doc.getFontList()).indexOf(n) >= 0,
+       Object.keys(doc.getFontList()).join(',')); });
 
   /* Jede Pflichtangabe muss im Text der Seite stehen. */
   var roh = doc.output();
@@ -153,60 +150,130 @@ if (window.jspdf && window.jspdf.jsPDF) {
   ok('Zweimal aufrufen aendert nichts an der Schrift',
      handAn(doc) === true);
 
-  /* Ein 31-Tage-Monat darf die Tabelle nicht in die Summen schieben. */
-  var n31 = monthRows(ME, 2026, 0).length;
-  ok('Jaenner hat 31 Zeilen', n31 === 31, n31);
-  var startY = 61.6 + 6.4 + 1;
-  var rowH = Math.min(5.4, (228 - startY) / n31);
-  ok('31 Zeilen enden vor den Summen', startY + n31 * rowH <= 228.1,
-     (startY + n31 * rowH).toFixed(1) + ' mm');
-  /* Die Summenkarten duerfen die Unterschrift bei 274 mm nicht erreichen. */
-  ok('Summen und Hinweise bleiben ueber der Unterschrift',
-     startY + n31 * rowH + 7 + 18.6 + 8 < 272,
-     (startY + n31 * rowH + 33.6).toFixed(1) + ' mm');
-  ok('Und bleiben lesbar hoch', rowH >= 4.6, rowH.toFixed(2) + ' mm');
+  /* ── Ab hier das Blatt vom 25.12.2026. blatt() zeichnet einen Monat und
+     merkt sich, was wo steht — jede Pruefung liest vom fertigen Blatt. */
+  var blatt = function(p, y, m){
+    var d = new window.jspdf.jsPDF({ unit:'mm', format:'a4', orientation:'portrait', compress:true });
+    var B = { t:[], bilder:[], pillen:[], links:[], knall:null, doc:d }, echt = d.text.bind(d), bild = d.addImage.bind(d), rund = d.roundedRect.bind(d), link = d.link.bind(d);
+    d.text = function(t, x, yy, o){ var w = d.getTextWidth(String(t)), al = (o && o.align) || 'left';
+      B.t.push({ t:String(t), x:x, y:yy, w:w, gr:d.getFontSize(), al:al, winkel:(o && o.angle) || 0,
+                 l: al === 'right' ? x - w : al === 'center' ? x - w/2 : x, r: al === 'right' ? x : al === 'center' ? x + w/2 : x + w }); return echt(t, x, yy, o); };
+    d.addImage = function(a, b, x, yy, w, h, n, k){ B.bilder.push({ n:n, x:x, y:yy, w:w, h:h }); return bild(a, b, x, yy, w, h, n, k); };
+    d.roundedRect = function(x, yy, w, h, a, b, s){ B.pillen.push({ x:x, y:yy, w:w, h:h, c:d.getFillColor() }); return rund(x, yy, w, h, a, b, s); };
+    d.link = function(x, yy, w, h, o){ B.links.push(o && o.url); return link(x, yy, w, h, o); };
+    try { drawPage(d, p, y, m); } catch(e){ B.knall = String(e && e.stack || e); }
+    B.hat = function(s){ return B.t.some(function(e){ return e.t === s; }); };
+    B.zeile = function(tag){ var k = B.t.filter(function(e){ return e.t === tag; })[0]; return k ? B.t.filter(function(e){ return !e.winkel && Math.abs(e.y - k.y) < 0.02; }) : []; };
+    B.sagt = function(tag){ return B.zeile(tag).map(function(e){ return e.t; }).join('|'); };
+    return B;
+  };
 
-  /* Pruefung 02.10.2026: der Vermerk bleibt einzeilig, der Stundenteil
-     ganz; Feiertagsarbeit und Zeitausgleich stehen in einer Zeile. */
+  /* Jede Pflichtangabe, und jeder Tag mit seinen Zahlen. */
+  var bj = blatt(ME, 2026, 0);
+  ok('Jaenner baut sich', !bj.knall, bj.knall);
+  ['ARBEITSZEITAUFZEICHNUNG', 'gemäß § 26 AZG', 'Marco Reimair', '04.05.1990', EMPLOYER, '01.01.2026 – 31.01.2026'].forEach(function(s){
+    ok('Auf dem Blatt: ' + s, bj.hat(s)); });
+  ok('Der Monat steht gross oben', bj.t.some(function(e){ return e.t === MONTHS[0] + ' 2026' && e.gr > 28; }));
+  var rj = monthRows(ME, 2026, 0), falsch = [];
+  rj.forEach(function(r){ var z = bj.sagt(p2(r.day) + '.01.'), soll = [];
+    if(r.vmFrom) soll.push(r.vmFrom + ' – ' + r.vmTo); if(r.nmFrom) soll.push(r.nmFrom + ' – ' + r.nmTo);
+    if(r.pause > 0) soll.push(fmtH(r.pause)); if(r.work > 0) soll.push(fmtH(r.work));
+    if(!z || soll.some(function(s){ return ('|' + z + '|').indexOf('|' + s + '|') < 0; })) falsch.push(r.day + ': ' + z); });
+  ok('31 Tage, jeder mit seinen Uhrzeiten, der Pause und den Stunden', rj.length === 31 && !falsch.length, falsch.join(' / '));
+
+  /* Die Summen: im Balken, in der Summenzeile und in der Karte dieselben. */
+  var sj = monthSums(rj);
+  ok('Die eine Zahl ist die Gesamtsumme', bj.t.some(function(e){ return e.t === fmtH(sj.total) && e.gr > 20; }), fmtH(sj.total));
+  [sj.work, sj.urlaub, sj.krank, sj.feier, sj.sonst, sj.zeit].forEach(function(v, i){
+    ok('Summe ' + (i + 1) + ' steht oben', bj.t.some(function(e){ return e.t === fmtH(v) && e.gr === 10.4; }), fmtH(v)); });
+  ok('Die Summenzeile nennt Pausen, Stunden und Angerechnetes',
+     bj.sagt('Summe') === ['Summe', fmtH(sj.pause), fmtH(sj.work), fmtH(sj.total - sj.work) + ' h', 'Abwesend und angerechnet'].join('|'), bj.sagt('Summe'));
+  var zahlAus = function(t){ return parseFloat(t.replace(',', '.')); };
+  var spalte = function(B, x){ return B.t.filter(function(e){ return e.al === 'right' && Math.abs(e.x - x) < 0.01 && e.y > 87 && /^[0-9]+,[0-9]+( h)?$/.test(e.t); }); };
+  [[137, 'Stunden'], [196, 'angerechnet']].forEach(function(p1){ var sp = spalte(bj, p1[0]), letzte = zahlAus(sp[sp.length - 1].t), summe = sp.slice(0, -1).reduce(function(a, e){ return a + zahlAus(e.t); }, 0);
+    ok('Die Spalte ' + p1[1] + ' ergibt zusammengezaehlt ihre Summe', sp.length > 3 && Math.abs(summe - letzte) < 0.005, summe + ' / ' + letzte); });
+
+  /* Der Zeitstrahl: ein Block je Arbeitsblock, in der Farbe des Tages. */
+  var strahl = function(B, tag){ var z = B.zeile(tag)[0]; return B.pillen.filter(function(q){ return q.h === 2.5 && Math.abs(q.y + 1.25 - (z.y - 0.95)) < 0.02; }); };
+  /* jsPDF rundet Farben um eine Stufe. */
+  var farbe = function(q, c){ return !!q && [1, 3, 5].every(function(i, n){ return Math.abs(parseInt(q.c.slice(i, i + 2), 16) - c[n]) <= 1; }); };
+  ok('Ein Arbeitstag: zwei zarte Bloecke', strahl(bj, '13.01.').length === 2 && strahl(bj, '13.01.').every(function(q){ return farbe(q, PAP.arbeit); }), JSON.stringify(strahl(bj, '13.01.')));
+  ok('Ein Urlaubstag: dieselben Bloecke in der Urlaubsfarbe', strahl(bj, '14.01.').length === 2 && strahl(bj, '14.01.').every(function(q){ return farbe(q, TYPES.urlaub.pdf); }));
+  ok('Halber Tag: erst die Kategorie, dann Arbeit', strahl(bj, '16.01.').length === 2 && farbe(strahl(bj, '16.01.')[0], TYPES.eigen.pdf) && farbe(strahl(bj, '16.01.')[1], PAP.arbeit));
+  ok('Der freie Sonntag bleibt leer', strahl(bj, '11.01.').length === 0);
+
+  /* Wochen am Rand: Summe nur fuer ganze Wochen. */
+  var kw = bj.t.filter(function(e){ return e.winkel === 90; }).map(function(e){ return e.t; });
+  ok('KW 2 ist ganz und traegt ihre Summe', kw.indexOf('KW 2  ·  ' + fmtH(rj.slice(4, 11).reduce(function(a, r){ return a + r.work; }, 0)) + ' h') >= 0, kw.join(' | '));
+  ok('KW 1 beginnt im alten Jahr: nur der Name', kw.indexOf('KW 1') >= 0, kw.join(' | '));
+
+  /* Alles auf einer Seite: jeder Monat der naechsten zwei Jahre. */
+  var eng = [];
+  for(var mm = 0; mm < 24; mm++){ var bm = blatt(ME, 2026 + Math.floor(mm / 12), mm % 12);
+    var fein = bm.t.filter(function(e){ return e.t.indexOf('Tage je Kalendertag') === 0; })[0], unten = bm.t.filter(function(e){ return e.t === 'Marco Reimair'; }).pop();
+    if(bm.knall || !fein || fein.y + 3 > 262 || bm.t.some(function(e){ return !e.winkel && (e.l < 13.9 || e.r > 196.1 || e.y > 291); })) eng.push(mm + ' ' + (bm.knall || (fein && fein.y.toFixed(1)))); }
+  ok('24 Monate: nichts ragt hinaus, die Unterschrift behaelt Platz', !eng.length, eng.join(' | '));
+
+  /* Pruefung 02.10.2026, uebernommen: der Vermerk bleibt einzeilig, die
+     Stunden bleiben ganz, Feiertagsarbeit und Zeitausgleich in einer Zeile. */
   ME.events['2026-12-08'] = { t:'zeit', za:6 };
   ME.events['2026-12-09'] = { t:'eigen', s:'full', text:'Schulung Kontaktlinsen und Brillenglaeser beim Lieferanten in Wien', aw:false };
   ME.events['2026-12-10'] = { t:'zeit', za:-1 };
   ME.events['2026-12-11'] = { t:'zeit', za:2 };
-  var doc2 = new window.jspdf.jsPDF({ unit:'mm', format:'a4', orientation:'portrait', compress:true });
-  var texte = [], echt = doc2.text.bind(doc2);
-  doc2.text = function(t, x, y, o){ texte.push({ t:String(t), x:x, w:doc2.getTextWidth(String(t)), o:o }); return echt(t, x, y, o); };
-  var knall2 = null;
-  try { drawPage(doc2, ME, 2026, 11); } catch(e){ knall2 = String(e); }
-  ok('Dezember baut sich', !knall2, knall2);
-  var vm = texte.filter(function(e){ return Math.abs(e.x - 149.2) < 0.01; });
-  ok('Jeder Vermerk passt in eine Zeile, ohne Umbruch',
-     vm.length >= 4 && vm.every(function(e){ return e.w <= 45.01 && !(e.o && e.o.maxWidth); }),
-     vm.map(function(e){ return e.t + ' ' + e.w.toFixed(1); }).join(' | '));
-  ok('Feiertag mit Arbeit: beide Stunden benannt',
-     vm.some(function(e){ return e.t === 'Mariä Empfängnis  ·  8,00 h  ·  +6,00 h ZA'; }),
-     vm.map(function(e){ return e.t; }).join(' | '));
-  ok('Ein langer Vermerk wird gekuerzt, die Stunden bleiben',
-     vm.some(function(e){ return e.t.indexOf('Schulung Kontaktlinsen') === 0 && e.t.indexOf('…  ·  8,00 h') > 0; }));
+  var bd = blatt(ME, 2026, 11);
+  ok('Dezember baut sich', !bd.knall, bd.knall);
+  var vm = bd.t.filter(function(e){ return Math.abs(e.x - 147.6) < 0.01 && e.y > 87; });
+  ok('Jeder Vermerk passt in eine Zeile und beruehrt die Stunden nicht',
+     vm.length >= 6 && vm.every(function(e){ var re = bd.t.filter(function(f){ return f.al === 'right' && f.x === 196 && Math.abs(f.y - e.y) < 0.02; })[0]; return e.r <= (re ? re.l - 1.5 : 196.01); }),
+     vm.map(function(e){ return e.t + ' ' + e.r.toFixed(1); }).join(' | '));
+  ok('Feiertag mit Arbeit: beide Stunden benannt', /\\|6,00\\|/.test(bd.sagt('08.12.')) && bd.sagt('08.12.').indexOf('Mariä Empfängnis · ZA +6,00 h') > 0 && bd.sagt('08.12.').indexOf('8,00 h') > 0, bd.sagt('08.12.'));
+  ok('Ein langer Vermerk wird gekuerzt, die Stunden bleiben', bd.sagt('09.12.').indexOf('Schulung Kontaktlinsen') > 0 && bd.sagt('09.12.').indexOf('…') > 0 && bd.sagt('09.12.').indexOf('8,00 h') > 0, bd.sagt('09.12.'));
   ok('Teilweise eingeloest: die Zeiten sind die des Plans, und es steht dabei',
-     vm.some(function(e){ return e.t === 'Zeitausgleich –1,00 h · Zeiten laut Plan'; }));
-  ok('Gesammelt an einem Diensttag ebenso',
-     vm.some(function(e){ return e.t === 'Zeitausgleich +2,00 h · Zeiten laut Plan'; }));
+     bd.sagt('10.12.').indexOf('Zeitausgleich eingelöst · Zeiten laut Plan') > 0 && bd.sagt('10.12.').indexOf('1,00 h') > 0, bd.sagt('10.12.'));
+  ok('Gesammelt an einem Diensttag: im Text, nicht bei den angerechneten', bd.sagt('11.12.').indexOf('Zeitausgleich +2,00 h · Zeiten laut Plan') > 0
+     && !bd.zeile('11.12.').some(function(e){ return e.x === 196; }), bd.sagt('11.12.'));
+  ok('Auch mit alldem ergeben die Spalten ihre Summen', [137, 196].every(function(x){ var sp = spalte(bd, x);
+     return Math.abs(sp.slice(0, -1).reduce(function(a, e){ return a + zahlAus(e.t); }, 0) - zahlAus(sp[sp.length - 1].t)) < 0.005; }));
   ok('Die Zeile zum Zeitausgleich',
-     texte.some(function(e){ return e.t === 'Zeitausgleich: gesammelt 8,00 h (davon 6,00 h an 1 Feiertag), in der Arbeitszeit enthalten  ·  eingelöst 1,00 h'; }),
-     texte.filter(function(e){ return e.t.indexOf('Zeitausgleich:') === 0; }).map(function(e){ return e.t; }).join(' | '));
-  ok('Der Fusstext sagt, wie Tage zaehlen',
-     texte.some(function(e){ return e.t.indexOf('Tage je Kalendertag anteilig, ein halber Tag zählt 0,5, auf 0,1 gerundet') >= 0; }));
+     bd.hat('Zeitausgleich: gesammelt 8,00 h (davon 6,00 h an 1 Feiertag), in der Arbeitszeit enthalten  ·  eingelöst 1,00 h'));
+  ok('Das Kleingedruckte sagt, wie Tage zaehlen',
+     bd.t.some(function(e){ return e.t.indexOf('Tage je Kalendertag anteilig, ein halber Tag zählt 0,5, auf 0,1 gerundet') === 0; }));
   ['2026-12-08','2026-12-09','2026-12-10','2026-12-11'].forEach(function(k){ delete ME.events[k]; });
   /* Feiertag ohne Plan (Allerheiligen 2026, Sonntag): kein „0,00 h". */
   ME.events['2026-11-01'] = { t:'zeit', za:5 };
-  var doc3 = new window.jspdf.jsPDF({ unit:'mm', format:'a4', orientation:'portrait', compress:true });
-  var texte3 = [], echt3 = doc3.text.bind(doc3);
-  doc3.text = function(t, x, y, o){ texte3.push(String(t)); return echt3(t, x, y, o); };
-  drawPage(doc3, ME, 2026, 10);
-  ok('Sonntagsfeiertag mit Arbeit: nur die ZA-Stunden', texte3.indexOf('Allerheiligen  ·  +5,00 h ZA') >= 0, texte3.filter(function(t){ return t.indexOf('Allerheiligen') === 0; }).join(' | '));
-  ok('Und die Zeile nennt ihn', texte3.indexOf('Zeitausgleich: gesammelt 5,00 h (davon 5,00 h an 1 Feiertag), in der Arbeitszeit enthalten') >= 0);
+  var bn = blatt(ME, 2026, 10);
+  ok('Sonntagsfeiertag mit Arbeit: nur die ZA-Stunden', bn.sagt('01.11.').indexOf('Allerheiligen · ZA +5,00 h') > 0 && bn.sagt('01.11.').indexOf('0,00 h') < 0, bn.sagt('01.11.'));
+  ok('Und die Zeile nennt ihn', bn.hat('Zeitausgleich: gesammelt 5,00 h (davon 5,00 h an 1 Feiertag), in der Arbeitszeit enthalten'));
   delete ME.events['2026-11-01'];
-  /* Tage je Kachel: die Teile ergeben Gesamt. */
+
+  /* Unterschrift, Siegel und Einladung. */
+  ok('Ohne Unterschrift kein Siegel und kein Vermerk dazu', !bj.bilder.some(function(b){ return b.n === 'siegel'; }) && bj.hat('Unterschrift Dienstnehmer/in'));
+  var sigVorher = SIG_BILD, verhVorher = SIG_VERH; SIG_BILD = QR_PNG; SIG_VERH = 0.6;
+  var langName = normalize({ id:'t2', vorname:'Maximiliane-Ağnieszka', nachname:'Šarić-Oberhollenzer-Wülfersdorf', dob:'1990-05-04', av:3 });
+  var bs = blatt(langName, 2026, 11), sg = bs.bilder.filter(function(b){ return b.n === 'siegel'; })[0], us = bs.bilder.filter(function(b){ return b.n === 'unterschrift'; })[0];
+  ok('Mit Unterschrift: Siegel und Datum', !!sg && bs.hat('Unterschrift Dienstnehmer/in  ·  elektronisch unterschrieben am ' + fmtDate(heuteIso()) + ' in der MOJI App'));
+  ok('Die Unterschrift ist nicht verzerrt und steht unter dem Kleingedruckten', Math.abs(us.w / us.h - 0.6) < 0.001
+     && bs.t.filter(function(e){ return e.y < 265 && !e.winkel; }).every(function(e){ return e.y < us.y; }), JSON.stringify(us));
+  var nz = bs.t.filter(function(e){ return Math.abs(e.y - 278.7) < 0.01; })[0];
+  ok('Das Siegel sitzt nie auf dem Namen', nz.t.indexOf('Wülfersdorf') > 0 && nz.r < sg.x + 0.5, nz.r.toFixed(1) + ' / ' + sg.x.toFixed(1));
+  ok('Ein sehr langer Name bricht oben um, statt gekuerzt zu werden',
+     bs.t.filter(function(e){ return e.y > 39 && e.y < 43.5 && e.x === 16; }).map(function(e){ return e.t; }).join('') === 'Maximiliane-Ağnieszka Šarić-Oberhollenzer-Wülfersdorf',
+     bs.t.filter(function(e){ return e.y > 39 && e.y < 43.5 && e.x === 16; }).map(function(e){ return e.t; }).join(' / '));
+  SIG_BILD = sigVorher; SIG_VERH = verhVorher;
+  ok('Der QR-Code steht unten und laesst sich antippen', bj.bilder.some(function(b){ return b.n === 'qr' && b.y > 255 && b.w >= 14; }) && bj.links[0] === 'https://moji-app.at');
+
+  /* Leerer Monat: kein Teilen durch null. */
+  var leerP = normalize({ id:'t3', vorname:'A', nachname:'B', dob:'1990-05-04', av:3 });
+  Object.keys(leerP.sched.weeks).forEach(function(w){ var wo = leerP.sched.weeks[w]; Object.keys(wo).forEach(function(d){ if(wo[d]){ wo[d].vmOn = false; wo[d].nmOn = false; } }); });
+  var bl = blatt(leerP, 2026, 1);
+  ok('Ein Monat ohne Dienst baut sich', !bl.knall && bl.hat('0,00') && bl.hat('keine Tage') && !bl.t.some(function(e){ return /NaN|undefined|Infinity/.test(e.t); }), bl.knall);
+  ok('Kein Blatt sagt NaN oder undefined', ![bj, bd, bn, bs].some(function(B){ return B.t.some(function(e){ return /NaN|undefined|Infinity/.test(e.t); }); }));
+
+  /* Was die Schrift nicht kennt. */
+  ok('Namen aus der Nachbarschaft bleiben, wie sie sind', blattText('Šarić Yıldız Kovács Nuñez Őry Łuć') === 'Šarić Yıldız Kovács Nuñez Őry Łuć');
+  ok('Emojis fallen weg, Umbrueche werden Leerzeichen', blattText('Zahnarzt 🦷') === 'Zahnarzt' && blattText('a' + String.fromCharCode(10) + 'b') === 'a b' && blattText(null) === '');
+  ok('Seltene Zeichen verlieren ihr Haekchen, fremde Schrift wird sichtbar ersetzt', blattText('Nguyễn') === 'Nguyen' && blattText('Иван') === '????');
+  /* Tage je Teil: die Teile ergeben Gesamt. */
   ok('Groesster Rest: 25,75 + 0,25 werden 25,8 + 0,2', pdfZehntel([25.75, 0.25], 26).join(',') === '258,2', pdfZehntel([25.75, 0.25], 26).join(','));
   ok('25,875 + 0,125 werden 25,9 + 0,1', pdfZehntel([25.875, 0.125], 26).join(',') === '259,1');
   ok('Halbe Tage bleiben halbe', pdfZehntel([20.5, 2.5, 1, 3], 27).join(',') === '205,25,10,30');
@@ -219,17 +286,16 @@ if (window.jspdf && window.jspdf.jsPDF) {
 /* ── 8 · Die Bausteine ── */
 ok('Die Handschrift liegt in der Datei', typeof HAND_TTF === 'string' && HAND_TTF.length > 20000,
    typeof HAND_TTF === 'string' ? HAND_TTF.length : 'fehlt');
-ok('MOJIs Anzeigeschrift auch', typeof BRICO_TTF === 'string' && BRICO_TTF.length > 20000,
-   typeof BRICO_TTF === 'string' ? BRICO_TTF.length : 'fehlt');
-/* Das App-Symbol ist freigestellt: der violette Seitengrund der Vorlage
-   steckte bis zuletzt in den Ecken. */
-ok('Das App-Symbol hat durchsichtige Ecken', LOGO_ICON.indexOf('data:image/png;base64,') === 0);
+ok('Text- und Anzeigeschrift auch', [TEXT_TTF, FETT_TTF].every(function(f){ return typeof f === 'string' && f.length > 20000; }) && BRICO_TTF.length > 5000,
+   [TEXT_TTF.length, FETT_TTF.length, BRICO_TTF.length].join());
+ok('Die Bilder des Blattes liegen fertig in der Datei', BLATT_BILD.moji.indexOf('data:image/png;base64,') === 0
+   && BLATT_BILD.siegel.indexOf('data:image/png;base64,') === 0 && BLATT_BILD.wolken.indexOf('data:image/jpeg;base64,') === 0);
 ok('Der QR liegt als PNG in der Datei',
    QR_PNG.indexOf('data:image/png;base64,') === 0 && QR_PNG.length > 500,
    QR_PNG.slice(0, 30) + ' … ' + QR_PNG.length);
-ok('Jede Kategorie hat eine kraeftige UND eine Pastellfarbe',
+ok('Jede Kategorie hat ihre Farbe im Ausdruck',
    ['urlaub','krank','feier','eigen','zeit'].every(function(k){
-     return Array.isArray(TYPES[k].pdf) && Array.isArray(TYPES[k].pdfF); }));
+     return Array.isArray(TYPES[k].pdf) && TYPES[k].pdf.length === 3; }));
 ok('Die PDF-Farben sind die der App',
    TYPES.urlaub.pdf.join(',') === '225,160,29' && TYPES.feier.pdf.join(',') === '0,167,203',
    TYPES.urlaub.pdf.join(',') + ' / ' + TYPES.feier.pdf.join(','));
@@ -597,7 +663,7 @@ setTimeout(function auswerten(){
    ['Und kein Gruss', /afterLogin\(session, !FASSUNG_NEU && !ZURUECK_VOM_PDF\)/.test(roh)],
    ['Bleibt die Seite stehen, geht der Vermerk beim Wiedersehen', /const zurueck = \(\) => \{\s*\n\s*if\(document\.visibilityState !== 'visible'\) return;/.test(roh)],
    ['Mit dem Vermerk darunter',
-    /doc\.text\('Elektronisch unterschrieben in der MOJI App'/.test(roh)],
+    /elektronisch unterschrieben am ' \+ fmtDate\(heuteIso\(\)\) \+ ' in der MOJI App'/.test(roh)],
    ['Sie wird nicht aufgehoben', /\n  SIG_BILD = null;\n  _busy = false/.test(roh)],
    ['Und nicht verzerrt', /if\(hoch > maxH\)\{ hoch = maxH; bre = hoch \* \(SIG_VERH \|\| 3\.4\); \}/.test(roh)],
    /* Die Leiste war 86 mm lang und die Unterschrift bis 15 mm hoch —
@@ -605,18 +671,18 @@ setTimeout(function auswerten(){
    /* Seit 02.10.2026 kann unter den Summen eine dritte Zeile stehen
       (Zeitausgleich) — die Hoehe rechnet ab der letzten. */
    ['Die Unterschrift nutzt die Hoehe',
-    /let fussUnten = by \+ bh \+ 7\.4;/.test(roh)
-    && /const maxH = clamp\(\(sy \+ 2\) - fussUnten - 1\.6, 9, 15\);/.test(roh)],
+    /const maxH = clamp\(uy - fy - 1, 9, 16\);/.test(roh)
+    && /if\(zaZeile\)\{ fy \+= 3; text\(zaZeile, L, fy\); \}/.test(roh)],
    /* Eine hohe, schmale Unterschrift kann nur so breit werden, wie die
       Hoehe es zulaesst — auf einer festen Linie sah sie verloren aus. */
    ['Die Leiste richtet sich nach der Unterschrift',
-    /sw = clamp\(bre \+ 10, 46, 68\);/.test(roh)],
+    /sw = Math\.max\(clamp\(bre \+ 14, 52, 74\), nb \+ 5\);/.test(roh)],
    ['Ohne Bild bleibt sie fest',        /let sw = 62;/.test(roh)],
    /* Am rechten Blattrand gehoerte der Vermerk zu nichts. */
    ['Der Vermerk steht unter der Leiste',
-    /doc\.text\('Elektronisch unterschrieben in der MOJI App', L, sy \+ 9\.6\)/.test(roh)],
+    /' in der MOJI App' : ''\), L, uy \+ 7\.6\);/.test(roh)],
    ['Und nicht mehr rechts aussen',
-    !/'Elektronisch unterschrieben in der MOJI App', R,/.test(roh)],
+    !/in der MOJI App' : ''\), R,/.test(roh)],
    ['Das Blatt blendet im Dunkeln nicht',
     /:root\[data-theme="dark"\] \.sigpad\{background:#ded9e6/.test(roh)],
    ['Das Wort darueber traegt die Markenfarbe',
