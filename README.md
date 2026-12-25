@@ -297,26 +297,24 @@ trotzdem. Wer bestätigt, landet auf demselben Weg wie bei *Später*.
 
 ### Dienstzeiten später bearbeiten
 
-Im Profilmenü unter **Dienstzeiten** — und seit 14. September 2026 mit denselben Bausteinen wie
-der Assistent. Vorher stand dort das alte Formular: sechs Tageszeilen mit je vier Uhrzeitfeldern
-gleichzeitig offen, dazu zwei Schlösser, die man erst antippen musste, um überhaupt etwas ändern
-zu dürfen.
+Im Profilmenü unter **Dienstzeiten bearbeiten**, seit 25. Dezember 2026 in der gemeinsamen Form der
+[Unterseiten](#einstellungen-eine-form-für-alle-unterseiten-25-dezember-2026):
 
-Jetzt eine **Liste**: je Tag eine Zeile mit den Zeiten und den Stunden, angetippt klappt sie auf
-und zeigt Vormittag und Nachmittag mit den **Rädern aus dem Funnel**. Nur eine Zeile ist offen;
-beim Ändern zieht die Zeile darüber mit, ohne dass die Liste neu gebaut wird — sonst spränge das
-Rad unter dem Finger weg. Auf schmalen Geräten (< 380 px) stehen die Tage als *Mo, Di, …*, damit
-die Zeiten nicht abgeschnitten werden.
+- **Oben die Woche in einer Zahl** (`malHrOben()`): *44 h pro Woche*, bei mehreren Wochen *h im
+  Schnitt*, darunter ein Satz (`hrSatz()`), daneben MOJI mit der Uhr. Die Zahl zieht beim Verstellen mit.
+- **Je Tag eine Zeile mit Zeitstrahl**: Vormittag und Nachmittag als Balken, alle Tage und Wochen im
+  selben Maßstab (`hrSkala()`), darunter die Uhrzeiten, rechts die Stunden. Bei einer Woche violett,
+  sonst in der Farbe der Woche (`WOCHENFARBE`).
+- **Aufgeschlagen ist die laufende Woche.** *Woche 1 / Woche 2* lässt sich auch verschlossen umschalten.
+- **Angetippt klappt der Tag auf** und zeigt die Räder aus dem Funnel. Nur einer ist offen; die Zeile
+  darüber, Reiter und *Diese Woche* ziehen mit, ohne dass die Liste neu gebaut wird. Sonst spränge das
+  Rad unter dem Finger weg.
 
-Die Seite trägt seit 14. September 2026 dieselbe Kopfzeile wie der Assistent — **Zurück** links
-oben, darunter die Überschrift *Dienstzeiten*, keine Kopfleiste der App darüber. Augenbraue,
-Displayüberschrift und Fließtext sind entfallen.
-
-**Und sie fängt verschlossen an.** Ganz oben steht ein Schalter *Bearbeiten* mit einem Schloss —
-dieselbe Zeile wie die Schalter im Funnel, denn es ist ja auch ein Schalter. Solange er zu ist,
-liegt alles darunter auf 46 % Deckkraft und nimmt keine Tipps an (`.hr-sperre.zu`); die Leiste
-mit *Speichern* und *Verwerfen* ist gar nicht da. Lesen geht, ändern nicht. Ein Tipp ins
-Gesperrte läuft nicht ins Leere — das Schloss wackelt kurz und zeigt so, wo es weitergeht.
+**Sie fängt verschlossen an**, aber in voller Farbe: Wer nachsieht, was eingetragen ist, soll es lesen
+können (bis 25. Dezember 2026 lag alles auf 46 % Deckkraft). Die Pille *Bearbeiten* rechts im Kopf
+sperrt auf. Erst dann falten sich *Rhythmus*, *Diese Woche* und *Ganze Woche übernehmen* auf (`.unur`),
+und unten stehen *Verwerfen* und *Speichern*. Ein Tipp ins Gesperrte läuft nicht ins Leere: Die Pille
+wackelt kurz und zeigt so, wo es weitergeht.
 
 **Aufgesperrt weicht die Leiste unten.** Seit 20. September 2026 steht die Leiste (Kalender,
 Export, Profil) auf jeder Seite — auch hier. Sie liegt auf z-index 46, die Leiste mit *Speichern*
@@ -1708,6 +1706,29 @@ werden in `normalize()` **einmalig** umgerechnet, so dass am Tag der Umstellung 
 läuft wie vorher. Bereits exportierte Monate werden nicht rückwirkend verändert — ein
 abgegebenes Blatt nachträglich umzurechnen hilft niemandem.
 
+### Einstellungen: eine Form für alle Unterseiten *(25. Dezember 2026)*
+
+Marco: „irgendwie harmoniert das alles nicht mehr so". Jede Unterseite hatte ihren eigenen Kopf, eigene
+Kästen und einen anderen Umschalter. Jetzt gibt es jedes Teil genau einmal:
+
+| Teil | Klasse | Wo |
+| --- | --- | --- |
+| Kopf mit Pfeil und Titel, so hoch wie die Kopfleiste, klebt oben | `.ukopf` | alle Unterseiten |
+| Pille *Bearbeiten*, offen gefüllt | `.uschloss` | Dienstzeiten, Zeit & Urlaub, Urlaubsanspruch |
+| Karte wie um die Menüzeilen | `.ukarte`, `.kbox`, `#v-hours .card` | alle |
+| Umschalter | `.useg` | Rhythmus, Wochen, Stunden/Tage, Einheit |
+| Leiste am Platz der Navigation | `.uleiste` | *Speichern*, bei den Dienstzeiten auch *Verwerfen* |
+
+- **Unten steht entweder die Navigation oder eine Entscheidung.** Beim Bearbeiten weicht die Leiste über
+  `body.hrmodus` (Dienstzeiten) oder `body.umodus` (`uLeiste()`).
+- **Ein Rand für alles**, `--u-rand`: Am Tablet stehen Menü und Unterseiten mittig, höchstens 560 breit.
+  Vorher rutschte das Menü dort nach links.
+- **Die Menüzeilen zeigen den Stand** (`malMenuStand()`): Wochenstunden, Zeitausgleich und offener Urlaub,
+  Anspruch.
+- **Zwei alte Fehler:** Wer das Menü aus *Persönliche Daten* heraus schloss, stand beim nächsten Öffnen
+  wieder darin. Und ein geänderter Urlaubsanspruch ging verloren, wenn man ohne *Speichern* zurückging;
+  jetzt sichert jeder Schritt (`kBaldSichern()`).
+
 ### Der Kopf ist die Karte
 
 Seit 20. September 2026 beginnt das Profilmenü mit der **Mitgliedschaftskarte**. Davor standen
@@ -1722,8 +1743,13 @@ Sammlung (*10 von 12 Karten*). Ein Druck darauf öffnet die Karte.
 Wer aufsteigt, sieht es beim Öffnen des Menüs und nicht erst in einem Kasten weiter unten.
 
 **Die Tinte ist eine eigene** (`--ma-ink`), nicht `--f-2`. Das ist ein Kartentoken und in der
-hellen Fassung fast Weiß — der Name wäre unsichtbar gewesen. Der Grund ist in beiden Fassungen
-hell, weil `--pa` 84 % Weiß unter die Stufenfarbe mischt; ein fester dunkler Wert passt also.
+hellen Fassung fast Weiß — der Name wäre unsichtbar gewesen. Im Hellen mischt `--pa` 84 % Weiß unter
+die Stufenfarbe, dort ist die Tinte dunkel.
+
+**Im Dunkeln trägt die Karte Nacht** (seit 25. Dezember 2026). Bis dahin blieb sie auch dort im Pastell
+und war das Hellste am ganzen Schirm. `rangVars()` liefert jetzt zusätzlich `--na`/`--nb`, dieselbe
+Stufenfarbe tief ins Dunkle gezogen (`mischTief()`), und `--ma-ink` wird hell. Der Kontrast ist für alle
+zwölf Stufen geprüft (mindestens 4,5).
 
 **Gedrückt wird die ganze Fläche**, und die liegt als eigener Knopf *unter* dem Inhalt
 (`.ma-flaeche`, `z-index:0`). Profilbild und Postfach behalten ihre eigenen Knöpfe und holen sich
@@ -2354,8 +2380,8 @@ Und das Rad stellt den **Stand** ein, nicht den unsichtbaren Grundwert: was dara
 und beim Zusperren wieder abgeräumt: 801 Zeilen Zeitausgleich und 561 Zeilen Urlaub legt man
 niemandem hin, der nur nachsieht (gemessen: 118 ms für beide).
 
-Darüber sitzt dasselbe **Schloss** wie auf der Dienstzeiten-Seite — dieselbe Zeile, dieselbe
-Beschriftung, derselbe Wink, wenn man ins Gesperrte tippt. Der alte gestrichelte Riegel
+Rechts im Kopf sitzt dieselbe Pille **Bearbeiten** wie auf der Dienstzeiten-Seite, mit demselben Wink,
+wenn man ins Gesperrte tippt. Der alte gestrichelte Riegel
 (`.kschloss`) ist entfallen.
 
 **Urlaub in Stunden oder Tagen** (seit 2. November 2026, Wunsch aus dem Team: wer nicht weiß,
@@ -2372,9 +2398,9 @@ mal Diensttage pro Woche — bei 2 Wochen Rhythmus mit 6 und 5 Diensttagen also 
 ### Urlaubsanspruch
 
 Eigener Punkt im Profilmenü, mit demselben Schloss. **Kein Rad**: das ist eine Zahl im Jahr,
-keine Uhrzeit, und sie ändert sich vielleicht einmal im Arbeitsleben — zwei Knöpfe für die
-Einheit, dann die Zahl zwischen Minus und Plus. Verschlossen bleibt die Zahl lesbar und nur
-das Verstellen ist fort.
+keine Uhrzeit, und sie ändert sich vielleicht einmal im Arbeitsleben. Verschlossen steht sie groß und
+allein da; aufgesperrt kommen Minus, Plus und die Einheit dazu. Darunter ein Satz, was das bei deinem
+Dienstplan heißt, und zwei Zeilen: *Noch offen* und *Nächste Gutschrift*.
 
 Der Jahresanspruch lässt sich in **Tagen oder Stunden** eintragen; Stunden werden über die
 durchschnittlichen Stunden eines Diensttages aus dem Dienstplan in Tage umgerechnet
@@ -3959,6 +3985,10 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **Einstellungen neu geordnet** (25. Dezember 2026): Alle Unterseiten teilen sich Kopf, Karten, Umschalter
+  und Speichern-Leiste, die Dienstzeiten bekommen Wochenzahl und Zeitstrahl, die Karte im Menü ist im
+  Dunkeln dunkel. Nebenbei: Menü öffnete in *Persönliche Daten*, Urlaubsanspruch ging ohne *Speichern*
+  verloren, Tablet war verrutscht. 2468 Prüfungen in 18 Reihen
 - **Seitentitel in der Kopfleiste** (25. Dezember 2026): Auf *Export* und *Meine Firma* ersetzt er Logo
   und Spruch, die Zeile darunter entfällt. Nebenbei: Beim Falten des unterschriebenen Blatts war MOJI
   kurz zweimal zu sehen. 2444 Prüfungen in 18 Reihen

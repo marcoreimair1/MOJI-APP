@@ -244,6 +244,9 @@ html.zur-website body{display:none}
   --oben:calc(env(safe-area-inset-top, 0px) + min(env(safe-area-inset-top, 0px) * 10, 20px));
 }
 :root{
+  /* Der Rand links und rechts in den Einstellungen und allen
+     Unterseiten. Am Tablet waechst er, dann steht alles mittig. */
+  --u-rand:max(14px,calc(50vw - 280px));
   /* ─── MOJI · Violett ───────────────────────────────────────────
      Farben aus dem App-Symbol gezogen, nicht geschätzt:
        #C643FE  Blob, kräftig        #D0E5FF  Periwinkle
@@ -944,10 +947,7 @@ body.locked #schnee{opacity:0}
 .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
 /* Platz für die Tab-Leiste nur dort, wo sie auch steht */
 #v-cal, #v-export, #v-firma{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
-/* Die Dienstzeiten, solange sie verschlossen sind. Aufgesperrt tritt die
-   Leiste zurueck und Speichern klebt selbst am unteren Rand. */
 #v-hours{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
-body.hrmodus #v-hours{padding-bottom:0}
 
 /* Eine Flaeche, kein Verlauf. Vorher lief der Grund von 74 auf 34
    Prozent hinunter, waehrend der Weichzeichner ueber die ganze Leiste
@@ -1227,35 +1227,34 @@ body.menuauf #avatar{transform:scale(.92)}
   opacity:0;visibility:hidden;transform:scale(.97) translateY(-8px);
   transition:opacity .26s var(--ease),transform .32s var(--ease-out),visibility .32s}
 .menu-card.dtauf #datenbox{opacity:1;visibility:visible;transform:none}
-/* Von oben, nicht von unten: die anderen Flaechen im Menue zeigen
-   Staende, dieses Blatt will ausgefuellt werden. Wenn die Tastatur
-   aufgeht, soll das erste Feld dort bleiben, wo es war. */
-.dt-inhalt{display:flex;flex-direction:column;gap:12px;padding:58px 12px 16px}
-.dt-h{margin:0 2px 2px;font-family:var(--font-dis);font-weight:400;font-size:21px;
-  letter-spacing:-.015em}
-.dt-lab{margin:4px 2px -4px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;
-  color:var(--tx-3)}
-.datenbox .dob{margin:0}
-.dt-mail{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:16px;
-  background:rgba(var(--s-auf),.05);box-shadow:inset 0 0 0 1px var(--line-2)}
-.dt-mail u{text-decoration:none;font-size:9px;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--tx-3)}
-.dt-mail b{font-size:14px;font-weight:600;word-break:break-all}
-.dt-mail small{font-size:11px;line-height:1.5;color:var(--tx-2)}
-.dt-hinweis{margin:0 2px;font-size:12px;color:var(--coral)}
-.dt-ok{margin-top:2px}
-/* Ein Pfeil führt aus jeder Fläche zurück ins Menü — oben links, wo er
-   niemandem im Weg ist. */
-.zurueckbtn{position:absolute;left:7px;top:6px;z-index:5;width:30px;height:30px;
-  border-radius:11px;display:grid;place-items:center;border:1px solid var(--line-2);
-  color:var(--tx-3);background:rgba(var(--s-tief),.5);transition:.18s var(--ease)}
-.zurueckbtn svg{width:15px;height:15px}
-.zurueckbtn:active{transform:scale(.92)}
-@media (hover:hover) and (pointer:fine){
-  .zurueckbtn:hover{color:var(--butter);border-color:var(--butter-dim)}
-}
-#konten,#uabox,.dlbox,.rangbox{padding-top:42px}
-.avgrid{padding-top:42px}
+/* Eine Karte, eine Zeile je Angabe: links wofuer, rechts der Wert. */
+.dt-karte{flex:none;overflow:hidden}
+.dt-zeile{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 15px}
+.dt-zeile + .dt-zeile{border-top:1px solid var(--line-2)}
+.dt-zeile > span:first-child{flex:none;width:92px;font-size:13px;color:var(--tx-2)}
+.dt-zeile input{flex:1;min-width:0;width:100%;height:54px;padding:0;border:0;outline:none;background:none;
+  font-size:16px;font-weight:600;color:var(--tx)}
+.dt-zeile input::placeholder{color:var(--tx-3);font-weight:500}
+/* Wo man gerade tippt, toent sich die Zeile — ein Rahmen im Rahmen
+   waere einer zu viel. */
+.dt-zeile:focus-within{background:rgba(var(--marke-rgb),.06)}
+.dt-zeile b{flex:1;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.dt-zeile .dob{flex:1;gap:6px;margin:0}
+.dt-zeile .dob[data-dob] input{flex:none;width:30px;height:54px;padding:0;border:0;background:none;font-size:16px;letter-spacing:0;text-align:center;font-variant-numeric:tabular-nums;border-radius:0}
+.dt-zeile .dob[data-dob] input:first-child{width:24px;margin-left:-5px}
+.dt-zeile .dob[data-dob] input:not([data-p="y"]){text-align:right}
+.dt-zeile .dob .sep{font-size:16px;font-weight:600;margin:0 -1px 0 -5px;color:var(--tx-2)}
+.dt-zeile .dob[data-dob] input[data-p="m"]{margin-left:-7px}
+.dt-zeile .dob[data-dob] input[data-p="y"]{width:50px;text-align:left}
+.dt-zeile .dob[data-dob] input:focus{box-shadow:none;color:var(--butter)}
+.dt-klein{margin:-4px 4px 0;font-size:12px;line-height:1.5;color:var(--tx-3)}
+.dt-hinweis{margin:0 4px;font-size:13px;font-weight:600;color:var(--za-minus)}
+.datenbox > .einb{flex:none;margin-top:6px}
+/* Auf ruhigem Grund braucht kein Knopf einen Schein. */
+.datenbox > .einb.prim, #hb-knopf{box-shadow:none}
+.menu-card.dtauf #datenbox > :not(.ukopf){animation:kIn .46s var(--ease-out) both}
+.menu-card.dtauf #datenbox > :nth-child(3){animation-delay:.05s}
+.menu-card.dtauf #datenbox > :nth-child(n+4){animation-delay:.09s}
 .menu-card.uaauf #uabox{opacity:1;visibility:visible;transform:none}
 .menu-card.uaauf .mbody > :not(#uabox){opacity:0;pointer-events:none}
 .menu-card.uaauf .kbox{animation:kIn .5s var(--ease-out) both}
@@ -1280,11 +1279,10 @@ body.menuauf #avatar{transform:scale(.92)}
   100%{opacity:1;transform:none}
 }
 @keyframes hbDa{from{opacity:0}}
-.hb-h{margin:0;text-align:center;font-family:var(--font-dis);font-weight:400;font-size:25px;letter-spacing:-.02em}
-.hb-s{margin:-4px auto 8px;max-width:30ch;text-align:center;font-size:14px;line-height:1.5;color:var(--tx-2);text-wrap:balance}
+.hb-s{margin:0 auto 10px;max-width:30ch;text-align:center;font-size:14px;line-height:1.5;color:var(--tx-2);text-wrap:balance}
 /* Sieht aus wie .mgruppe, darf aber nicht so heissen: Gruppen ohne
    Menuezeile blendet leereAusblenden() aus. */
-.hb-schritte{width:100%;max-width:520px;margin:0 auto;padding:0;list-style:none;box-sizing:border-box;
+.hb-schritte{width:100%;margin:0 auto;padding:0;list-style:none;box-sizing:border-box;
   border-radius:var(--r-m);background:var(--karte);border:1px solid var(--karte-rand);box-shadow:var(--karte-schatten)}
 .hb-schritte li{display:flex;align-items:center;gap:13px;padding:13px 14px;border-bottom:1px solid var(--line-2)}
 .hb-schritte li:last-child{border-bottom:none}
@@ -1292,43 +1290,38 @@ body.menuauf #avatar{transform:scale(.92)}
   background:rgba(var(--marke-rgb),.13);color:var(--butter)}
 .hb-schritte b{display:block;font-size:14.5px;font-weight:600;line-height:1.3;color:var(--tx)}
 .hb-schritte small{display:block;margin-top:1px;font-size:12px;line-height:1.4;color:var(--tx-2)}
-#hb-knopf{width:100%;max-width:520px;margin:0 auto}
+#hb-knopf{flex:none}
 #hb-knopf[hidden],#hb-schritte[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){
   .menu-card.hbauf .hb-moji img,.menu-card.hbauf .hb-moji b,.menu-card.hbauf .hb-schritte > *{animation:none}
 }
-/* Tage oder Stunden — zwei Knöpfe, einer davon leuchtet. */
-.uaein{display:flex;gap:8px;margin:12px 0 11px}
-.uaein button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid var(--line-2);
-  font-size:12.5px;font-weight:600;color:var(--tx-3);transition:.18s var(--ease)}
-.uaein button.on{border-color:var(--butter-dim);background:rgba(var(--marke-rgb),.12);color:var(--butter)}
-.uahint{margin:12px 0 0;font-size:11px;line-height:1.5;color:var(--tx-3)}
 /* ─── Urlaubsanspruch ────────────────────────────────────────────
-   Hier braucht es kein Rad: das ist eine Zahl im Jahr, keine Uhrzeit,
-   und sie aendert sich vielleicht einmal im Arbeitsleben. Zwei Knoepfe
-   fuer die Einheit, dann die Zahl zwischen Minus und Plus — nur eben
-   im Anstrich der uebrigen App. */
-#uabox .uaein{gap:9px;margin:14px 0 12px}
-#uabox .uaein button{padding:13px 6px;border-radius:15px;font-size:13.5px;font-weight:650;
-  background:var(--karte);border:1px solid var(--karte-rand);box-shadow:var(--karte-schatten);
-  color:var(--tx-2);transition:.22s var(--ease)}
-#uabox .uaein button.on{border-color:transparent;color:var(--on-primary);
-  background:linear-gradient(140deg,var(--butter-2),var(--butter))}
-#uabox .zastepper{display:flex;align-items:center;gap:12px;padding:10px 12px;
-  border-radius:18px;background:rgba(var(--tx-rgb),.05);border:1px solid var(--line-2)}
-#uabox .zawert{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px}
-#uabox .zabtn{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
-  background:var(--karte);border:1px solid var(--karte-rand);box-shadow:var(--karte-schatten);
-  color:var(--tx);transition:transform .18s var(--ease),opacity .3s var(--ease)}
-#uabox .zabtn:active{transform:scale(.92)}
-#uabox .zabtn svg{width:18px;height:18px}
+   Eine Zahl im Jahr, kein Rad: sie aendert sich vielleicht einmal im
+   Arbeitsleben. Verschlossen steht sie allein und gross da, aufgesperrt
+   kommen Minus und Plus dazu und darunter die Einheit. */
+.ua-karte{padding:26px 16px 24px}
+/* Alles mit #uabox: dieselben Knoepfe stehen auch im Tagesblatt. */
+#uabox .zastepper{display:grid;grid-template-columns:50px minmax(0,1fr) 50px;align-items:center;gap:8px}
+#uabox .zawert{display:block;height:auto;min-width:0;text-align:center;background:none;border:0}
+#uabox .zawert b{display:block;font-family:var(--font-dis);font-weight:400;font-size:60px;line-height:1;
+  letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#uabox .zawert u{display:block;margin-top:7px;text-decoration:none;font-size:14px;font-weight:600;color:var(--tx-2)}
+#uabox .zabtn{width:50px;height:50px;border:0;border-radius:50%;
+  background:rgba(var(--marke-rgb),.11);color:var(--butter);
+  transition:scale .2s var(--ease-out),opacity .3s var(--ease),transform .42s var(--feder),visibility .3s}
+#uabox .zabtn:active{scale:.88}
 /* Verschlossen bleibt die Zahl lesbar, nur das Verstellen ist fort. */
-#uabox .zabtn,#uabox .uaein{opacity:.3;pointer-events:none}
-#uabox.frei .zabtn,#uabox.frei .uaein{opacity:1;pointer-events:auto}
-.uahint b{color:var(--tx-2);font-weight:600}
+#uabox .zabtn{opacity:0;visibility:hidden;transform:scale(.4)}
+#uabox.frei .zabtn{opacity:1;visibility:visible;transform:none}
+#ua-einheit{margin-top:24px}
+/* Darunter, was das heisst: ein Satz, dann drei Zeilen. */
+.uahint{margin:2px 0 0;padding:15px 16px 4px;font-size:13px;line-height:1.55;color:var(--tx-2)}
+.uahint p{margin:0 0 11px}
+.uahint b{color:var(--tx);font-weight:650}
 .uahint .uamin, .uahint .uamin b{color:var(--warn)}
-#uabox .zawert b{font-size:26px}
-#uabox .zawert u{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.ua-zeile{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px solid var(--line-2)}
+.ua-zeile b{text-align:right;font-variant-numeric:tabular-nums}
+.menu-card.uaauf .uahint{animation:kIn .5s .07s var(--ease-out) both}
 
 /* Löschen liegt auf derselben Fläche — nur eben in Rot gehalten. */
 .dlbox{position:absolute;inset:-4px -6px;z-index:4;display:flex;flex-direction:column;
@@ -1338,101 +1331,63 @@ body.menuauf #avatar{transform:scale(.92)}
   transition:opacity .26s var(--ease),transform .32s var(--ease-out),visibility .32s}
 .menu-card.dlauf .dlbox{opacity:1;visibility:visible;transform:none}
 .menu-card.dlauf .mbody > :not(.dlbox){opacity:0;pointer-events:none}
-.dlb-h{display:block;font-family:var(--font-dis);font-weight:400;font-size:18px;
-  letter-spacing:-.01em;margin:0 2px 1px}
-.dlb-s{display:block;font-size:11px;color:var(--tx-3);margin:0 2px 9px}
-.dlbox .dl-liste{margin:0 0 9px}
-.dlbox .dl-zeile{padding:6px 0;font-size:12.5px;gap:9px}
-.dlbox .dl-zeile svg{width:14px;height:14px}
-.dlbox .dl-warn{margin:0 0 10px;padding:9px 11px;font-size:11px;line-height:1.45;gap:9px}
-.dlbox .dl-warn svg{width:15px;height:15px}
-/* Nichts wird gequetscht; nur die Aufzählung gibt nach und rollt notfalls.
-   So sitzt der Knopf immer bündig an der Linie unten. */
 .dlbox > *{flex:none}
-.dlbox .dl-liste{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-.dlb-weg{margin-bottom:0}
-.dlbox .dlz{height:52px}
-.dlbox .dlz-knopf{width:44px;height:44px;border-radius:13px}
-.dlbox .dlz-text{font-size:12.5px;padding-left:30px}
-.dlb-weg{width:100%;margin-top:9px;padding:11px 18px}
-.menu-card.dlauf .dlbox > *{animation:kIn .46s var(--ease-out) both}
+.dlb-h{display:block;font-family:var(--font-dis);font-weight:400;font-size:27px;line-height:1.1;letter-spacing:-.02em;margin:16px 2px 0}
+.dlb-s{display:block;font-size:14px;color:var(--tx-2);margin:-5px 2px 6px}
+.dlbox .dl-liste{margin:0;padding:3px 15px}
+.dlbox .dl-zeile{min-height:46px;padding:0;font-size:14px;gap:12px}
+.dlbox .dl-warn{margin:2px 2px 4px}
+.dlb-weg{width:100%}
+.menu-card.dlauf .dlbox > :not(.ukopf){animation:kIn .46s var(--ease-out) both}
 .menu-card.dlauf .dlbox > :nth-child(3){animation-delay:.05s}
 .menu-card.dlauf .dlbox > :nth-child(4){animation-delay:.09s}
 .menu-card.dlauf .dlbox > :nth-child(5){animation-delay:.13s}
 .menu-card.dlauf .dlbox > :nth-child(6){animation-delay:.17s}
-.kbox{border:1px solid var(--line-2);border-radius:18px;padding:13px 14px 11px;
-  background:linear-gradient(165deg,rgba(var(--s-hoch),.55),rgba(var(--s-tief),.30))}
+.kbox{flex:none;padding:15px 15px 14px}
 .menu-card.kauf .kbox{animation:kIn .5s var(--ease-out) both}
-.menu-card.kauf .kbox:nth-child(2){animation-delay:.09s}
+.menu-card.kauf .kbox + .kbox{animation-delay:.07s}
 @keyframes kIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
-.kkopf{display:flex;align-items:center;gap:10px}
-.kico{flex:none;width:30px;height:30px;border-radius:11px;display:grid;place-items:center;
-  border:1px solid var(--line-2);color:var(--tx-2)}
-.kico svg{width:15px;height:15px}
-.kbox[data-k=za] .kico{color:var(--c-arbeit);background:rgba(var(--c-arbeit-rgb-f),.12)}
-.kbox[data-k=ur] .kico{color:var(--c-urlaub);background:rgba(var(--c-urlaub-rgb-f),.12)}
-.ktxt b{display:block;font-size:13.5px;font-weight:600;letter-spacing:-.01em}
-.ktxt small{display:block;font-size:10.5px;color:var(--tx-3);margin-top:1px}
-/* Stunden oder Tage — ein kleiner Schieber rechts im Kopf der
-   Urlaubskachel. Der gewaehlte Teil hebt sich ab wie eine Karte. */
-.kein{flex:none;margin-left:auto;display:flex;gap:2px;padding:3px;border-radius:12px;
-  background:rgba(var(--tx-rgb),.06);border:1px solid var(--line-2)}
-.kein button{padding:6px 10px;border-radius:9px;border:1px solid transparent;
-  font-size:11.5px;font-weight:600;color:var(--tx-3);transition:.18s var(--ease)}
-.kein button.on{background:var(--karte);border-color:var(--karte-rand);
-  box-shadow:var(--karte-schatten);color:var(--c-urlaub-tx)}
-.kzahl{display:flex;align-items:baseline;gap:7px;margin:9px 0 0}
-.kzahl b{font-family:var(--font-dis);font-weight:400;font-size:34px;line-height:1.05;
-  font-variant-numeric:tabular-nums;letter-spacing:-.02em;transition:color .3s}
-.kzahl u{text-decoration:none;font-size:11.5px;color:var(--tx-3)}
+.kkopf{display:flex;align-items:center;gap:12px}
+.kico{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center}
+.kico svg{width:20px;height:20px}
+.kbox[data-k=za] .kico{color:var(--c-zeit-tx);background:rgba(var(--c-zeit-rgb-f),.17)}
+.kbox[data-k=ur] .kico{color:var(--c-urlaub-tx);background:rgba(var(--c-urlaub-rgb-f),.17)}
+.ktxt{min-width:0}
+.ktxt b{display:block;font-size:14.5px;font-weight:600;line-height:1.3}
+.ktxt small{display:block;font-size:11.5px;line-height:1.4;color:var(--tx-3);margin-top:1px}
+/* Stunden oder Tage: der Umschalter in klein. */
+.useg.kein{flex:none;margin-left:auto;border-radius:12px}
+.useg.kein button{flex:none;padding:6px 10px;border-radius:9px;font-size:12px}
+.kzahl{display:flex;align-items:baseline;gap:7px;margin:15px 0 0}
+.kzahl b{font-family:var(--font-dis);font-weight:400;font-size:44px;line-height:1;
+  font-variant-numeric:tabular-nums;letter-spacing:-.03em;transition:color .3s}
+.kzahl u{text-decoration:none;font-size:14px;font-weight:600;color:var(--tx-2)}
 .kbox[data-k=za] .kzahl b{color:var(--tx)}
 .kbox[data-k=za].plus  .kzahl b{color:var(--za-plus)}
 .kbox[data-k=za].minus .kzahl b{color:var(--za-minus)}
 .kbox[data-k=ur] .kzahl b{color:var(--c-urlaub)}
-.kbar{height:5px;border-radius:99px;background:rgba(var(--tx-rgb),.09);margin:10px 0 0;overflow:hidden}
+.kbar{height:7px;border-radius:99px;background:rgba(var(--c-urlaub-rgb-f),.18);margin:14px 0 0;overflow:hidden}
 .kbar i{display:block;height:100%;width:0;border-radius:99px;
   background:linear-gradient(90deg,var(--c-urlaub),var(--butter-2));
   transition:width .7s var(--ease-out)}
 .kfuss{display:flex;align-items:center;gap:10px;margin-top:9px}
-.kfuss small{flex:1;min-width:0;font-size:10.5px;line-height:1.45;color:var(--tx-3)}
+.kfuss small{flex:1;min-width:0;font-size:12px;line-height:1.5;color:var(--tx-3)}
 
 /* Das Rad steht erst nach dem Aufsperren da — davor ist die Kachel eine
    Anzeige und sonst nichts. Gebaut wird es auch erst dann, siehe
    kRaeder(): 800 Zeilen legt man niemandem hin, der nur nachsieht. */
-.krad{margin:11px 0 1px;animation:kRadRein .42s var(--ease-out) both}
+.krad{margin:14px 0 1px;animation:kRadRein .42s var(--ease-out) both}
 .krad:empty{display:none}
 @keyframes kRadRein{from{opacity:0;transform:translateY(-8px)}}
 .krad .rad{height:120px}
 .krad .rad-roll{padding:43px 0}
 .krad .rad-roll i{font-size:16px}
 
-/* Das Schloss ueber den Kacheln: dieselbe Zeile wie bei den
-   Dienstzeiten, nur etwas schmaler — im Menue ist weniger Platz. */
-.konten .k-schloss{margin-bottom:2px;padding:12px 13px}
-.konten .k-schloss .swi{width:34px;height:34px;border-radius:11px}
-.konten .k-schloss .swt{font-size:13.5px}
-.konten .k-schloss .swt small{font-size:11px}
-.konten .k-schloss .swr{width:44px;height:26px}
-.konten .k-schloss .swr i{width:20px;height:20px}
-.konten .k-schloss[aria-pressed="true"] .swr i{transform:translateX(18px)}
-
-/* Speichern: gleiche Breite und Rundung wie die Kacheln, in Gelb. */
-.ksave{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
-  border-radius:14px;font-size:14px;font-weight:600;letter-spacing:.01em;
-  background:linear-gradient(120deg,var(--butter-2),var(--butter));color:var(--on-primary);
-  border:1px solid var(--butter);
-  height:0;padding:0;margin-top:-11px;opacity:0;transform:translateY(-8px) scale(.98);overflow:hidden;
-  transition:height .34s var(--ease-out),opacity .24s var(--ease),
-             transform .34s var(--ease-out),margin .34s var(--ease-out)}
-.ksave svg{width:16px;height:16px;transition:transform .34s var(--ease-out)}
-.ksave b{font-weight:600}
+.ksave b{font-weight:650}
+.ksave svg{transition:transform .34s var(--ease-out)}
 /* Nach dem Sichern kurz grün: derselbe Ton wie beim gesammelten Zeitausgleich. */
-.ksave.ok{background:linear-gradient(135deg,var(--za-plus),#93F0C6);
-  border-color:var(--za-plus)!important;color:#05241A}
+.uleiste .ksave.ok{background:linear-gradient(135deg,var(--za-plus),#93F0C6);color:#05241A}
 .ksave.ok svg{transform:scale(1.18)}
-.konten.frei .ksave{height:48px;margin-top:0;opacity:1;transform:none}
-.ksave:hover{filter:brightness(1.05)}
-.ksave:active{transform:scale(.985)}
 /* Dieselbe Rundung im Verhältnis wie beim kleinen Bild oben rechts —
    34 % der Kante. So sind die Pastellecken gleich weit weggenommen und
    die Kachel wirkt in jeder Größe wie dieselbe Form. */
@@ -1567,15 +1522,7 @@ h1.dis i{font-style:italic;color:var(--butter)}
 
 
 .navrow{display:flex;align-items:center;gap:12px;margin-top:24px}
-.navrow.sticky{position:sticky;bottom:0;z-index:20;margin:18px -20px 0;
-  padding:16px 24px calc(16px + env(safe-area-inset-bottom));transition:background .3s}
-.navrow.hide{display:none}
 @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
-/* Ohne Weichzeichner: der Verlauf faengt bei null an, der Weichzeichner
-   aber wirkt ueberall gleich — oben entstuende dieselbe Schliere wie
-   frueher am Kopf. Der Verlauf allein reicht, er endet ohnehin bei
-   94 Prozent. */
-.navrow.sticky.solid{background:linear-gradient(180deg,rgba(var(--s-tief),0),rgba(var(--s-tief),.94) 42%)}
 
 /* Monatsgitter. Seit 25.12.2026 vier nebeneinander und ohne Rahmen: die
    Auswahl ist das Einzige, was leuchtet, dafuer hat das Blatt darueber
@@ -1922,10 +1869,13 @@ body.nobar .topbar{display:none}
 .sab-rot-w button.on{border-color:var(--butter-dim);background:rgba(var(--marke-rgb),.12);color:var(--butter)}
 .sab-rot-w button small{display:block;margin-top:1px;font-size:10px;font-weight:600;opacity:.7}
 /* Verlauf der Dienstplan-Fassungen */
-.shist{margin-top:14px}
-.shist-z{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:14px;
-  border:1px solid var(--line-2);background:rgba(var(--s-auf),.02);margin-top:8px}
-.shist-z.jetzt{border-color:var(--butter-dim);background:rgba(var(--marke-rgb),.07)}
+.shist{margin-top:12px;padding:15px 15px 4px}
+.shist h3{margin:0 0 2px;font-size:14.5px;font-weight:600}
+.shist .hint{margin:0 0 11px;font-size:12.5px;line-height:1.45;color:var(--tx-2)}
+.shist-z{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid var(--line-2)}
+.shist-z.jetzt b{color:var(--butter)}
+/* Entfernen aendert alte Monate, das gibt es nur beim Bearbeiten. */
+.hr-sperre.zu .shist-weg, .hr-sperre.zu .shist-offen{display:none}
 .shist-z > span{flex:1;min-width:0}
 .shist-z b{display:block;font-size:13px;font-weight:600}
 .shist-z small{display:block;margin-top:2px;font-size:11.5px;color:var(--tx-3)}
@@ -1976,7 +1926,7 @@ body.nobar .topbar{display:none}
 .exhbtn:active{scale:.94}
 .exhbtn:focus-visible{outline:2px solid var(--butter);outline-offset:2px}
 @media(max-width:345px){.exhbtn span{display:none}}
-.exh{font-family:var(--font-dis);font-size:21px;font-weight:400;letter-spacing:-.01em;
+.exh,.ukt{font-family:var(--font-dis);font-size:21px;font-weight:400;letter-spacing:-.01em;
   line-height:1;white-space:nowrap;margin:0}
 .exh i{font-style:normal;color:var(--butter)}
 
@@ -2408,6 +2358,8 @@ body.zrmodus #tabbar, body.sigmodus #tabbar,
    Verwerfen am Platz der Leiste. Bis 02.11.2026 lag die Leiste darueber
    (z-index 46 gegen 20) — Speichern war nicht zu treffen. */
 body.hrmodus #tabbar,
+/* Dasselbe bei Zeit & Urlaub und beim Urlaubsanspruch. */
+body.umodus #tabbar,
 /* Und wann immer etwas die Seite festhaelt: Vorspann, Gruss, Blaetter,
    der Kartenstapel. Der Vorspann traegt absichtlich keinen eigenen
    Grund — er laesst die Farbwolken der App durch —, und damit liess er
@@ -2527,34 +2479,30 @@ body.locked #tabbar{
 .dl-zeile + .dl-zeile{border-top:1px solid var(--line-2)}
 .dl-zeile svg{width:16px;height:16px;flex:none;color:var(--tx-3)}
 .dl-zeile b{color:var(--tx);font-weight:600}
-.dl-warn{display:flex;gap:11px;padding:13px 14px;margin:0 0 20px;border-radius:16px;
-  background:rgba(255,142,110,.09);border:1px solid rgba(255,142,110,.22);
-  font-size:12.5px;line-height:1.5;color:var(--tx-2)}
-.dl-warn svg{width:18px;height:18px;flex:none;color:var(--coral);margin-top:1px}
-.dl-warn b{color:var(--coral);font-weight:600}
+.dl-warn{font-size:13px;line-height:1.5;color:var(--tx-2)}
+.dl-warn b{color:var(--tx);font-weight:650}
 
 /* Der Zug muss über die ganze Breite gehen — genau das macht ihn zur
    bewussten Handlung und nicht zum Verrutschen. */
 .dlz{position:relative;height:60px;border-radius:18px;overflow:hidden;
-  background:rgba(var(--s-tief),.55);border:1px solid rgba(255,142,110,.28);
+  background:rgba(var(--za-minus-rgb),.1);
   touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
 .dlz:active{cursor:grabbing}
 .dlz::before{content:'';position:absolute;inset:0;border-radius:17px;
-  background:linear-gradient(90deg,rgba(255,142,110,.32),rgba(255,142,110,0) 70%);
+  background:linear-gradient(90deg,rgba(var(--za-minus-rgb),.32),rgba(var(--za-minus-rgb),0) 70%);
   opacity:var(--fort,0);transition:opacity .18s}
 .dlz-text{position:absolute;inset:0;display:grid;place-items:center;padding-left:34px;
-  font-size:13.5px;font-weight:600;color:var(--tx-3);pointer-events:none;
+  font-size:13.5px;font-weight:600;color:var(--za-minus);pointer-events:none;
   transition:color .2s,opacity .2s}
 .dlz-knopf{position:absolute;left:4px;top:4px;width:52px;height:52px;border-radius:15px;
-  display:grid;place-items:center;color:#2A0F07;
-  background:linear-gradient(140deg,#FFB199,var(--coral));
-  box-shadow:0 8px 22px -8px rgba(255,142,110,.75);
+  display:grid;place-items:center;color:#fff;
+  background:var(--za-minus);
+  box-shadow:0 8px 22px -8px rgba(var(--za-minus-rgb),.75);
   transform:translateX(var(--zug,0px));pointer-events:none}
 .dlz-knopf svg{width:21px;height:21px}
 .dlz.zieht .dlz-knopf{transition:none}
 .dlz:not(.zieht) .dlz-knopf{transition:transform .34s var(--ease-out)}
-.dlz.reif{border-color:var(--coral);background:rgba(255,142,110,.16)}
-.dlz.reif .dlz-text{color:var(--coral)}
+.dlz.reif{background:rgba(var(--za-minus-rgb),.2)}
 .dlz.laeuft .dlz-text{opacity:.55}
 .dlz.laeuft{pointer-events:none}
 @media(prefers-reduced-motion:reduce){
@@ -4873,7 +4821,8 @@ body.halloflug .tabbar .avatar, body.halloflug #av-zaehler{opacity:0;transition:
 .fabbar{position:fixed;left:0;right:0;bottom:0;z-index:35;
   display:flex;align-items:center;justify-content:center;gap:10px;
   padding:16px 20px calc(16px + env(safe-area-inset-bottom));
-  /* Wie bei .navrow.sticky.solid: Verlauf ja, Weichzeichner nein. */
+  /* Verlauf ja, Weichzeichner nein: der Verlauf faengt bei null an, der
+     Weichzeichner aber wirkt ueberall gleich — oben entstuende eine Schliere. */
   background:linear-gradient(180deg,rgba(var(--s-tief),0),rgba(var(--s-tief),.94) 42%)}
 .fabbar .btn{flex:1 1 0;max-width:210px;justify-content:center;padding:16px 14px;font-size:14px}
 .fabbar .btn svg{width:17px;height:17px}
@@ -4893,7 +4842,6 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
   .lede{font-size:14.5px}
   .btn{padding:15px 22px}
   .topbar-in{padding:11px 14px}
-  .navrow.sticky{margin-left:-14px;margin-right:-14px;padding-left:18px;padding-right:18px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::after,*::before{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -5050,12 +4998,6 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
    Klassen (:not zaehlt seinen Inhalt mit), eine .sofort allein waere
    zu schwach und die Zeilen liefen doch wieder ein. */
 .menu.on.sofort:not(.zu) .menu-card > *{ animation:none }
-/* Eine Breite für alles. Vorher trug nur .menu-card > * die Begrenzung —
-   die Profilkarte ist ein direktes Kind, die Gruppen nicht. Auf breiten
-   Geräten lief die Karte deshalb anders als die Boxen darunter. */
-.mkopf, .mausweis, .msek, .mgruppe, .mfoot{
-  max-width:520px; margin-left:auto; margin-right:auto; box-sizing:border-box;
-}
 
 /* ─── Kopf ───────────────────────────────────────────────────────
    Ohne Text. Überschrift und Untertitel wiederholten nur, was die
@@ -5077,12 +5019,12 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
 /* ─── Abschnitte ─────────────────────────────────────────────────── */
 .msek{
   display:flex; align-items:center; gap:12px;
-  margin:26px 20px 9px; font-size:12.5px; font-weight:600; color:var(--tx-2);
+  margin:26px calc(var(--u-rand) + 6px) 9px; font-size:12.5px; font-weight:600; color:var(--tx-2);
 }
 .msek::after{ content:''; flex:1; height:1px; background:var(--line-2) }
 
 .mgruppe{
-  margin:0 14px; border-radius:var(--r-m);
+  margin:0 var(--u-rand); border-radius:var(--r-m);
   border:1px solid var(--line-2); background:rgba(var(--s-auf),.035);
   overflow:hidden;
 }
@@ -5148,7 +5090,7 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
    genug dafuer; die dunkle Variante --rf2 kommt nur als Akzent vor. */
 .mausweis{
   position:relative; overflow:hidden; isolation:isolate;
-  margin:4px 14px 14px; border-radius:var(--r-m);
+  margin:4px var(--u-rand) 14px; border-radius:var(--r-m);
   /* Eigene Tinte statt --f-2: das ist ein Kartentoken und in der hellen
      Fassung fast Weiss — auf dem Pastell waere der Name unsichtbar
      gewesen. Der Grund hier ist in BEIDEN Fassungen hell (--pa mischt
@@ -5329,12 +5271,30 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
 .ma-band span{ font-size:9.5px; letter-spacing:.12em; text-transform:uppercase;
   color:rgba(255,255,255,.55) }
 
+/* ─── Die Karte bei Nacht ─────────────────────────────────────────
+   Bis 25.12.2026 trug sie auch im Dunkeln ihr Pastell und war damit das
+   Hellste am ganzen Schirm. Jetzt dieselbe Stufenfarbe, nur tief: --na
+   und --nb kommen wie --pa und --pb aus rangVars(). Die Tinte dreht
+   sich mit, alles andere wird durchscheinendes Weiss. */
+:root[data-theme="dark"] .mausweis{
+  --ma-ink:#F6F2FC; --ma-ink-2:rgba(246,242,252,.66);
+  background:linear-gradient(168deg,var(--na,#3B3557) 0%,var(--nb,#221C36) 62%,var(--na,#3B3557) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+}
+:root[data-theme="dark"] .ma-glanz{
+  background:linear-gradient(102deg,transparent 38%,rgba(255,255,255,.09) 49%,transparent 60%) }
+:root[data-theme="dark"] .ma-karten{ background:rgba(255,255,255,.13); box-shadow:none }
+:root[data-theme="dark"] .avstift{ box-shadow:0 0 0 3px var(--na,#3B3557) }
+:root[data-theme="dark"] .mw{ background:rgba(255,255,255,.08); box-shadow:inset 0 0 0 1px rgba(255,255,255,.07) }
+:root[data-theme="dark"] .mausweis .mr-schiene{ background:rgba(255,255,255,.14) }
+:root[data-theme="dark"] .ma-band{ background:rgba(255,255,255,.07) }
+
 /* ─── Die Kachelreihe unter der Karte ────────────────────────────
    Eckig, gleich breit, mit Beschriftung: ein Symbol allein muss man
    raten. minmax(0,1fr), weil ein Gitterfeld sonst mindestens so breit
    wird wie sein Inhalt und die Reihe ueber den Rand liefe. */
 .ikonleiste{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px;
-  margin:0 14px 16px }
+  margin:0 var(--u-rand) 16px }
 .ikon{ position:relative; display:flex; flex-direction:column; align-items:center; gap:6px;
   min-width:0; padding:11px 3px 9px; border:0; border-radius:17px; cursor:pointer;
   background:var(--f-1, rgba(255,255,255,.06)); box-shadow:inset 0 0 0 1px var(--line-2);
@@ -5383,7 +5343,7 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
    stand "Anmeldung & Post" als leere Zeile da. */
 .msek.leer, .mgruppe.leer{ display:none }
 
-.mfoot{ margin:26px 20px calc(28px + env(safe-area-inset-bottom)); text-align:center }
+.mfoot{ margin:26px calc(var(--u-rand) + 6px) calc(28px + env(safe-area-inset-bottom)); text-align:center }
 
 /* ─── Die Flächen, die sich über das Menü legen ──────────────────
    Bildwahl, Stände, Urlaubsanspruch, Stufen und Löschen waren auf die
@@ -5398,10 +5358,6 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
    Ein Untermenü ist jetzt ein eigener Bildschirm: fest am Fenster,
    deckend, mit eigenem Lauf. Nichts davon hängt mehr an der Höhe des
    Menüs darunter. */
-/* #konten und #uabox stehen weiter oben mit padding-top:42px als
-   ID-Regel — die schlaegt jede Klasse. Deshalb tragen sie hier ihre
-   eigene Auswahl mit, sonst begaenne ihr Inhalt 16 px zu hoch und der
-   Zurueck-Pfeil laege auf der ersten Zeile. */
 .avgrid, .konten, .datenbox, .uabox, .rangbox, .dlbox, #konten, #uabox{
   position:fixed; inset:0; z-index:6;
   width:auto; height:auto; max-height:none;
@@ -5411,7 +5367,7 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
      und was darunter geriet, war nicht mehr zu treffen — in der
      Bildauswahl die letzte Reihe, in den persoenlichen Daten der
      Speichern-Knopf. */
-  padding:calc(58px + var(--oben)) 14px calc(96px + env(safe-area-inset-bottom));
+  padding:0 var(--u-rand) calc(96px + env(safe-area-inset-bottom));
   overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;
   justify-content:flex-start; align-content:start; gap:12px;
@@ -5421,10 +5377,7 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
    bricht ihn ab (pointercancel): der Wisch zurueck tat dort nichts. Jede
    Flaeche rollt selbst, darum braucht sie die Angabe auch selbst. */
 #menu, .menu-card, .avgrid, .konten, .datenbox, .uabox, .dlbox{ touch-action:pan-y }
-/* Nur noch aufblenden, nicht mehr schieben und schrumpfen. Ein transform
-   an der Fläche würde ausserdem den Zurück-Pfeil mitnehmen: er ist fest
-   am Fenster, und ein transform am Vorfahren macht daraus wieder ein
-   absolutes Element. */
+/* Nur noch aufblenden, nicht mehr schieben und schrumpfen. */
 .avgrid, .konten, .datenbox, .uabox, .rangbox, .dlbox, #konten, #uabox{
   transform:none; transition:opacity .28s var(--ease-blend), visibility .28s;
 }
@@ -5443,38 +5396,95 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
 .menu-card.uaauf .mbody, .menu-card.hbauf .mbody,
 .menu-card.rauf .mbody, .menu-card.dlauf .mbody{ z-index:6 }
 
-/* Der Zurück-Pfeil sass im Nichts. Jetzt sitzt er dort, wo im Menü der
-   Schliessen-Knopf sitzt — nur auf der anderen Seite, weil er zurück
-   führt und nicht hinaus. Gleiche Grösse, gleiche Form. */
-.avgrid .zurueckbtn, .konten .zurueckbtn, .datenbox .zurueckbtn, .uabox .zurueckbtn,
-.rangbox .zurueckbtn, .dlbox .zurueckbtn{
-  position:fixed; left:14px; top:calc(12px + var(--oben));
-  width:38px; height:38px; border-radius:13px; z-index:8;
-  border:1px solid var(--karte-rand); background:var(--karte); color:var(--tx-2);
-  box-shadow:var(--karte-schatten);
-}
-.avgrid .zurueckbtn svg, .konten .zurueckbtn svg, .uabox .zurueckbtn svg,
-.rangbox .zurueckbtn svg, .dlbox .zurueckbtn svg{ width:18px; height:18px }
+/* ═══ EINE FORM FUER ALLE UNTERSEITEN ═══════════════════════════════
+   Neu am 25.12.2026. Vorher hatte jede ihren eigenen Kopf: mal nur ein
+   schwebender Pfeil, mal „ZURUECK" in Grossbuchstaben, mal eine grosse
+   Ueberschrift, mal gar keine. Jetzt gilt ueberall dasselbe: oben die
+   Zeile .ukopf, darunter Karten wie im Menue, ein Umschalter (.useg)
+   und unten, wenn es etwas zu entscheiden gibt, die Leiste .uleiste. */
+
+/* Der Kopf: so hoch wie die Kopfleiste auf Export und Meine Firma, damit
+   beim Wechseln nichts springt. Er klebt, statt fest zu stehen — so geht
+   er beim Wischen mit der Seite mit. */
+.ukopf{ position:sticky; top:0; z-index:8; flex:none; grid-column:1/-1; box-sizing:content-box;
+  display:flex; align-items:center; gap:4px; height:23px;
+  margin:0 calc(var(--u-rand) * -1); padding:calc(var(--oben) + 13px) var(--u-rand) 13px;
+  background:var(--ink); border-bottom:1px solid var(--line-2) }
+@media(max-width:560px){ .ukopf{ height:20px } }
+@media(max-width:520px){ .ukopf{ padding-top:calc(var(--oben) + 11px); padding-bottom:11px } }
+.ukt{ min-width:0; overflow:hidden; text-overflow:ellipsis; padding:4px 0 }
+.zurueckbtn{ position:relative; flex:none; display:grid; place-items:center;
+  width:36px; height:36px; margin:-8px 0 -8px -11px; border-radius:50%; color:var(--tx-2);
+  transition:scale .22s var(--ease-out), background .22s; -webkit-tap-highlight-color:transparent }
+.zurueckbtn::after{ content:""; position:absolute; inset:-5px -8px }
+.zurueckbtn svg{ width:20px; height:20px }
+.zurueckbtn:active{ scale:.88; background:rgba(var(--marke-rgb),.12) }
+.zurueckbtn:focus-visible{ outline:2px solid var(--butter); outline-offset:-2px }
+
+/* Bearbeiten: erst schauen, dann aufsperren. Bis 25.12.2026 war das eine
+   eigene hohe Zeile mit Regler; jetzt eine Pille rechts im Kopf, auf
+   jeder Seite an derselben Stelle. Offen fuellt sie sich. */
+.uschloss{ position:relative; flex:none; margin:-7px 0 -7px auto; display:inline-flex; align-items:center;
+  gap:6px; height:32px; padding:0 13px 0 9px; border-radius:99px; white-space:nowrap;
+  font-size:12.5px; font-weight:650; color:var(--butter); background:rgba(var(--marke-rgb),.11);
+  transition:background .3s var(--ease), color .3s var(--ease), scale .22s var(--ease-out);
+  -webkit-tap-highlight-color:transparent }
+.uschloss::after{ content:""; position:absolute; inset:-7px -8px }
+.uschloss:active{ scale:.94 }
+.uschloss:focus-visible{ outline:2px solid var(--butter); outline-offset:2px }
+.uschloss[aria-pressed="true"]{ color:var(--on-primary); background:var(--butter) }
+.uschloss.klack{ animation:usKlack .44s var(--ease-out) }
+@keyframes usKlack{ 38%{ transform:scale(1.07) } 100%{ transform:none } }
+@media(max-width:345px){ .uschloss b{ display:none } .uschloss{ padding:0 9px } }
+
+/* Die Karte: dieselbe wie um die Menuezeilen. */
+.ukarte, .kbox, #v-hours .card{ background:var(--karte); border:1px solid var(--karte-rand);
+  box-shadow:var(--karte-schatten); border-radius:var(--r-m);
+  -webkit-backdrop-filter:none; backdrop-filter:none }
+
+/* Der Umschalter: Wochen, Tage, Stunden, Rhythmus — ueberall derselbe. */
+.useg{ display:flex; gap:3px; padding:3px; border-radius:14px; background:rgba(var(--marke-rgb),.09) }
+.useg button{ flex:1; min-width:0; padding:9px 4px; border-radius:11px; text-align:center; white-space:nowrap;
+  font-size:13px; font-weight:600; line-height:1.3; color:var(--tx-2);
+  transition:background .24s var(--ease), color .24s var(--ease), box-shadow .24s, scale .2s var(--ease-out);
+  -webkit-tap-highlight-color:transparent }
+.useg button:active{ scale:.96 }
+.useg button.on{ color:var(--tx); background:rgba(255,255,255,.14) }
+:root[data-theme="light"] .useg button.on{ background:#fff; box-shadow:0 2px 9px -4px rgba(26,5,38,.3) }
+
+/* Was nur beim Bearbeiten gebraucht wird, faltet sich weich auf. */
+.unur{ display:grid; grid-template-rows:0fr; opacity:0; visibility:hidden;
+  transition:grid-template-rows .42s var(--ease-blatt), opacity .3s var(--ease), visibility .42s }
+.unur > *{ min-height:0; overflow:hidden }
+.frei .unur, .hr-sperre:not(.zu) .unur{ grid-template-rows:1fr; opacity:1; visibility:visible }
+
+/* Unten steht entweder die Navigation oder eine Entscheidung, nie beides.
+   Darum sieht diese Leiste aus wie die Tab-Leiste und steht an ihrem Platz. */
+.uleiste{ position:sticky; bottom:0; z-index:8; flex:none; display:flex; gap:9px;
+  margin:auto calc(var(--u-rand) * -1) 0;
+  padding:11px var(--u-rand) calc(15px + env(safe-area-inset-bottom));
+  background:rgba(var(--s-hoch),.92); box-shadow:inset 0 1px 0 var(--line-2);
+  -webkit-backdrop-filter:blur(22px) saturate(1.2); backdrop-filter:blur(22px) saturate(1.2);
+  animation:uLeisteRein .34s var(--ease-out) }
+@keyframes uLeisteRein{ from{ opacity:0; transform:translateY(22px) } }
+.uleiste .einb{ flex:1; padding:15px 18px; border-radius:17px }
+.uleiste .einb.prim{ box-shadow:none }
+.konten .uleiste{ display:none }
+.konten.frei .uleiste{ display:flex }
+#konten.frei, #uabox.frei{ padding-bottom:0 }
+@media(prefers-reduced-motion:reduce){ .unur{ transition:none } .uleiste, .uschloss.klack{ animation:none } }
 
 /* Die Bilder dürfen im Vollbild grösser werden — vier je Reihe waren
    für 344 px Kartenbreite gerechnet. */
 .avgrid{ align-content:start; gap:10px }
+.avgrid .ukopf{ margin-bottom:4px }
 
-/* Löschen füllt den Schirm. Zwei automatische Abstände teilen sich den
-   freien Platz: der Text sitzt dadurch in der Mitte des Bereichs, der
-   Knopf "Behalten" steht unten. Der weite Abstand dazwischen ist
-   Absicht — der Ziehgriff löscht endgültig, und die beiden sollen sich
-   nicht im Vorbeitippen verwechseln lassen. */
+/* Behalten steht ganz unten. Der weite Abstand zum Ziehgriff ist
+   Absicht — der loescht endgueltig, und die beiden sollen sich nicht im
+   Vorbeitippen verwechseln lassen. */
 .dlbox{ display:flex; flex-direction:column }
-.dlbox .dl-liste{ flex:0 1 auto }
-.dlbox .dlb-h{ margin-top:auto }
 .dlbox .dlb-weg{ margin-top:auto }
 
-@media(min-width:560px){
-  .mkopf{ padding-left:24px; padding-right:24px }
-  .msek{ margin-left:24px; margin-right:24px }
-  .mgruppe{ margin-left:18px; margin-right:18px }
-}
 
 
 /* ─── Schieberegler ──────────────────────────────────────────────
@@ -5776,40 +5786,6 @@ body.blattoffen #lg-start{ transform:scale(.93); opacity:.5 }
 .blatt-nochmal{ display:inline-block; margin-top:12px }
 .blatt-nochmal:disabled{ color:var(--tx-3); text-decoration-color:transparent;
   cursor:default; font-variant-numeric:tabular-nums }
-
-/* ─── Zurueck und die Ueberschrift ───────────────────────────────
-   Tragen heute die Dienstzeiten und Meine Firma. */
-.obzurueck{ width:34px; height:34px; margin-left:-8px; border-radius:50%;
-  display:grid; place-items:center; color:var(--tx-2); flex:none }
-.obzurueck.hide{ visibility:hidden }
-.obzurueck svg{ width:19px; height:19px }
-.obh{ font-family:var(--font-dis); font-weight:400; letter-spacing:-.03em;
-  font-size:clamp(28px,7.6vw,38px); line-height:1.06; margin:0 0 20px }
-/* Zwei Zeilen mit Regler. Eingeschaltet faerbt sich die Zeile, der Knauf
-   faehrt hinueber, das Zeichen nimmt die Markenfarbe an. */
-.swz{ width:100%; display:flex; align-items:center; gap:13px; text-align:left;
-  padding:15px 15px; border-radius:20px; margin-bottom:11px;
-  background:var(--karte); border:1px solid var(--karte-rand);
-  box-shadow:var(--karte-schatten);
-  transition:background .28s var(--ease), border-color .28s var(--ease), transform .2s var(--ease) }
-.swz[aria-pressed="true"]{ border-color:var(--butter-dim); background:rgba(var(--marke-rgb),.07) }
-.swz .swi{ width:38px; height:38px; border-radius:12px; flex:none;
-  display:grid; place-items:center; color:var(--tx-2);
-  background:rgba(var(--tx-rgb),.06); transition:.28s var(--ease) }
-.swz[aria-pressed="true"] .swi{ color:var(--butter); background:rgba(var(--marke-rgb),.15) }
-.swz .swi svg{ width:20px; height:20px }
-.swz .swt{ flex:1; min-width:0; font-size:14.5px; font-weight:600; letter-spacing:-.01em }
-.swz .swt small{ display:block; margin-top:2px; font-size:11.5px; font-weight:500;
-  letter-spacing:0; color:var(--tx-3) }
-.swz .swr{ flex:none; width:48px; height:28px; border-radius:99px; position:relative;
-  background:rgba(var(--tx-rgb),.16); transition:background .28s var(--ease) }
-.swz .swr i{ position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%;
-  background:#fff; box-shadow:0 1px 5px rgba(0,0,0,.3); transition:transform .3s var(--ease) }
-.swz[aria-pressed="true"] .swr{ background:var(--butter) }
-.swz[aria-pressed="true"] .swr i{ transform:translateX(20px) }
-.swz[aria-busy="true"]{ opacity:.55; pointer-events:none }
-.swz.klack{ animation:swKlack .44s var(--ease-out) }
-@keyframes swKlack{ 38%{ transform:scale(1.02) } 100%{ transform:none } }
 
 @media(max-width:520px){
   .ein{ padding-left:0; padding-right:0 }
@@ -6196,33 +6172,6 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
    ihre Tage, der Weg ins Profil benutzt das Rad.
    =============================================================== */
 @keyframes zaRein{ from{ opacity:0; transform:translateY(10px) } }
-.za-kopf{ display:flex; align-items:center; gap:10px; max-width:430px; margin:0 auto; width:100% }
-/* Oben steht nur noch, wo es zurueckgeht. "Woche 1 von 2" und
-   "Deine Woche" standen dort vorher und verwirrten mehr, als sie
-   halfen — in welcher Woche man steckt, sagt das Band ueber der
-   Frage ohnehin. */
-/* display:grid kommt aus .obzurueck und machte aus Pfeil und Wort zwei
-   Zeilen — im Grid ist der Text ein eigenes Feld. Hier nebeneinander. */
-/* display:inline-flex schlaegt [hidden] — ohne diese Zeile stuende der
-   Pfeil auch dann da, wenn er versteckt sein soll. */
-.za-kopf .obzurueck[hidden]{ display:none }
-.za-kopf .obzurueck{ display:inline-flex; align-items:center; justify-content:flex-start;
-  width:auto; height:auto; margin-left:-6px; padding:6px 10px 6px 4px;
-  gap:5px; font-size:11px; letter-spacing:.16em; text-transform:uppercase;
-  white-space:nowrap; color:var(--tx-3) }
-.za-kopf .obzurueck svg{ width:15px; height:15px; flex:none }
-/* ─── Antwortknoepfe ─────────────────────────────────────────────── */
-.za-wahl{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px }
-.za-wahl button{ padding:16px 4px 13px; border-radius:16px; text-align:center;
-  background:var(--karte); border:1px solid var(--karte-rand); box-shadow:var(--karte-schatten);
-  font-size:19px; font-weight:650; line-height:1; transition:.22s var(--ease) }
-.za-wahl button small{ display:block; margin-top:5px; font-size:10px; font-weight:600;
-  letter-spacing:.08em; text-transform:uppercase; color:var(--tx-3) }
-.za-wahl button:active{ transform:scale(.95) }
-.za-wahl button.on{ border-color:transparent; color:var(--on-primary);
-  background:linear-gradient(140deg,var(--butter-2),var(--butter)) }
-.za-wahl button.on small{ color:rgba(255,255,255,.75) }
-
 /* ─── Ein Tag: Vormittag und Nachmittag ──────────────────────────── */
 .za-seg{ background:var(--karte); border:1px solid var(--karte-rand);
   box-shadow:var(--karte-schatten); border-radius:20px; padding:14px 14px 4px;
@@ -6282,97 +6231,115 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
 .za-seg-std{ margin-left:auto; font-size:12.5px; color:var(--tx-3);
   font-variant-numeric:tabular-nums }
 
-@media(max-width:380px){
-  .za-wahl button{ font-size:17px }
-}
 
 
 /* ═══ DIENSTZEITEN BEARBEITEN ═══════════════════════════════════════
-   Dieselben Bausteine wie im Zeit-Assistenten, nur als Liste: je Tag
-   eine Zeile, angetippt klappt sie auf. =========================== */
-.hz-karte{ padding:16px 16px 14px }
-.hz-karte h3{ margin:0 0 3px }
-.hz-karte .hint{ margin-bottom:12px }
-.hz-wahl button{ padding:13px 4px 10px; font-size:17px }
-/* „Diese Woche": je Rhythmuswoche ein Knopf mit ihren Tagen und Stunden,
-   der Streifen in der Farbe der Woche wie bei den Reitern darunter. */
-.hz-rotwahl{ display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:8px }
-.hz-rotwahl button{ position:relative; text-align:left; padding:12px 14px 11px 18px; border-radius:16px; cursor:pointer;
-  border:1px solid var(--line-2); background:rgba(var(--s-auf),.04); color:var(--tx);
-  font:inherit; transition:transform .16s var(--ease-out), border-color .2s, background .2s }
-.hz-rotwahl button::before{ content:""; position:absolute; left:8px; top:12px; bottom:12px; width:3px; border-radius:2px; background:var(--wf) }
-.hz-rotwahl button:active{ transform:scale(.96) }
-.hz-rotwahl button b{ display:block; font-size:15px; font-weight:650 }
-.hz-rotwahl button small{ display:block; margin-top:2px; font-size:11px; color:var(--tx-3); font-variant-numeric:tabular-nums }
-.hz-rotwahl button.on{ border-color:var(--butter-dim); background:rgba(var(--marke-rgb),.12) }
-.hz-rotwahl button.on b{ color:var(--butter) }
-.hz-wahl button small{ font-size:9px }
+   Neu gebaut am 25.12.2026. Oben die Woche in einer Zahl, darunter je Tag
+   eine Zeile in der Form der Menuezeilen: Kachel, Inhalt, Pfeil. Der
+   Zeitstrahl zeigt, wann gearbeitet wird, ohne dass man Uhrzeiten lesen
+   muss. Verschlossen ist die Seite eine Uebersicht in voller Farbe;
+   alles zum Verstellen faltet sich erst beim Bearbeiten auf. ========= */
+#v-hours{ margin-left:calc(50% - 50vw + var(--u-rand)); margin-right:calc(50% - 50vw + var(--u-rand)) }
+/* Die Seite gehoert zu den Einstellungen und hat deren ruhigen Grund. */
+.bg{ transition:opacity .3s var(--ease) }
+body.ohnewolken .bg{ opacity:0 }
+#v-hours.on{ animation:menuBlende .28s var(--ease-blend) }
+#v-hours.on > .hzo{ animation:kIn .5s var(--ease-out) both }
+#v-hours.on > .hr-sperre{ animation:kIn .5s .06s var(--ease-out) both }
+#hr-nav{ position:fixed; left:0; right:0; z-index:46; margin:0 }
+#hr-nav.hide, body:not(.hrmodus) #hr-nav{ display:none }
 
-/* Welche Woche gerade bearbeitet wird. */
-.hz-reiter{ display:flex; gap:7px; margin:14px 0 12px }
-.hz-reiter button{ flex:1; min-width:0; padding:10px 4px; border-radius:14px;
-  border:1px solid var(--karte-rand); background:var(--karte); box-shadow:var(--karte-schatten);
-  transition:.22s var(--ease) }
-.hz-reiter button b{ display:block; font-size:12.5px; font-weight:650 }
-.hz-reiter button small{ display:block; margin-top:2px; font-size:10.5px; color:var(--tx-3);
+/* Oben: die Woche in einer Zahl, daneben MOJI mit der Uhr. */
+.hzo{ position:relative; margin-top:28px; padding:17px 118px 17px 17px }
+.hzo-zahl{ display:flex; align-items:baseline; flex-wrap:wrap; gap:0 8px; margin:0 }
+.hzo-zahl b{ font-family:var(--font-dis); font-weight:400; font-size:46px; line-height:1; letter-spacing:-.03em;
   font-variant-numeric:tabular-nums }
-.hz-reiter button.on{ border-color:var(--wf); background:color-mix(in srgb, var(--wf) 14%, var(--karte)) }
-.hz-reiter button.on b{ color:var(--wf) }
+.hzo-zahl span{ font-size:14px; font-weight:600; color:var(--tx-2) }
+.hzo-satz{ margin:8px 0 0; font-size:13px; line-height:1.45; color:var(--tx-2); text-wrap:balance }
+.hzo-moji{ position:absolute; right:10px; bottom:9px; width:108px; pointer-events:none }
+.hzo-moji .mj{ width:100%; margin:0 }
+
+/* Der Rhythmus: nur beim Bearbeiten. */
+.hz-karte{ margin-top:12px; padding:15px 15px 15px }
+.hz-karte h3{ margin:0 0 2px; font-size:14.5px; font-weight:600; letter-spacing:0 }
+.hz-karte .hint{ margin:0 0 12px; font-size:12.5px; line-height:1.45; color:var(--tx-2) }
+.hz-jetzt{ margin-top:17px; padding-top:15px; border-top:1px solid var(--line-2) }
+/* „Diese Woche": je Rhythmuswoche ein Knopf mit ihren Tagen und Stunden,
+   der Punkt in der Farbe der Woche wie bei den Reitern darunter. */
+.hz-rotwahl{ display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:8px }
+.hz-rotwahl button{ position:relative; text-align:left; padding:12px 14px 11px 31px; border-radius:14px;
+  color:var(--tx); background:rgba(var(--marke-rgb),.06); box-shadow:inset 0 0 0 1.5px transparent;
+  transition:scale .2s var(--ease-out), background .24s, box-shadow .24s }
+.hz-rotwahl button::before{ content:""; position:absolute; left:14px; top:17px; width:9px; height:9px; border-radius:50%; background:var(--wf) }
+.hz-rotwahl button:active{ scale:.96 }
+.hz-rotwahl button b{ display:block; font-size:14.5px; font-weight:650 }
+.hz-rotwahl button small{ display:block; margin-top:1px; font-size:11.5px; color:var(--tx-2); font-variant-numeric:tabular-nums }
+.hz-rotwahl button.on{ background:rgba(var(--marke-rgb),.12); box-shadow:inset 0 0 0 1.5px var(--butter) }
+
+/* Welche Woche man gerade ansieht. Geht auch verschlossen. */
+.hz-reiter{ margin-top:12px }
+.hz-reiter button b{ display:flex; align-items:center; justify-content:center; gap:6px; font-size:13px; font-weight:650 }
+.hz-reiter button b::before{ content:""; flex:none; width:8px; height:8px; border-radius:50%; background:var(--wf) }
+.hz-reiter button small{ display:block; font-size:11.5px; font-weight:500; color:var(--tx-2); font-variant-numeric:tabular-nums }
+@media(max-width:359px){ .hz-wahl button{ font-size:11.5px; letter-spacing:-.01em; padding-left:0; padding-right:0 }
+  .hz-reiter button b{ gap:4px; font-size:11.5px } .hz-reiter button small{ font-size:10.5px } }
 
 /* Die Tagesliste */
-.hz-liste{ padding:4px 6px }
+.hz-liste{ margin-top:12px; padding:0; overflow:hidden }
 .hz-tag + .hz-tag{ border-top:1px solid var(--line-2) }
-.hz-kopf{ display:flex; align-items:center; gap:8px; width:100%; text-align:left;
-  padding:14px 8px; transition:.18s var(--ease) }
-.hz-kopf b{ flex:none; width:76px; font-size:14px; font-weight:650 }
-.hz-zeit{ flex:1; min-width:0; font-size:12px; color:var(--tx-3);
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  font-variant-numeric:tabular-nums }
-/* Auf schmalen Geraeten reicht der Platz fuer den ganzen Tagesnamen
-   nicht — dann die Kurzform, bevor die Zeiten abgeschnitten werden. */
-.hz-kurz{ display:none }
-@media(max-width:379px){
-  .hz-lang{ display:none }
-  .hz-kurz{ display:inline }
-  .hz-kopf b{ width:30px }
-}
-.hz-std{ flex:none; text-decoration:none; font-size:12.5px; font-weight:650;
-  font-variant-numeric:tabular-nums; color:var(--tx-2) }
-.hz-pfeil{ flex:none; width:15px; height:15px; color:var(--tx-3);
-  transition:transform .26s var(--ease) }
-.hz-tag.auf .hz-kopf b{ color:var(--zaf,var(--butter)) }
+.hz-kopf{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:12px 14px;
+  transition:background .2s; -webkit-tap-highlight-color:transparent }
+.hz-kopf:active{ background:rgba(var(--marke-rgb),.06) }
+.hz-kopf:focus-visible{ outline:2px solid var(--butter); outline-offset:-3px; border-radius:16px }
+.hz-kachel{ flex:none; width:36px; height:36px; border-radius:12px; display:grid; place-items:center;
+  font-size:13.5px; font-weight:700; color:var(--butter); background:rgba(var(--marke-rgb),.13);
+  transition:background .26s var(--ease), color .26s var(--ease) }
+.hz-tag.frei .hz-kachel{ color:var(--tx-3); background:rgba(var(--tx-rgb),.06) }
+.hz-tag.auf .hz-kachel{ color:var(--on-primary); background:var(--butter) }
+.hz-mitte{ flex:1; min-width:0 }
+/* Alle Tage im selben Massstab, sonst liesse sich nichts vergleichen. */
+.hz-strahl{ position:relative; display:block; height:8px; border-radius:99px; background:rgba(var(--tx-rgb),.07) }
+.hz-strahl i{ position:absolute; top:0; bottom:0; border-radius:99px; background:var(--zaf,var(--butter)); transform-origin:0 50%;
+  transition:left .3s var(--ease-out), width .3s var(--ease-out), opacity .24s }
+.hz-frisch .hz-strahl i{ animation:hzWachs .6s calc(.1s + var(--n,0) * 45ms) var(--ease-out) backwards }
+@keyframes hzWachs{ from{ transform:scaleX(0); opacity:0 } }
+.hz-zeit{ display:block; margin-top:6px; font-size:12px; line-height:1.3; color:var(--tx-2); font-variant-numeric:tabular-nums }
+.hz-zeit span{ white-space:nowrap }
+.hz-std{ flex:none; min-width:46px; text-align:right; text-decoration:none; font-size:13.5px; font-weight:650;
+  font-variant-numeric:tabular-nums; color:var(--tx) }
+.hz-tag.frei .hz-std{ color:var(--tx-3) }
+.hz-pfeil{ flex:none; width:17px; height:17px; color:var(--tx-3); opacity:.7;
+  transition:transform .3s var(--ease-blatt), margin .34s var(--ease-blatt), opacity .24s }
 .hz-tag.auf .hz-pfeil{ transform:rotate(90deg) }
-.hz-tag .zblock{ padding:2px 6px 14px; animation:zaRein .32s var(--ease-out) both }
-/* Im Aufklapper sitzen die Abschnitte schon in einer Karte — dann
-   brauchen sie keine zweite darum. */
-.hz-tag .za-seg{ background:rgba(var(--tx-rgb),.04); box-shadow:none;
-  border-color:var(--line-2) }
-.hz-kopie{ margin:14px 2px 0 }
-/* Die beiden Knoepfe wie ueberall sonst in der neuen Fassung — zwei
-   gleiche Haelften, oben die Marke, daneben das Stille. */
-#hr-nav{ max-width:470px; margin-left:auto; margin-right:auto }
-#hr-nav .einb{ flex:1 }
+/* Verschlossen fuehrt kein Pfeil irgendwohin. */
+.hr-sperre.zu .hz-pfeil{ opacity:0; margin-right:-29px }
+/* Aufgeklappt liegt alles auf derselben Karte: kein Kasten im Kasten. */
+.hz-tag .zblock{ padding:0 14px 16px; animation:zaRein .32s var(--ease-out) both }
+.hz-tag .za-seg{ margin:0; padding:13px 0 14px; border:0; border-top:1px solid var(--line-2); border-radius:0;
+  background:none; box-shadow:none }
+.hz-tag .za-summe{ margin:0 }
+#v-hours .rad, .krad .rad{ border:0; background:rgba(var(--marke-rgb),.055) }
 
-/* ─── Kopfzeile und Schloss ──────────────────────────────────────
-   Die Seite faengt verschlossen an: lesen ja, aendern erst nach einem
-   bewussten Tipp. Das Schloss traegt dieselbe Zeile wie die Schalter
-   im Funnel — es ist ja auch ein Schalter. */
-#v-hours{ padding-top:calc(var(--oben) + 6px) }
-#v-hours > .za-kopf, #v-hours .hr-h, #v-hours .hr-schloss, #v-hours .hr-sperre{
-  max-width:430px; width:100%; margin-left:auto; margin-right:auto }
-.hr-h{ margin:14px auto 18px; font-size:clamp(26px,7.2vw,34px) }
-.hr-si{ position:relative }
+/* Eine ganze Woche uebernehmen */
+.hz-kopie{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:14px 4px 2px; font-size:13px; color:var(--tx-2) }
+.hz-kopie span{ margin-right:2px }
+.hz-kopie button{ padding:8px 13px; border-radius:99px; font-size:12.5px; font-weight:650; color:var(--butter);
+  background:rgba(var(--marke-rgb),.11); transition:scale .2s var(--ease-out) }
+.hz-kopie button:active{ scale:.94 }
+
+/* ─── Verschlossen und offen ───────────────────────────────────── */
+.hr-si{ position:relative; display:grid; width:17px; height:17px }
 .hr-si > span{ grid-area:1/1; display:grid; place-items:center;
   transition:opacity .3s var(--ease), transform .42s var(--ease) }
-.hr-si svg{ width:20px; height:20px }
+.hr-si svg{ width:17px; height:17px }
 .hrs-auf{ opacity:0; transform:scale(.55) rotate(-28deg) }
 .hr-schloss[aria-pressed="true"] .hrs-zu{ opacity:0; transform:scale(.55) rotate(28deg) }
 .hr-schloss[aria-pressed="true"] .hrs-auf{ opacity:1; transform:none }
-/* Verschlossen heisst blass und taub — aber lesbar: wer nachsieht, was
-   eingetragen ist, soll es auch erkennen koennen. */
-.hr-sperre{ transition:opacity .38s var(--ease) }
-.hr-sperre.zu{ opacity:.46 }
+/* Verschlossen heisst taub, aber nicht blass: wer nachsieht, was
+   eingetragen ist, soll es lesen koennen. Nur die Wochen lassen sich
+   umschalten, das aendert ja nichts. */
 .hr-sperre.zu > *{ pointer-events:none }
+.hr-sperre.zu .hz-reiter{ pointer-events:auto }
 /* Ein Tipp ins Gesperrte laeuft nicht ins Leere, er zeigt aufs Schloss. */
 .hr-schloss.stups{ animation:hrStups .52s var(--ease) }
 @keyframes hrStups{
@@ -6381,8 +6348,8 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
   100%{ transform:none }
 }
 @media(prefers-reduced-motion:reduce){
-  .hr-si > span, .hr-sperre{ transition:none }
-  .hr-schloss.stups{ animation:none }
+  .hr-si > span, .hz-pfeil{ transition:none }
+  .hr-schloss.stups, .hz-frisch .hz-strahl i, #v-hours.on > .hzo, #v-hours.on > .hr-sperre{ animation:none }
 }
 
 </style>
@@ -6866,27 +6833,21 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
          angelegt, und ein Fehlgriff beim Durchsehen aendert ihn — darum
          erst aufmachen, dann aendern. -->
     <section class="view" id="v-hours">
-      <div class="za-kopf">
-        <button class="obzurueck" id="hr-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>Zurück</button>
-      </div>
-      <h1 class="obh hr-h">Dienstzeiten</h1>
+      <header class="ukopf">
+        <button class="zurueckbtn" id="hr-back" aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h1 class="ukt">Dienstzeiten</h1>
+        <button class="uschloss hr-schloss" id="hr-lock" aria-pressed="false" aria-label="Bearbeiten"><span class="hr-si" aria-hidden="true"><span class="hrs-zu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5" rx="3"/><path d="M8.2 10.5V7.4a3.8 3.8 0 0 1 7.6 0v3.1"/></svg></span><span class="hrs-auf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5" rx="3"/><path d="M8.2 10.5V7.4a3.8 3.8 0 0 1 7.3-1.2"/></svg></span></span><b>Bearbeiten</b></button>
+      </header>
 
-      <button class="swz hr-schloss" id="hr-lock" aria-pressed="false">
-        <span class="swi hr-si">
-          <span class="hrs-zu" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5" rx="3"/><path d="M8.2 10.5V7.4a3.8 3.8 0 0 1 7.6 0v3.1"/></svg></span>
-          <span class="hrs-auf" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5" rx="3"/><path d="M8.2 10.5V7.4a3.8 3.8 0 0 1 7.3-1.2"/></svg></span>
-        </span>
-        <span class="swt">Bearbeiten<small id="hr-lock-s">Zum Ändern aufsperren</small></span>
-        <span class="swr"><i></i></span>
-      </button>
+      <div class="hzo ukarte">
+        <p class="hzo-zahl"><b id="hr-std">0</b><span id="hr-einh">h pro Woche</span></p>
+        <p class="hzo-satz" id="hr-satz">—</p>
+        <span class="hzo-moji" aria-hidden="true"><span class="mj" id="hr-mj" data-pose="uhr"></span></span>
+      </div>
 
       <div class="hr-sperre zu" id="hr-sperre">
         <div id="sched-edit"></div>
         <div id="sched-hist"></div>
-      </div>
-      <div class="navrow sticky solid hide" id="hr-nav">
-        <button class="einb prim" id="hr-save">Speichern</button>
-        <button class="einb zweit" id="hr-cancel">Verwerfen</button>
       </div>
     </section>
 
@@ -6984,42 +6945,35 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
            an einem Ort, und die Karte traegt nur noch das, was sie
            zeigt: Name, Firma, Stufe, Becher. -->
       <div class="datenbox" id="datenbox" role="group" aria-label="Persönliche Daten">
-        <button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <div class="dt-inhalt">
-          <h3 class="dt-h">Persönliche Daten</h3>
-          <div class="field"><input id="dt-vn" maxlength="60" autocomplete="given-name" enterkeyhint="next" placeholder=" "><label for="dt-vn">Vorname</label></div>
-          <div class="field"><input id="dt-nn" maxlength="60" autocomplete="family-name" enterkeyhint="next" placeholder=" "><label for="dt-nn">Nachname</label></div>
-          <div class="dt-lab">Geburtsdatum</div>
-          <div class="dob" data-dob="dt">
-            <div class="g"><input inputmode="numeric" maxlength="2" data-p="d" placeholder="TT"><small>Tag</small></div>
-            <span class="sep">/</span>
-            <div class="g"><input inputmode="numeric" maxlength="2" data-p="m" placeholder="MM"><small>Monat</small></div>
-            <span class="sep">/</span>
-            <div class="g y"><input inputmode="numeric" maxlength="4" data-p="y" placeholder="JJJJ"><small>Jahr</small></div>
+        <header class="ukopf">
+          <button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <h2 class="ukt">Persönliche Daten</h2>
+        </header>
+        <div class="ukarte dt-karte" style="margin-top:4px">
+          <label class="dt-zeile"><span>Vorname</span><input id="dt-vn" maxlength="60" autocomplete="given-name" enterkeyhint="next" placeholder="Vorname"></label>
+          <label class="dt-zeile"><span>Nachname</span><input id="dt-nn" maxlength="60" autocomplete="family-name" enterkeyhint="next" placeholder="Nachname"></label>
+          <div class="dt-zeile"><span>Geburtstag</span>
+            <div class="dob" data-dob="dt">
+              <input inputmode="numeric" maxlength="2" data-p="d" placeholder="TT" aria-label="Tag"><span class="sep">.</span>
+              <input inputmode="numeric" maxlength="2" data-p="m" placeholder="MM" aria-label="Monat"><span class="sep">.</span>
+              <input inputmode="numeric" maxlength="4" data-p="y" placeholder="JJJJ" aria-label="Jahr">
+            </div>
           </div>
-          <div class="dt-mail">
-            <u>E-Mail</u>
-            <b id="dt-mail">—</b>
-            <small>Damit meldest du dich an. Zum Wechseln meldest du dich mit der
-              neuen Adresse neu an — dein Profil wandert mit.</small>
-          </div>
-          <p class="dt-hinweis" id="dt-hinweis" hidden></p>
-          <button class="btn btn-p dt-ok" id="dt-ok">Speichern</button>
         </div>
+        <div class="ukarte dt-karte">
+          <div class="dt-zeile"><span>E-Mail</span><b id="dt-mail">—</b></div>
+        </div>
+        <p class="dt-klein">Damit meldest du dich an. Neue Adresse? Melde dich mit ihr an, dein Profil wandert mit.</p>
+        <p class="dt-hinweis" id="dt-hinweis" role="alert" hidden></p>
+        <button class="einb prim" id="dt-ok">Speichern</button>
       </div>
       <!-- Zweite Fläche im selben Blau: die beiden Stände. -->
       <div class="konten" id="konten" role="group" aria-label="Zeitausgleich und Urlaubstage">
-        <button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <!-- Erst schauen, dann ändern — dasselbe Schloss wie bei den
-             Dienstzeiten, damit man es nur einmal lernen muss. -->
-        <button class="swz hr-schloss k-schloss" id="k-lock" aria-pressed="false">
-          <span class="swi hr-si">
-            <span class="hrs-zu" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5" rx="3"/><path d="M8.2 10.5V7.4a3.8 3.8 0 0 1 7.6 0v3.1"/></svg></span>
-            <span class="hrs-auf" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5" rx="3"/><path d="M8.2 10.5V7.4a3.8 3.8 0 0 1 7.3-1.2"/></svg></span>
-          </span>
-          <span class="swt">Bearbeiten<small id="k-lock-s">Zum Ändern aufsperren</small></span>
-          <span class="swr"><i></i></span>
-        </button>
+        <header class="ukopf">
+          <button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <h2 class="ukt">Zeit &amp; Urlaub</h2>
+          <button class="uschloss hr-schloss" id="k-lock" aria-pressed="false" aria-label="Bearbeiten"><span class="hr-si" aria-hidden="true"><span class="hrs-zu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5" rx="3"/><path d="M8.2 10.5V7.4a3.8 3.8 0 0 1 7.6 0v3.1"/></svg></span><span class="hrs-auf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5" rx="3"/><path d="M8.2 10.5V7.4a3.8 3.8 0 0 1 7.3-1.2"/></svg></span></span><b>Bearbeiten</b></button>
+        </header>
         <div class="kbox" data-k="za">
           <div class="kkopf">
             <span class="kico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
@@ -7036,7 +6990,7 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
             <span class="ktxt"><b>Urlaub</b><small id="k-ur-jahr">—</small></span>
             <!-- Nur die Anzeige, nicht die Rechnung — darum auch ohne
                  Schloss zu treffen. -->
-            <span class="kein" id="k-ur-einheit" role="group" aria-label="Urlaub anzeigen in">
+            <span class="useg kein" id="k-ur-einheit" role="group" aria-label="Urlaub anzeigen in">
               <button data-kein="stunden" aria-pressed="true">Stunden</button>
               <button data-kein="tage" aria-pressed="false">Tage</button>
             </span>
@@ -7046,56 +7000,52 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
           <div class="kfuss"><small id="k-ur-sub">—</small></div>
           <div class="krad" id="k-ur-rad"></div>
         </div>
-        <button class="ksave" id="k-save">
+        <div class="uleiste"><button class="einb prim ksave" id="k-save">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>
           <b id="k-save-t">Speichern</b>
-        </button>
+        </button></div>
       </div>
       <!-- Urlaubsanspruch: derselbe blaue Grund, eigener Riegel. -->
       <div class="konten" id="uabox" role="group" aria-label="Urlaubsanspruch">
-        <button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button class="swz hr-schloss k-schloss" id="ua-lock" aria-pressed="false">
-          <span class="swi hr-si">
-            <span class="hrs-zu" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5" rx="3"/><path d="M8.2 10.5V7.4a3.8 3.8 0 0 1 7.6 0v3.1"/></svg></span>
-            <span class="hrs-auf" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5" rx="3"/><path d="M8.2 10.5V7.4a3.8 3.8 0 0 1 7.3-1.2"/></svg></span>
-          </span>
-          <span class="swt">Bearbeiten<small id="ua-lock-s">Zum Ändern aufsperren</small></span>
-          <span class="swr"><i></i></span>
-        </button>
-        <div class="kbox" data-k="ua">
-          <div class="kkopf">
-            <span class="kico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4 7 7M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg></span>
-            <span class="ktxt"><b>Urlaubsanspruch</b><small>Pro Jahr</small></span>
-          </div>
-          <div class="uaein" id="ua-einheit">
-            <button data-ue="wochen">Wochen</button>
-            <button data-ue="tage">Tage</button>
-            <button data-ue="stunden">Stunden</button>
-          </div>
+        <header class="ukopf">
+          <button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <h2 class="ukt">Urlaubsanspruch</h2>
+          <button class="uschloss hr-schloss" id="ua-lock" aria-pressed="false" aria-label="Bearbeiten"><span class="hr-si" aria-hidden="true"><span class="hrs-zu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5" rx="3"/><path d="M8.2 10.5V7.4a3.8 3.8 0 0 1 7.6 0v3.1"/></svg></span><span class="hrs-auf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5" rx="3"/><path d="M8.2 10.5V7.4a3.8 3.8 0 0 1 7.3-1.2"/></svg></span></span><b>Bearbeiten</b></button>
+        </header>
+        <div class="kbox ua-karte" data-k="ua">
           <div class="zastepper">
             <button class="zabtn" id="ua-minus" aria-label="Weniger">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>
             </button>
             <span class="zawert" role="status" aria-live="polite">
-              <b id="ua-wert">25</b><u id="ua-einh">Tage</u>
+              <b id="ua-wert">25</b><u><span id="ua-einh">Tage</span> im Jahr</u>
             </span>
             <button class="zabtn" id="ua-plus" aria-label="Mehr">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             </button>
           </div>
-          <p class="uahint" id="ua-hint">—</p>
+          <div class="unur"><div>
+            <div class="useg" id="ua-einheit" role="group" aria-label="Anspruch angeben in">
+              <button data-ue="wochen">Wochen</button>
+              <button data-ue="tage">Tage</button>
+              <button data-ue="stunden">Stunden</button>
+            </div>
+          </div></div>
         </div>
-        <button class="ksave" id="ua-save">
+        <div class="ukarte uahint" id="ua-hint">—</div>
+        <div class="uleiste"><button class="einb prim ksave" id="ua-save">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>
           <b id="ua-save-t">Speichern</b>
-        </button>
+        </button></div>
       </div>
 
       <!-- MOJI als App: wie es auf den Home-Bildschirm kommt. -->
       <div class="konten" id="hbbox" role="group" aria-label="MOJI als App">
-        <button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <header class="ukopf">
+          <button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <h2 class="ukt">MOJI als App</h2>
+        </header>
         <div class="hb-schirm" aria-hidden="true"><i></i><i></i><span class="hb-moji"><img src="icon-180.png" alt="" width="62" height="62"><b>MOJI</b></span><i></i></div>
-        <h3 class="hb-h">MOJI als App</h3>
         <p class="hb-s">Vom Home-Bildschirm öffnen, ganz ohne Browserleiste.</p>
         <ol class="hb-schritte" id="hb-schritte"></ol>
         <button class="btn btn-p" id="hb-knopf" type="button" hidden>Zum Home-Bildschirm</button>
@@ -7103,15 +7053,14 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
 
       <!-- Profil löschen: alles im Menü, in derselben blauen Fläche. -->
       <div class="dlbox" id="dlbox" role="group" aria-label="Profil löschen">
-        <button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <header class="ukopf">
+          <button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <h2 class="ukt">Profil löschen</h2>
+        </header>
         <b class="dlb-h">Wirklich alles löschen?</b>
         <small class="dlb-s">Das lässt sich nicht rückgängig machen.</small>
-        <div class="dl-liste" id="dl-liste"></div>
-        <div class="dl-warn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
-          <span>Es gibt keine Sicherung. Wer die Aufzeichnungen noch braucht,
-          <b>exportiert sie vorher als PDF</b>.</span>
-        </div>
+        <div class="ukarte dl-liste" id="dl-liste"></div>
+        <p class="dl-warn">Brauchst du die Aufzeichnungen noch? <b>Exportiere sie vorher als PDF.</b></p>
         <div class="dlz" id="dlz" role="slider" tabindex="0"
              aria-label="Zum Löschen nach rechts ziehen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <span class="dlz-text" id="dlz-text">Zum Löschen ziehen</span>
@@ -7133,7 +7082,7 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
          dasselbe. Die Zahl steht jetzt am Punkt in der Leiste. -->
     <button class="mi" data-act="hours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Dienstzeiten bearbeiten</button>
     <button class="mi" data-act="konten">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.1"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7.5 3v3.4c0 2.8 4.5 3.9 4.5 5.6s-4.5 2.8-4.5 5.6V21M16.5 3v3.4c0 2.8-4.5 3.9-4.5 5.6s4.5 2.8 4.5 5.6V21"/></svg>
       Zeitausgleich &amp; Urlaubstage
     </button>
     <button class="mi" data-act="anspruch">
@@ -7561,6 +7510,12 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
       </span>
     </button>
   </nav>
+  <!-- Speichern und Verwerfen der Dienstzeiten: am Platz der Leiste und
+       ausserhalb der Seite, damit sie beim Wischen stehen bleiben. -->
+  <div class="uleiste hide" id="hr-nav">
+    <button class="einb zweit" id="hr-cancel">Verwerfen</button>
+    <button class="einb prim" id="hr-save">Speichern</button>
+  </div>
 
 <script src="bibliothek/jspdf-2.5.1.js"></script>
 <script>
@@ -7713,7 +7668,7 @@ function toast(msg, bleib){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-26-0010';
+const APP_STAND = '2026-12-26-0030';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -9794,38 +9749,86 @@ function wocheErkennbar(sched, i){
   if(!anders.length) anders = WORKDAYS.filter(d => h(i, d) > 0 && andere(d).some(x => x < h(i, d) - 0.001));
   return anders.length ? kurz + ' · ' + anders.slice(0, 2).map(tag).join(', ') : kurz;
 }
+/* Stunden ohne Nullen hinten: „44 h", aber „38,50 h". */
+function hKurz(h){ return fmtH(h).replace(',00', ''); }
+/* Der Dienstplan in einem Satz, fuer die Uebersicht und die Menuezeile. */
+function hrSatz(sched, kurz){
+  const wc = clamp(sched.weekCount || 1, 1, 4);
+  if(wc > 1) return wc + ' Wochen im Wechsel' + (kurz ? '' : ', jetzt Woche ' + (rhythmusWoche(sched, new Date()) + 1));
+  const n = WORKDAYS.filter(d => hrTagH(sched.weeks[0][d]) > 0).length;
+  return n + (n === 1 ? ' Tag' : ' Tage') + ', jede Woche gleich';
+}
+/* Die Zahl oben. Wechseln die Wochen, ist es ihr Schnitt. */
+function malHrOben(sched){
+  const wc = clamp(sched.weekCount || 1, 1, 4);
+  let h = 0; for(let i = 0; i < wc; i++) h += weekTotal(sched, i) / wc;
+  const alt = $('#hr-std').textContent, neu = hKurz(h);
+  $('#hr-std').textContent = neu;
+  $('#hr-einh').textContent = wc > 1 ? 'h im Schnitt' : 'h pro Woche';
+  $('#hr-satz').textContent = hrSatz(sched);
+  if(_hrAuf && alt !== neu) mjTut($('#hr-mj'), 'nick');
+}
+/* Von wann bis wann der Zeitstrahl reicht: ueber alle Wochen gleich,
+   sonst liessen sich die Tage nicht vergleichen. */
+function hrSkala(sched){
+  const wc = clamp(sched.weekCount || 1, 1, 4), min = s => +s.slice(0, 2) * 60 + +s.slice(3, 5);
+  let a = 8 * 60, b = 17 * 60;
+  for(let i = 0; i < wc; i++) WORKDAYS.forEach(d => {
+    const c = sched.weeks[i][d] || {};
+    ['vm', 'nm'].forEach(x => { if(c[x + 'On'] && c[x + 'From'] && c[x + 'To']){
+      a = Math.min(a, min(c[x + 'From'])); b = Math.max(b, min(c[x + 'To'])); } });
+  });
+  a -= 20; b += 20;
+  return (von, bis) => { const l = (min(von) - a) / (b - a) * 100, r = (min(bis) - a) / (b - a) * 100;
+    return { l:Math.max(0, l), w:Math.max(0, r - l) }; };
+}
+/* Die zwei Balken eines Tages. Sie bleiben beim Verstellen stehen und
+   wandern, statt neu gezeichnet zu werden. */
+function hrStrahl(zeile, cfg, skala){
+  $$('.hz-strahl i', zeile).forEach((el, k) => {
+    const x = k ? 'nm' : 'vm', an = !!(cfg[x + 'On'] && cfg[x + 'From'] && cfg[x + 'To']);
+    el.style.opacity = an ? '' : '0';
+    if(!an) return;
+    const m = skala(cfg[x + 'From'], cfg[x + 'To']);
+    el.style.left = m.l.toFixed(2) + '%'; el.style.width = m.w.toFixed(2) + '%';
+  });
+}
+/* Die Balken wachsen beim Aufmachen und beim Wechsel der Woche, nicht bei
+   jedem Tipp auf einen Tag. */
+function hrFrisch(host){
+  host.classList.remove('hz-frisch'); void host.offsetWidth; host.classList.add('hz-frisch');
+  clearTimeout(host._frisch); host._frisch = setTimeout(() => host.classList.remove('hz-frisch'), 1100);
+}
 function renderZeiten(host, sched, onChange){
   const wc = clamp(sched.weekCount || 1, 1, 4);
   sched.tab = clamp(sched.tab || 0, 0, wc - 1);
   const tab = sched.tab;
   host.innerHTML = '';
-  host.style.setProperty('--zaf', WOCHENFARBE[tab]);
+  /* Eine Woche traegt die Markenfarbe, mehrere je ihre eigene. */
+  host.style.setProperty('--zaf', wc > 1 ? WOCHENFARBE[tab] : 'var(--butter)');
+  const oben = () => { if(host.id === 'sched-edit') malHrOben(sched); };
+  oben();
   const neu = (melden) => {
     renderZeiten(host, sched, onChange);
     if(melden !== false && onChange) onChange();
   };
 
-  /* ── Wochenintervall ── */
+  /* ── Rhythmus und laufende Woche: nur beim Bearbeiten ── */
   const iv = document.createElement('div');
-  iv.className = 'card hz-karte';
-  iv.innerHTML = '<h3>Wochenintervall</h3>'
-    + '<p class="hint">Wiederholt sich dein Plan jede Woche gleich? Dann eine Woche.</p>'
-    + '<div class="za-wahl hz-wahl">'
-    + [1,2,3,4].map(n => '<button data-wc="' + n + '"' + (n === wc ? ' class="on"' : '')
-        + '>' + n + '<small>' + (n === 1 ? 'Woche' : 'Wochen') + '</small></button>').join('')
+  iv.className = 'unur';
+  let ih = '<div><div class="card hz-karte"><h3>Rhythmus</h3>'
+    + '<p class="hint">' + (wc === 1 ? 'Jede Woche ist gleich.' : 'Nach ' + wc + ' Wochen beginnt es von vorn.') + '</p>'
+    + '<div class="useg hz-wahl" role="group" aria-label="Rhythmus">'
+    + [1,2,3,4].map(n => '<button data-wc="' + n + '"' + (n === wc ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"')
+        + '>' + n + (n === 1 ? ' Woche' : ' Wochen') + '</button>').join('')
     + '</div>';
-  host.appendChild(iv);
-
-  /* ── Welche Woche laeuft gerade ── */
   if(wc > 1){
     /* Nicht „Woche 1 oder 2?" — das verstand kaum jemand (26.10.2026).
        Sondern: diese Woche mit Datum, und je Wahl, was man da arbeitet. */
     const cur = rhythmusWoche(sched, new Date());
     const h = new Date(), mo = new Date(h.getFullYear(), h.getMonth(), h.getDate() - (h.getDay() + 6) % 7);
     const sa = new Date(mo.getFullYear(), mo.getMonth(), mo.getDate() + 5);
-    const rw = document.createElement('div');
-    rw.className = 'card hz-karte';
-    rw.innerHTML = '<h3>Diese Woche</h3>'
+    ih += '<div class="hz-jetzt"><h3>Diese Woche</h3>'
       + '<p class="hint">Von Montag, ' + mo.getDate() + '. ' + MONTHS[mo.getMonth()] + ' bis Samstag, '
       + sa.getDate() + '. ' + MONTHS[sa.getMonth()] + ': Wie arbeitest du da?</p>'
       + '<div class="hz-rotwahl">'
@@ -9833,16 +9836,17 @@ function renderZeiten(host, sched, onChange){
           + (i === cur ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>'
           + '<b>' + esc(wocheErkennbar(sched, i)) + '</b>'
           + '<small>' + fmtH(weekTotal(sched, i)) + ' h · Woche ' + (i + 1) + '</small></button>').join('')
-      + '</div>';
-    host.appendChild(rw);
+      + '</div></div>';
   }
+  iv.innerHTML = ih + '</div></div>';
+  host.appendChild(iv);
 
-  /* ── Welche Woche wird gerade bearbeitet ── */
+  /* ── Welche Woche man ansieht ── */
   if(wc > 1){
     const rt = document.createElement('div');
-    rt.className = 'hz-reiter';
+    rt.className = 'useg hz-reiter';
     rt.innerHTML = Array.from({length:wc}, (_, i) => '<button data-tab="' + i + '"'
-      + (i === tab ? ' class="on"' : '') + ' style="--wf:' + WOCHENFARBE[i] + '">'
+      + (i === tab ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ' style="--wf:' + WOCHENFARBE[i] + '">'
       + '<b>Woche ' + (i+1) + '</b><small>' + fmtH(weekTotal(sched, i)) + ' h</small></button>').join('');
     host.appendChild(rt);
   }
@@ -9850,27 +9854,42 @@ function renderZeiten(host, sched, onChange){
   /* ── Die sechs Tage ── */
   const liste = document.createElement('div');
   liste.className = 'card hz-liste';
-  WORKDAYS.forEach(d => {
+  const skala = hrSkala(sched);
+  WORKDAYS.forEach((d, nr) => {
     const cfg = sched.weeks[tab][d];
     const auf = _hrOffen === tab + '-' + d;
     const zeile = document.createElement('div');
+    const stand = () => {
+      const std = hrTagH(cfg);
+      /* Reicht der Platz nicht, bricht die Zeile zwischen Vormittag und
+         Nachmittag um, nie mitten in einer Uhrzeit. */
+      $('.hz-zeit', zeile).innerHTML = hrZeitText(cfg).split(' · ').map(x => '<span>' + esc(x) + '</span>').join(' · ');
+      $('.hz-std', zeile).textContent = std > 0 ? fmtH(std) + ' h' : '—';
+      zeile.classList.toggle('frei', !(std > 0));
+      hrStrahl(zeile, cfg, skala);
+    };
     zeile.className = 'hz-tag' + (auf ? ' auf' : '');
-    zeile.innerHTML = '<button class="hz-kopf" data-tag="' + d + '">'
-      + '<b><span class="hz-lang">' + DOWFULL[d] + '</span>'
-      + '<span class="hz-kurz">' + DOWSHORT[d] + '</span></b>'
-      + '<span class="hz-zeit">' + hrZeitText(cfg) + '</span>'
-      + '<u class="hz-std">' + (hrTagH(cfg) > 0 ? fmtH(hrTagH(cfg)) + ' h' : '—') + '</u>'
+    zeile.style.setProperty('--n', nr);
+    zeile.innerHTML = '<button class="hz-kopf" data-tag="' + d + '" aria-expanded="' + auf + '">'
+      + '<span class="hz-kachel" aria-label="' + DOWFULL[d] + '">' + DOWSHORT[d] + '</span>'
+      + '<span class="hz-mitte"><span class="hz-strahl" aria-hidden="true"><i></i><i></i></span><span class="hz-zeit"></span></span>'
+      + '<u class="hz-std"></u>'
       + '<svg class="hz-pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-      + 'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'
+      + 'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
       + '</button>';
+    stand();
     if(auf){
       /* Beim Aendern nur die Zeile nachziehen, nicht alles neu bauen —
          sonst spraengen die Raeder unter dem Finger weg. */
       zeile.appendChild(zeitBlock(cfg, () => {
-        $('.hz-zeit', zeile).textContent = hrZeitText(cfg);
-        $('.hz-std', zeile).textContent = hrTagH(cfg) > 0 ? fmtH(hrTagH(cfg)) + ' h' : '—';
+        stand(); oben();
         const reiter = $('.hz-reiter button.on small', host);
         if(reiter) reiter.textContent = fmtH(weekTotal(sched, tab)) + ' h';
+        const wahl = $('.hz-rotwahl [data-rot="' + tab + '"]', host);
+        if(wahl){
+          $('b', wahl).textContent = wocheErkennbar(sched, tab);
+          $('small', wahl).textContent = fmtH(weekTotal(sched, tab)) + ' h · Woche ' + (tab + 1);
+        }
         if(onChange) onChange();
       }));
     }
@@ -9883,9 +9902,9 @@ function renderZeiten(host, sched, onChange){
     const andere = [];
     for(let i = 0; i < wc; i++) if(i !== tab) andere.push(i);
     const kp = document.createElement('div');
-    kp.className = 'za-kopie hz-kopie';
-    kp.innerHTML = '<span>Ganze Woche übernehmen von</span>'
-      + andere.map(i => '<button data-copy="' + i + '">Woche ' + (i+1) + '</button>').join('');
+    kp.className = 'unur';
+    kp.innerHTML = '<div><div class="hz-kopie"><span>Ganze Woche übernehmen von</span>'
+      + andere.map(i => '<button data-copy="' + i + '">Woche ' + (i+1) + '</button>').join('') + '</div></div>';
     host.appendChild(kp);
   }
 
@@ -9914,7 +9933,7 @@ function renderZeiten(host, sched, onChange){
     }
     if(b.dataset.tab !== undefined){
       sched.tab = +b.dataset.tab; _hrOffen = null;
-      neu(false); return;
+      neu(false); hrFrisch(host); return;
     }
     if(b.dataset.copy !== undefined){
       const von = +b.dataset.copy;
@@ -9959,6 +9978,8 @@ function go(id){
   $$('.topbar .exhead').forEach(h => { h.hidden = h !== titel; });
   $('#brand').classList.toggle('kommt', !titel && k.contains('titeloben'));
   k.toggle('titeloben', !!titel);
+  /* Die Dienstzeiten gehoeren zu den Einstellungen und haben deren Grund. */
+  k.toggle('ohnewolken', id === 'v-hours');
   if(id !== 'v-login'){
     try{ blattAllesZu(); }catch(e){}
     try{ msStop(); }catch(e){}
@@ -10010,7 +10031,7 @@ function wireDob(scope){
     });
     inp.addEventListener('keydown', e => {
       if(e.key === 'Backspace' && !inp.value && i > 0) ins[i-1].focus();
-      if(e.key === 'Enter'){ if(scope === 'ob') fnHauptTipp(); else $('#lg-go').click(); }
+      if(e.key === 'Enter'){ if(scope === 'ob') fnHauptTipp(); else if(scope === 'dt') dtSichern(); else $('#lg-go').click(); }
     });
     inp.addEventListener('blur', () => {
       if(inp.value && inp.dataset.p !== 'y') inp.value = p2(clamp(+inp.value, 1, inp.dataset.p==='d'?31:12));
@@ -12153,11 +12174,18 @@ function mischWeiss(hex, weiss){
   const q = k => ('0' + k.toString(16)).slice(-2);
   return '#' + q(m((n >> 16) & 255)) + q(m((n >> 8) & 255)) + q(m(n & 255));
 }
+/* Und fuer die Karte bei Nacht: dieselbe Farbe, weit ins Dunkle gezogen. */
+function mischTief(hex, tief){
+  const n = parseInt(hex.replace('#',''), 16), g = [18, 12, 27];
+  return '#' + [n >> 16 & 255, n >> 8 & 255, n & 255]
+    .map((k, i) => Math.round(k + (g[i] - k) * tief).toString(16).padStart(2, '0')).join('');
+}
 function rangVars(r){
   return { '--rf':r.a, '--rf2':r.b,
     '--rft':rgba(r.a, .16), '--rft2':rgba(r.a, .26),
     '--rfl':rgba(r.a, .5),  '--rfd':rgba(r.b, .42),
     '--pa':mischWeiss(r.a, .84), '--pb':mischWeiss(r.a, .58),
+    '--na':mischTief(r.b, .46), '--nb':mischTief(r.b, .68),
     '--rd':r.b };
 }
 function faerbe(el, nr){
@@ -15233,12 +15261,13 @@ function malAvatar(){
   $('#avbig').innerHTML = '<img src="' + avDatei(n) + '" alt="">';
   malAvGitter();
 }
-const PFEIL_ZURUECK = '<button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü">'
-  + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" '
-  + 'stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>';
+const BILD_KOPF = '<header class="ukopf"><button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü">'
+  + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+  + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'
+  + '<h2 class="ukt">Profilbild</h2></header>';
 function malAvGitter(){
   const jetzt = avNummer();
-  let h = PFEIL_ZURUECK;
+  let h = BILD_KOPF;
   avReihenfolge().forEach(i => {
     h += '<button class="avopt' + (i === jetzt ? ' on' : '') + '" data-av="' + i + '" '
        + 'aria-label="Motiv ' + i + '"><img src="' + avDatei(i) + '" alt="" '
@@ -15309,7 +15338,7 @@ function malKonten(vonNull){
     b.setAttribute('aria-pressed', String(an));
   });
   /* Der Anspruch so, wie er eingegeben wurde, die Wochen dahinter. */
-  $('#k-ur-jahr').textContent = 'Anspruch · ' + anspruchWort(ME);
+  $('#k-ur-jahr').textContent = anspruchWort(ME);
   const elUr = $('#k-ur');
   if(vonNull && elUr) elUr.dataset.wert = '0';
   zaehlAuf(elUr, tageModus ? (st.urlaub || 0) : (st.urlaubStd || 0), v => tageModus ? fmtUT(v) : fmtH(v));
@@ -15327,6 +15356,8 @@ function malKonten(vonNull){
     requestAnimationFrame(() => { bar.style.width = (anteil * 100).toFixed(1) + '%'; });
   }
 }
+/* Steht unten Speichern, weicht die Tab-Leiste — wie bei den Dienstzeiten. */
+function uLeiste(){ document.body.classList.toggle('umodus', !!$('#menu .konten.frei')); }
 /* Der Riegel. Zu heißt: nur schauen. Offen heißt: verstellen und danach
    mit Speichern wieder zumachen — der Knopf schließt auch die Fläche. */
 function kontenFrei(an){
@@ -15335,7 +15366,7 @@ function kontenFrei(an){
   f.classList.toggle('frei', auf);
   const k = $('#k-lock');
   if(k) k.setAttribute('aria-pressed', auf ? 'true' : 'false');
-  $('#k-lock-s').textContent = auf ? 'Offen — mit dem Rad einstellen' : 'Zum Ändern aufsperren';
+  uLeiste();
   kRaeder(auf);
 }
 /* Die beiden Raeder. Sie stehen nicht dauernd da: 800 Zeilen Zeitausgleich
@@ -15450,7 +15481,7 @@ function kontenAuf(an){
   if(auf && dlOffen()) dlZu(false);
   k.classList.toggle('kauf', auf);
   kontenFrei(false);              /* immer gesperrt beginnen */
-  if(auf) malKonten(true);
+  if(auf) malKonten(true); else malMenuStand();
 }
 /* ─── MOJI als App ────────────────────────────────────────────────────
    Chrome und Edge melden sich mit beforeinstallprompt und bieten dann
@@ -15649,7 +15680,7 @@ function uaFrei(an){
   const auf = !!an;
   f.classList.toggle('frei', auf);
   const k = $('#ua-lock'); if(k) k.setAttribute('aria-pressed', auf ? 'true' : 'false');
-  $('#ua-lock-s').textContent = auf ? 'Offen — Anspruch anpassen' : 'Zum Ändern aufsperren';
+  uLeiste();
 }
 /* Ein Tipp ins Gesperrte weist aufs Schloss, statt nichts zu tun —
    genauso wie auf der Dienstzeiten-Seite. */
@@ -15672,13 +15703,13 @@ function malAnspruch(){
      der Hinweis, statt still weiterzurechnen. */
   const zuWenig = wochen < 5 - 1e-6 && pw.tage > 0;
   $('#ua-hint').innerHTML =
-      (e === 'wochen' ? 'Bei deinem Dienstplan (' : 'Das sind <b>' + fmtUT(wochen) + ' Wochen</b> im Jahr — bei deinem Dienstplan (')
+      '<p>' + (e === 'wochen' ? 'Bei deinem Dienstplan (' : 'Das sind <b>' + fmtUT(wochen) + ' Wochen</b> im Jahr — bei deinem Dienstplan (')
     + fmtUT(pw.tage) + ' Diensttage, ' + fmtH(pw.std) + ' h pro Woche) ' + (e === 'wochen' ? 'sind das ' : '')
-    + '<b>' + fmtUT(wochen * pw.tage) + ' ' + wortUT(wochen * pw.tage) + '</b> oder <b>' + fmtH(r25(wochen * pw.std)) + ' h</b>.'
-    + (zuWenig ? '<br><span class="uamin"><b>Gesetzlich sind es mindestens 5 Wochen</b>: bei deinem Dienstplan '
-        + fmtUT(5 * pw.tage) + ' Tage oder ' + fmtH(r25(5 * pw.std)) + ' h.</span>' : '')
-    + '<br>Wird jeden 1. Jänner dem Topf gutgeschrieben — zuletzt für <b>' + st.gutJahr + '</b>. '
-    + 'Offen sind <b>' + urlaubText(ME, st.urlaubW || 0) + '</b>.';
+    + '<b>' + fmtUT(wochen * pw.tage) + ' ' + wortUT(wochen * pw.tage) + '</b> oder <b>' + fmtH(r25(wochen * pw.std)) + ' h</b>.</p>'
+    + (zuWenig ? '<p class="uamin"><b>Gesetzlich sind es mindestens 5 Wochen</b>: bei deinem Dienstplan '
+        + fmtUT(5 * pw.tage) + ' Tage oder ' + fmtH(r25(5 * pw.std)) + ' h.</p>' : '')
+    + '<div class="ua-zeile"><span>Noch offen</span><b>' + urlaubText(ME, st.urlaubW || 0) + '</b></div>'
+    + '<div class="ua-zeile"><span>Nächste Gutschrift</span><b>1. Jänner ' + (Math.max(st.gutJahr || 0, new Date().getFullYear()) + 1) + '</b></div>';
   $('#ua-hint').classList.toggle('zuwenig', zuWenig);
 }
 function uaAuf(an){
@@ -15691,7 +15722,7 @@ function uaAuf(an){
   }
   k.classList.toggle('uaauf', auf);
   uaFrei(false);
-  if(auf) malAnspruch();
+  if(auf) malAnspruch(); else malMenuStand();
 }
 function uaSchritt(d){
   if(!ME || !$('#uabox').classList.contains('frei')) return;
@@ -15699,6 +15730,9 @@ function uaSchritt(d){
   if(e === 'wochen')       k.anspruchW = Math.max(0, Math.min(10,   r05(k.anspruchW + d * 0.5)));
   else if(e === 'stunden') k.anspruch  = Math.max(0, Math.min(2000, r25(k.anspruch + d * 1)));
   else                     k.anspruch  = Math.max(0, Math.min(200,  r05(k.anspruch + d * 0.5)));
+  /* Gleich sichern, wie bei den Raedern: wer ohne „Speichern" zurueckging,
+     sah den neuen Wert und verlor ihn beim naechsten Start (25.12.2026). */
+  kBaldSichern();
   malAnspruch();
 }
 $('#ua-lock').addEventListener('click', () => uaFrei(!$('#uabox').classList.contains('frei')));
@@ -15718,6 +15752,7 @@ $('#ua-einheit').addEventListener('click', e => {
     if(pw.tage > 0 && pw.std > 0) k.anspruch = neu === 'stunden' ? r25(w * pw.std) : r05(w * pw.tage);
     k.anspruchEinheit = neu;
   }
+  kBaldSichern();
   malAnspruch();
 });
 let _uaSaveT = [];
@@ -15752,27 +15787,19 @@ $('#k-save').addEventListener('click', () => {
     $('#k-save-t').textContent = 'Speichern';
   }, 1180));
 });
+/* Ein Tipp in die gesperrte Kachel zeigt aufs Schloss. Der Tipp daneben
+   schloss frueher die Flaeche; seit sie eine ganze Seite ist, fuehrt nur
+   noch der Pfeil oder ein Wisch zurueck. */
 $('#konten').addEventListener('click', e => {
-  /* Riegel und Speichern haben eigene Knöpfe — hier nicht mitschließen. */
-  if(e.target.closest('#k-lock') || e.target.closest('#k-save')) return;
-  /* Ein Tipp auf die Fläche neben den Kacheln schließt wieder. Die
-     Kacheln selbst regeln sich seit 14.09.2026 ueber ihre Raeder. */
-  if(e.target.closest('#k-lock') || e.target.closest('#k-save')) return;
-  if(e.target.closest('.kbox')){
-    if(!$('#konten').classList.contains('frei')) schlossStups('#k-lock');
-    return;
-  }
-  kontenAuf(false);
+  if(e.target.closest('.kbox') && !e.target.closest('.kein') && !$('#konten').classList.contains('frei')) schlossStups('#k-lock');
 });
 $('#uabox').addEventListener('click', e => {
-  if(e.target.closest('#ua-lock') || e.target.closest('#ua-save')) return;
   if(e.target.closest('.kbox') && !$('#uabox').classList.contains('frei')) schlossStups('#ua-lock');
 });
 $('#avbig').addEventListener('click', () => avWahl());
 $('#avgrid').addEventListener('click', e => {
   const b = e.target.closest('[data-av]');
-  /* Ein Tipp auf die blaue Fläche neben den Bildern schließt sie wieder. */
-  if(!b){ avWahl(false); return; }
+  if(!b) return;
   const n = +b.dataset.av;
   if(!ME || n === avNummer()){ avWahl(false); return; }
   ME.avatar = n;
@@ -18943,6 +18970,18 @@ function zurueckInsMenu(){
   m.classList.add('sofort');
   menuAuf();
 }
+/* Unter den drei Zeilen zur Arbeitszeit steht, was gerade gilt — so muss
+   man zum Nachsehen oft gar nicht hinein. */
+function malMenuStand(){
+  if(!ME) return;
+  const setz = (act, text) => { const s = $('#menu .mgruppe .mi[data-act="' + act + '"] .mitxt small'); if(s) s.textContent = text; };
+  try{
+    const plan = schedFuer(ME, new Date()), st = kontenRechnen(ME) || {};
+    setz('hours', hKurz(planHeute(ME).std) + ' h pro Woche' + ((plan.weekCount || 1) > 1 ? ', ' + hrSatz(plan, true) : ''));
+    setz('konten', fmtVz(st.za || 0) + ' h · ' + urlaubText(ME, st.urlaubW || 0, true) + ' Urlaub offen');
+    setz('anspruch', anspruchWort(ME));
+  }catch(e){ console.warn(e); }
+}
 function menuAuf(){
   clearTimeout(_menuZu);
   /* Erst mit dem bekannten Stand zeichnen, dann im Hintergrund nachfragen —
@@ -18954,6 +18993,7 @@ function menuAuf(){
   malRang();
   malErinnerung();
   malHomeApp();
+  malMenuStand();
   m.classList.add('on');
   document.body.classList.add('menuauf');
   malLeiste();
@@ -18979,6 +19019,7 @@ function menuZu(ohneBlende){
   }
   /* Bildauswahl und Stände beginnen beim nächsten Öffnen wieder geschlossen. */
   if(avOffen()) avWahl(false);
+  if(dtOffen()) dtAuf(false);
   if(kontenOffen()) kontenAuf(false);
   if(uaOffen()) uaAuf(false);
   if(hbOffen()) hbAuf(false);
@@ -19103,14 +19144,18 @@ $('#menu').addEventListener('click', e => {
   const a = b.dataset.act;
   if(a === 'hours'){
     _vonMenu = true;
-    DRAFT = JSON.parse(JSON.stringify(ME.sched)); DRAFT.tab = 0;
+    DRAFT = JSON.parse(JSON.stringify(ME.sched));
+    /* Aufgeschlagen ist die Woche, die gerade laeuft. */
+    DRAFT.tab = rhythmusWoche(DRAFT, new Date());
     /* Immer verschlossen beginnen — geaendert wird erst nach einem
        bewussten Tipp aufs Schloss. */
     hrSchloss(false);
     _hrOffen = null;
     renderZeiten($('#sched-edit'), DRAFT, null);
     malSchedHist();
+    mjWecken($('#v-hours'));
     go('v-hours');
+    hrFrisch($('#sched-edit'));
   }
   if(a === 'firma'){ _vonMenu = true; firmaAuf(); }
   if(a === 'karte'){ _vonMenu = true; karteAuf(); }
@@ -19448,7 +19493,6 @@ function hrSchloss(auf){
   _hrAuf = !!auf;
   const b = $('#hr-lock'); if(!b) return;
   b.setAttribute('aria-pressed', String(_hrAuf));
-  $('#hr-lock-s').textContent = _hrAuf ? 'Offen — Änderungen sind möglich' : 'Zum Ändern aufsperren';
   $('#hr-sperre').classList.toggle('zu', !_hrAuf);
   /* Speichern bleibt, solange etwas Ungesichertes da ist — auch wenn man
      wieder zusperrt. Sonst kam die Leiste unten zurueck, und ein Tipp
@@ -19462,11 +19506,15 @@ $('#hr-lock').addEventListener('click', () => {
   hrSchloss(!_hrAuf);
   const b = $('#hr-lock');
   b.classList.remove('klack'); void b.offsetWidth; b.classList.add('klack');
+  if(_hrAuf) mjTut($('#hr-mj'), 'froh hopp');
+  /* Verschlossen steht kein Tag offen. */
+  else if(_hrOffen && DRAFT){ _hrOffen = null; renderZeiten($('#sched-edit'), DRAFT, null); }
 });
 /* Wer ins Gesperrte tippt, bekommt keine Meldung, sondern einen Wink
    aufs Schloss — dorthin muss er ja. */
-$('#hr-sperre').addEventListener('click', () => {
-  if(_hrAuf) return;
+$('#hr-sperre').addEventListener('click', e => {
+  /* Die Wochen umschalten darf man auch verschlossen. */
+  if(_hrAuf || e.target.closest('.hz-reiter')) return;
   const b = $('#hr-lock');
   b.classList.remove('stups'); void b.offsetWidth; b.classList.add('stups');
 });
@@ -19628,8 +19676,8 @@ function malSchedHist(){
   zeilen.push('<div class="shist-z jetzt"><span><b>' + (ab ? 'seit ' + fmtDate(ab) : 'seit Anbeginn')
     + ' · gilt jetzt</b><small>' + schedKurz(ME.sched) + '</small></span></div>');
   host.innerHTML = '<div class="card shist"><h3>Frühere Dienstzeiten</h3>'
-    + '<p class="hint">Jede Fassung gilt für die Monate in ihrem Zeitraum. Entfernen heißt: '
-    + 'die Zeit fällt an die nächstjüngere Fassung — die Monate davor werden dann anders gerechnet.</p>'
+    + '<p class="hint">Jeder Monat rechnet mit den Zeiten, die damals galten.'
+    + '<span class="shist-offen"> Entfernst du eine Fassung, gilt dort die nächstjüngere.</span></p>'
     + zeilen.join('') + '</div>';
 }
 /* Eine Fassung in einem Satz: Wochen und Wochenstunden. */
@@ -19658,7 +19706,8 @@ function malLeiste(id){
   $$('#tabbar .tab[data-go]').forEach(b =>
     b.classList.toggle('an', !menue && b.dataset.go === wo));
   const pro = $('#tab-pro');
-  if(pro) pro.classList.toggle('an', menue);
+  /* Die Dienstzeiten sind eine Unterseite der Einstellungen. */
+  if(pro) pro.classList.toggle('an', menue || wo === 'v-hours');
 }
 /* Die Leiste unten. Kalender und Export sind Ansichten, Meine Firma
    holt beim Oeffnen das Team nach, und das Profilbild ist der Eingang

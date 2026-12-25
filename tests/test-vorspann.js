@@ -370,8 +370,10 @@ setTimeout(() => {
    ['Die Fusszeile laeuft aus, ohne zu verwaschen',
     (roh) => /\.fabbar\{[\s\S]{0,400}rgba\(var\(--s-tief\),\.94\) 42%\)\}/.test(roh)
              && !/\.fabbar\{[\s\S]{0,400}backdrop-filter/.test(roh)],
-   ['Und die klebende Knopfzeile auch',
-    (roh) => /\.navrow\.sticky\.solid\{background:linear-gradient\(180deg,rgba\(var\(--s-tief\),0\),rgba\(var\(--s-tief\),\.94\) 42%\)\}/.test(roh)]
+   /* Die klebende Knopfzeile der Dienstzeiten ist seit 25.12.2026 eine
+      Leiste wie die unten: flaechig, also ohne Schliere. */
+   ['Und die Leiste zum Speichern ist flaechig',
+    (roh) => /\.uleiste\{[^}]*background:rgba\(var\(--s-hoch\),\.92\)/.test(roh) && !/\.uleiste\{[^}]*gradient/.test(roh)]
   ].forEach(([n, re]) => {
     const gut = (typeof re === 'function') ? re(roh) : re.test(roh);
     E.push({ n, ok: gut, z: gut ? '' : 'fehlt' });

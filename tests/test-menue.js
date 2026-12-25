@@ -333,12 +333,12 @@ window.__WEITER = function(){
   var nav = document.getElementById('hr-nav');
   var schloss = document.getElementById('hr-lock');
   ok('Es gibt einen Zurueck-Knopf', !!document.getElementById('hr-back'));
-  ok('Und er traegt das Wort',
-     /Zurück/.test(document.getElementById('hr-back').textContent),
-     document.getElementById('hr-back').textContent.trim());
+  ok('Und er sagt, wohin',
+     /Zurück/.test(document.getElementById('hr-back').getAttribute('aria-label')),
+     document.getElementById('hr-back').getAttribute('aria-label'));
   ok('Die alte Augenbraue ist weg', !document.querySelector('#v-hours .eyebrow'));
   ok('Und die alte Ueberschrift auch', !document.querySelector('#v-hours h1.dis')
-     && !!document.querySelector('#v-hours h1.obh'));
+     && !!document.querySelector('#v-hours .ukopf h1.ukt'));
   /* Erst ohne Aenderung — wie beim Oeffnen. Der geaenderte Entwurf von
      oben kommt weiter unten dran. */
   var entwurf = DRAFT;
@@ -376,6 +376,63 @@ window.__WEITER = function(){
   ok('Der Tipp ins Gesperrte stupst das Schloss', schloss.classList.contains('stups'),
      schloss.className);
 
+  /* ── Die Einstellungen und ihre Unterseiten (25.12.2026) ── */
+  var koepfe = ['v-hours', 'konten', 'uabox', 'datenbox', 'hbbox', 'dlbox'].map(function(id){
+    return document.querySelector('#' + id + ' > .ukopf'); });
+  ok('Jede Unterseite hat denselben Kopf',
+     koepfe.every(function(k){ return k && k.firstElementChild.classList.contains('zurueckbtn') && k.querySelector('.ukt').textContent; }),
+     koepfe.map(function(k){ return k ? k.querySelector('.ukt').textContent : '-'; }).join(', '));
+  ok('Speichern liegt ausserhalb der Seite, am Platz der Leiste',
+     nav.classList.contains('uleiste') && !document.getElementById('v-hours').contains(nav));
+  var plan1 = JSON.parse(JSON.stringify(ME.sched)); plan1.weekCount = 1;
+  malHrOben(plan1);
+  ok('Oben steht die Woche in einer Zahl',
+     document.getElementById('hr-std').textContent === hKurz(weekTotal(plan1, 0))
+     && document.getElementById('hr-einh').textContent === 'h pro Woche', document.getElementById('hr-std').textContent);
+  ok('Und darunter der Satz dazu', /^[1-6] Tage?, jede Woche gleich$/.test(document.getElementById('hr-satz').textContent),
+     document.getElementById('hr-satz').textContent);
+  ok('Ganze Stunden ohne Nullen, halbe mit', hKurz(44) === '44' && hKurz(38.5) === '38,50', hKurz(38.5));
+  var hostU = document.createElement('div'), plan2 = JSON.parse(JSON.stringify(plan1));
+  while(plan2.weeks.length < 2) plan2.weeks.push(JSON.parse(JSON.stringify(plan2.weeks[0])));
+  plan2.weekCount = 2; plan2.tab = 0;
+  WORKDAYS.forEach(function(d){ plan2.weeks[1][d].vmOn = false; plan2.weeks[1][d].nmOn = false; });
+  malHrOben(plan2);
+  ok('Bei zwei Wochen der Schnitt',
+     document.getElementById('hr-std').textContent === hKurz(weekTotal(plan2, 0) / 2)
+     && document.getElementById('hr-einh').textContent === 'h im Schnitt', document.getElementById('hr-std').textContent);
+  renderZeiten(hostU, plan2, null);
+  var strahl = hostU.querySelectorAll('.hz-tag')[0].querySelectorAll('.hz-strahl i');
+  ok('Jeder Tag hat seinen Zeitstrahl', hostU.querySelectorAll('.hz-strahl').length === 6 && strahl.length === 2);
+  ok('Vormittag liegt vor Nachmittag und beide im Bild',
+     parseFloat(strahl[0].style.left) >= 0
+     && parseFloat(strahl[0].style.left) + parseFloat(strahl[0].style.width) <= parseFloat(strahl[1].style.left)
+     && parseFloat(strahl[1].style.left) + parseFloat(strahl[1].style.width) <= 100,
+     strahl[0].style.cssText + ' | ' + strahl[1].style.cssText);
+  hostU.querySelector('.hz-reiter [data-tab="1"]').click();
+  ok('Die zweite Woche: lauter freie Tage', hostU.querySelectorAll('.hz-tag.frei').length === 6);
+  ok('Ohne Balken', [].every.call(hostU.querySelectorAll('.hz-strahl i'), function(b){ return b.style.opacity === '0'; }));
+  hostU.querySelector('.hz-kopf[data-tag="' + WORKDAYS[0] + '"]').click();
+  hostU.querySelector('.hz-tag.auf .za-seg[data-seg="vm"] .za-seg-kopf').click();
+  ok('Beim Verstellen ziehen Reiter und „Diese Woche" mit',
+     hostU.querySelector('.hz-reiter .on small').textContent === fmtH(weekTotal(plan2, 1)) + ' h' && weekTotal(plan2, 1) > 0
+     && hostU.querySelector('.hz-rotwahl [data-rot="1"] small').textContent === fmtH(weekTotal(plan2, 1)) + ' h · Woche 2',
+     hostU.querySelector('.hz-rotwahl [data-rot="1"]').textContent);
+  _hrOffen = null;
+  malSchedHist();
+  hrSchloss(false); document.getElementById('hr-lock').classList.remove('stups');
+  var reiterW = document.createElement('div'); reiterW.className = 'hz-reiter'; sperre.appendChild(reiterW);
+  reiterW.click(); reiterW.remove();
+  ok('Wochen umschalten geht auch verschlossen, ohne Stupser', !schloss.classList.contains('stups'));
+  ok('Die Karte hat auch Nachttoene',
+     RAENGE.every(function(r){ var v = rangVars(r); return /^#[0-9a-f]{6}$/.test(v['--na']) && /^#[0-9a-f]{6}$/.test(v['--nb']); }));
+  /* Helle Schrift auf der Nachtkarte: auf jeder Stufe gut zu lesen. */
+  var hell = function(h){ var n = parseInt(h.slice(1), 16);
+    return [n >> 16 & 255, n >> 8 & 255, n & 255].reduce(function(s, k, i){ k /= 255;
+      return s + (k <= .03928 ? k / 12.92 : Math.pow((k + .055) / 1.055, 2.4)) * [.2126, .7152, .0722][i]; }, 0); };
+  var naKontrast = RAENGE.map(function(r){ return (hell('#F6F2FC') + .05) / (hell(rangVars(r)['--na']) + .05); });
+  ok('Mit genug Abstand zur Schrift (mindestens 4,5)', Math.min.apply(null, naKontrast) >= 4.5,
+     naKontrast.map(function(k){ return k.toFixed(1); }).join(' '));
+
   /* ── Zeitausgleich und Urlaubstage: Schloss und Raeder ── */
   /* Seit 02.10.2026 fuehrt das Konto Urlaubswochen: 5 Wochen sind beim
      Standardplan (Mo–Fr 8 h, Sa 4 h) 44 h × 5 = 220 h. */
@@ -384,11 +441,21 @@ window.__WEITER = function(){
      JSON.stringify(planHeute(ME)));
   var kSchloss = document.getElementById('k-lock');
   ok('Das Schloss ist dasselbe wie bei den Dienstzeiten',
-     kSchloss.classList.contains('swz') && kSchloss.classList.contains('hr-schloss'),
+     kSchloss.className === document.getElementById('hr-lock').className.replace(/ (stups|klack)/g, '')
+     && kSchloss.classList.contains('hr-schloss'),
      kSchloss.className);
   ok('Der alte Riegel ist weg', !document.querySelector('.kschloss'));
   kontenFrei(false);
   ok('Verschlossen steht kein Rad da', document.querySelectorAll('#konten .rad').length === 0);
+  document.getElementById('konten').classList.add('frei'); uLeiste();
+  ok('Wo Speichern steht, weicht die Leiste', document.body.classList.contains('umodus') === !!document.querySelector('#menu .konten.frei')
+     && document.body.classList.contains('umodus'));
+  kontenFrei(false);
+  ok('Und kommt danach wieder', !document.body.classList.contains('umodus'));
+  malMenuStand();
+  var standZ = function(a){ return document.querySelector('#menu .mgruppe .mi[data-act="' + a + '"] .mitxt small').textContent; };
+  ok('Im Menue steht, was gilt', standZ('hours') === '44 h pro Woche' && /^[+]6,50 h · .+ Urlaub offen$/.test(standZ('konten'))
+     && standZ('anspruch') === anspruchWort(ME), [standZ('hours'), standZ('konten'), standZ('anspruch')].join(' | '));
   kontenFrei(true);
   ok('Aufgesperrt kommen zwei Raeder', document.querySelectorAll('#konten .rad').length === 2,
      document.querySelectorAll('#konten .rad').length);
@@ -588,8 +655,9 @@ window.__WEITER = function(){
   go('v-hours');
   ok('Auch in Unteransichten steht sie',
      document.getElementById('tabbar').style.display === 'grid');
-  ok('Und kein Punkt ist dort aktiv',
-     document.querySelectorAll('#tabbar .tab.an').length === 0);
+  ok('Und dort leuchtet das Profil: eine Seite der Einstellungen',
+     document.querySelectorAll('#tabbar .tab.an').length === 1
+     && document.getElementById('tab-pro').classList.contains('an'));
   go('v-login');
   ok('Beim Einstieg nicht',
      document.getElementById('tabbar').style.display === 'none');
@@ -814,7 +882,7 @@ window.__WEITER = function(){
      document.querySelectorAll('#avgrid .avopt').length === AVATARE,
      document.querySelectorAll('#avgrid .avopt').length);
   ok('Mit dem Zurueck-Knopf davor',
-     document.querySelector('#avgrid').firstElementChild.classList.contains('zurueckbtn'));
+     document.querySelector('#avgrid').firstElementChild.firstElementChild.classList.contains('zurueckbtn'));
   /* Ein Nachzuegler bekommt die naechste freie Nummer — eine mittendrin
      einzuschieben wuerde allen darueber das Bild wechseln, in jedem
      Profil steht ja nur die Zahl. Gezeigt wird er trotzdem mittendrin. */
@@ -1168,9 +1236,9 @@ setTimeout(() => {
     /* Die Leiste liegt ueber diesen Flaechen. Was darunter geriet, war
        nicht mehr zu treffen: die letzte Bilderreihe, der Speichern-Knopf. */
     ['Und lassen unten Platz fuer die Leiste',
-     /padding:calc\(58px \+ var\(--oben\)\) 14px calc\(96px \+ env\(safe-area-inset-bottom\)\)/],
+     /padding:0 var\(--u-rand\) calc\(96px \+ env\(safe-area-inset-bottom\)\)/],
     ['mbody hebt sich ueber die Fusszeile', /\.menu-card\.dlauf \.mbody\{ z-index:6 \}/],
-    ['Zurueck-Pfeil sitzt fest', /\.rangbox \.zurueckbtn, \.dlbox \.zurueckbtn\{\s*\n\s*position:fixed/],
+    ['Der Kopf mit dem Zurueck-Pfeil klebt oben', /\.ukopf\{ position:sticky; top:0;/],
     ['Profilbild ohne Fuge zwischen Rahmen und Bild', /\.avbig::after\{content:'';position:absolute;inset:0/],
     ['Regler haengt an aria-pressed', /\.mi\[aria-pressed="true"\] \.mischalter\{ background:var\(--butter\) \}/],
    /* Das Kopfskript muss VOR dem Stilblock stehen, sonst wird erst hell
@@ -1199,12 +1267,27 @@ setTimeout(() => {
       dort nicht auch noch stehen. */
    ['Dienstzeiten ohne Kopfleiste',        /id === 'v-hours'/.test(roh)],
    ['Das Gesperrte ist taub',              /\.hr-sperre\.zu > \*\{ pointer-events:none \}/.test(roh)],
-   ['Und bleibt lesbar',                   /\.hr-sperre\.zu\{ opacity:\.46 \}/.test(roh)],
+   ['Und bleibt in voller Farbe lesbar',   !/\.hr-sperre\.zu\{[^}]*opacity/.test(roh)],
+   ['Nur die Wochen lassen sich auch da umschalten', /\.hr-sperre\.zu \.hz-reiter\{ pointer-events:auto \}/.test(roh)],
    /* Die Plus-Minus-Knoepfe bei Zeitausgleich und Urlaub sind am
       14.09.2026 den Raedern gewichen. */
    ['Keine Stepper mehr bei den Staenden',  !/data-kstep/.test(roh)],
    ['Verschlossen bleibt der Anspruch lesbar',
-    /#uabox \.zabtn,#uabox \.uaein\{opacity:\.3;pointer-events:none\}/.test(roh)],
+    /#uabox \.zabtn\{opacity:0;visibility:hidden/.test(roh) && !/#uabox \.zawert[^{]*\{[^}]*opacity/.test(roh)],
+   /* 25.12.2026: Beim Schliessen vergass das Menue die Persoenlichen
+      Daten — beim naechsten Oeffnen stand man wieder darin. */
+   ['Das Menue schliesst alle Unterseiten mit', (() => { const i = roh.indexOf('function menuZu(');
+     const f = roh.slice(i, roh.indexOf('\n}\n', i));
+     return ['avWahl', 'dtAuf', 'kontenAuf', 'uaAuf', 'hbAuf'].every(n => f.split(n + '(false)').length - 1 >= 2); })()],
+   ['Die Dienstzeiten schlagen die laufende Woche auf', roh.includes('DRAFT.tab = rhythmusWoche(DRAFT, new Date());')],
+   ['Der Urlaubsanspruch sichert jeden Schritt', (() => { const i = roh.indexOf('function uaSchritt(');
+     return i > 0 && roh.slice(i, roh.indexOf('\n}\n', i)).includes('kBaldSichern();'); })()],
+   ['Und die Einheit ebenso', (() => { const i = roh.indexOf("$('#ua-einheit').addEventListener(");
+     return i > 0 && roh.slice(i, roh.indexOf('\n});', i)).includes('kBaldSichern();'); })()],
+   ['Am Tablet steht alles mittig', roh.includes('--u-rand:max(14px,calc(50vw - 280px));')
+     && /\.ikonleiste\{[^}]*margin:0 var\(--u-rand\) 16px/.test(roh) && /\.mgruppe\{\s*margin:0 var\(--u-rand\);/.test(roh)],
+   ['Wer weniger Bewegung will, bekommt keine wachsenden Balken',
+     /prefers-reduced-motion:reduce\)\{[^@]*\.hz-frisch \.hz-strahl i[^@]*animation:none/.test(roh)],
    /* Das Blatt der Anmeldung kommt im Takt der Tastatur, nicht langsamer. */
    ['Das Blatt hat eine eigene Kurve',      /--ease-blatt:cubic-bezier/.test(roh)],
    ['Und faehrt in einer Drittelsekunde',   /animation:blattRein \.34s var\(--ease-blatt\)/.test(roh)],
@@ -1346,8 +1429,10 @@ setTimeout(() => {
        Seitenhoehe (naechste Regel) und ist kein Polster. */
     roh.split('env(safe-area-inset-top').length - 1 === 3
     /* 18 seit dem neuen Weg: sechs Einzelseiten teilen sich eine Buehne.
-       17, seit Meine Firma unter der gemeinsamen Kopfzeile steht. */
-    && roh.split('var(--oben)').length - 1 >= 17
+       17, seit Meine Firma unter der gemeinsamen Kopfzeile steht.
+       16, seit alle Unterseiten der Einstellungen einen Kopf teilen. */
+    && roh.split('var(--oben)').length - 1 >= 16
+    && /\.ukopf\{[^}]*padding:calc\(var\(--oben\)/.test(roh)
     && roh.includes('.topbar{padding-top:var(--oben)}')],
    /* 25.12.2026: Bei alten Symbolen ist das Fenster nur so hoch wie die
       Seite lang ist. Auf kurzen Seiten stand die Leiste unten zu hoch und
