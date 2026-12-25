@@ -2394,7 +2394,7 @@ Kalender Urlaub oder Zeitausgleich eingetragen wird. Rechenzeit rund 2 ms.
 
 Neu gebaut am 25. Dezember 2026. Oben die Firma, darunter die Leute, **eine Zeile je Person**.
 Vorher war jede Person eine hohe Karte mit Balken, Pille, Herz und Knopf; bei 23 Leuten scrollte
-man vier Schirme weit. Die Seite trägt jetzt die Kopfzeile wie Kalender und Export.
+man vier Schirme weit. Ihr Titel steht oben in der Kopfleiste, siehe *Der Seitentitel in der Kopfleiste*.
 
 **Das Team liegt schon da, wenn man die Seite öffnet.** Bis zum 25. Dezember warf `firmaAuf()` das
 Team jedes Mal weg und fragte dann dreimal **nacheinander** beim Server an: eigene Zeile schreiben,
@@ -2587,7 +2587,7 @@ Oben, **was gleich hinausgeht**, darunter die Monate, darunter ein breiter Knopf
 
 | | |
 |---|---|
-| **Kopf** | *Export als PDF*, rechts die Pille mit dem Siegel und der Zahl der abgegebenen Monate. Sie öffnet den Verlauf und fehlt, solange nichts abgegeben ist |
+| **Kopf** | *Export*, in der Kopfleiste (siehe *Der Seitentitel in der Kopfleiste*), rechts die Pille mit dem Siegel und der Zahl der abgegebenen Monate. Sie öffnet den Verlauf und fehlt, solange nichts abgegeben ist |
 | **Vorschau** (`#ex-vor`) | Monat, Gesamtstunden, ein Balken mit den Anteilen und was davon frei war. Rechts das Blatt in klein, MOJI schaut über die Kante |
 | **Monate** (`#ex-months`) | Vier je Reihe. Gewählt ist violett, abgegeben trägt das Siegel in der Ecke |
 
@@ -2603,6 +2603,20 @@ auf (`EXV.neu`). Mit *Bewegung reduzieren* steht alles sofort da.
 Zusatz unter dem Titel bleibt deshalb eine Zeile; nur auf 320 px Breite kann die Legende bei
 vielen Arten eine dritte Zeile brauchen. Der Knopf liegt auch mit dem Banner des
 Jahresrückblicks darüber ganz über der Leiste, ab 375 × 667 ohne Blättern.
+
+### Der Seitentitel in der Kopfleiste *(25. Dezember 2026)*
+
+Marco: „so viel Text oben". Auf *Export* und *Meine Firma* standen Logo, Spruch und Seitentitel
+übereinander. Jetzt trägt die Kopfleiste dort den Titel (`#kopf-export`, `#kopf-firma`) und rechts
+die Pille; Logo und Spruch bleiben dem Kalender. Beim Export rückt alles 63 Punkte höher, bei der
+Firma 32. Der Titel bleibt beim Rollen stehen.
+
+- `go()` zeigt den passenden Titel und setzt `body.titeloben`; kommt die Marke zurück, blendet sie
+  ebenso weich ein (`.brand.kommt`).
+- **Die Leiste ist überall gleich hoch.** Die Titelzeile misst so viel wie der Schriftzug, die Pille
+  ragt mit negativem Rand darüber hinaus. Ihre Tippfläche ist größer als ihr Rand.
+- Beim Unterschreiben heißt der Titel *Unterschrift*, über dem Blatt steht *Bestätige deine Zeiten*.
+  Diese Zeile gibt zugleich MOJI den Platz, über die Kante zu schauen.
 
 ### Wie die Seite gebaut ist
 
@@ -2653,7 +2667,7 @@ mit seinen Zahlen, beide Spaltensummen, und dass in 24 Monaten nichts über den 
 
 Seit 14. September 2026 wird **vor jedem Export unterschrieben**. *PDF erstellen* legt ein
 weißes Blatt über die ganze Kachel — eine hellgraue Linie, sonst nichts —, die Überschrift
-darüber wird zu *Bestätige jetzt mit deiner Unterschrift.*, darunter steht **Unterschrift** in
+darüber wird zu *Unterschrift*, unter der Leiste steht **Bestätige deine Zeiten** in
 der Markenfarbe, und unten, wo sonst **Kalender** und **Export** stehen, steht ein einziger
 breiter Knopf: **Signieren**. Er bleibt stumpf, bis ein Strich auf dem Blatt liegt.
 
@@ -3945,6 +3959,9 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **Seitentitel in der Kopfleiste** (25. Dezember 2026): Auf *Export* und *Meine Firma* ersetzt er Logo
+  und Spruch, die Zeile darunter entfällt. Nebenbei: Beim Falten des unterschriebenen Blatts war MOJI
+  kurz zweimal zu sehen. 2444 Prüfungen in 18 Reihen
 - **Jahresrückblick vorerst aus** (25. Dezember 2026): Schalter `JR_AN`, 2433 Prüfungen in 18 Reihen
 - **Meine Firma neu** (25. Dezember 2026): Das Team wird beim Start im Hintergrund geladen und steht
   beim Öffnen sofort da. Eine Zeile je Person statt hoher Karten, drei Gruppen, ein Ring zählt bis

@@ -381,19 +381,19 @@ ok('Der grosse Knopf heisst Signieren',
 ok('Er steht bei Kalender und Export',
    document.getElementById('sig-ok').parentElement.id === 'fabbar');
 
-ok('Ueber der Kachel steht das Wort',
-   document.getElementById('sig-titel').textContent === 'Unterschrift',
+ok('Ueber der Kachel steht, worum es geht',
+   document.getElementById('sig-titel').textContent === 'Bestätige deine Zeiten',
    document.getElementById('sig-titel').textContent);
 ok('Aber erst beim Unterschreiben', document.getElementById('sig-titel').hidden);
 
-const kopfVor = document.querySelector('#v-export .exh').textContent;
+const kopfVor = document.querySelector('#kopf-export .exh').textContent;
 EX.year = new Date().getFullYear(); EX.set = new Set([EX.year + '-0']);
 sigAuf();
 ok('Das Feld geht auf',            pad.classList.contains('da'));
 ok('Die App merkt es sich',        document.body.classList.contains('sigmodus'));
-ok('Und der Kopf fragt danach',
-   document.querySelector('#v-export .exh').textContent === 'Bestätige jetzt mit deiner Unterschrift.',
-   document.querySelector('#v-export .exh').textContent);
+ok('Und der Kopf sagt es kurz',
+   document.querySelector('#kopf-export .exh').textContent === 'Unterschrift',
+   document.querySelector('#kopf-export .exh').textContent);
 ok('Signieren geht erst mit Strich', document.getElementById('sig-ok').disabled);
 {
   /* Kleines Handy: das Blatt reicht 200 px unter die Oberkante des Knopfs,
@@ -420,13 +420,32 @@ ok('Zumachen raeumt auf',          !pad.classList.contains('da')
    && !document.body.classList.contains('sigmodus')
    && document.getElementById('sig-titel').hidden);
 ok('Und der Kopf heisst wieder wie vorher',
-   document.querySelector('#v-export .exh').textContent === kopfVor,
-   document.querySelector('#v-export .exh').textContent);
+   document.querySelector('#kopf-export .exh').textContent === kopfVor && kopfVor === 'Export',
+   document.querySelector('#kopf-export .exh').textContent);
 /* Ohne Strich gibt es kein Bild — und damit keinen stillen Export. */
 ok('Ohne Strich kein Bild',        sigBild() === null);
 /* Ein Wechsel der Ansicht beendet das Unterschreiben. */
 sigAuf(); go('v-cal');
 ok('Die Ansicht zu wechseln beendet es', !document.body.classList.contains('sigmodus'));
+
+/* ── Der Seitentitel in der Kopfleiste (Marco, 25.12.2026) ── */
+{
+  const kE = document.getElementById('kopf-export'), kF = document.getElementById('kopf-firma'), br = document.getElementById('brand');
+  const zeigt = () => [!kE.hidden, !kF.hidden, document.body.classList.contains('titeloben')].join();
+  ok('Beide Titel sitzen in der Kopfleiste', !!kE.closest('.topbar') && !!kF.closest('.topbar'));
+  ok('In den Seiten selbst steht keine Titelzeile mehr', !document.querySelector('.view .exhead'));
+  ok('Im Kalender steht die Marke, kein Titel', zeigt() === 'false,false,false', zeigt());
+  go('v-export');
+  ok('Auf dem Export steht sein Titel statt der Marke', zeigt() === 'true,false,true', zeigt());
+  ok('Mit der Zahl der Abgaben daneben', document.getElementById('ex-histbtn').parentElement === kE);
+  go('v-firma');
+  ok('Auf Meine Firma der andere', zeigt() === 'false,true,true', zeigt());
+  ok('Mit den Bubble Teas daneben', document.getElementById('fi-tee').parentElement === kF);
+  go('v-cal');
+  ok('Zurueck im Kalender blendet die Marke wieder ein', zeigt() === 'false,false,false' && br.classList.contains('kommt'), zeigt());
+  go('v-cal');
+  ok('Aber nur, wenn sie weg war', !br.classList.contains('kommt'));
+}
 
 /* ── Die Buehne: MOJIs Kugel schreibt das Blatt ──
    Neu seit 25.12.2026. Vorher eine Lichtspur mit Prozentzahl. */
@@ -804,6 +823,10 @@ setTimeout(function auswerten(){
     !/in der MOJI App' : ''\), R,/.test(roh)],
    ['Das Blatt blendet im Dunkeln nicht',
     /:root\[data-theme="dark"\] \.sigpad\{background:#ded9e6/.test(roh)],
+   ['Mit Titel weichen Marke und Abstandhalter',
+    roh.includes('.exhead[hidden],body.titeloben .brand,body.titeloben .topbar .spacer{display:none}')],
+   ['Die Titelzeile macht die Leiste nicht hoeher',
+    /\.exhead\{[^}]*height:23px/.test(roh) && /@media\(max-width:560px\)\{\.exhead\{height:20px\}\}/.test(roh)],
    ['Das Wort darueber traegt die Markenfarbe',
     /\.sig-titel\{[^}]*color:var\(--butter\)/.test(roh)],
    /* Das Bierglas ist am 14.09.2026 gegangen — es hatte mit Arbeitszeit

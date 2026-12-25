@@ -271,7 +271,7 @@ go('v-export');
 const ban = document.getElementById('jr-banner');
 const m = new Date().getMonth();
 if(m !== 10 && m !== 11 && m !== 0) ok('Ausserhalb von November bis Jaenner versteckt', ban.hidden);
-ok('Das Banner steht ueber dem Exportkopf', ban.nextElementSibling && ban.nextElementSibling.classList.contains('exhead'));
+ok('Das Banner steht ueber der Exportkarte', !!ban.parentElement && ban.parentElement.id === 'v-export' && !!(ban.compareDocumentPosition(document.getElementById('ex-card')) & 4));
 _jrTest = true;
 malJrBanner();
 ok('Mit dem Pruefschalter sichtbar', !ban.hidden);
@@ -326,7 +326,7 @@ setTimeout(() => {
     && /has_table_privilege\('anon', 'public\.tee_log', 'select'\)/.test(sql2)],
    ['Das Protokoll zaehlt ab dem 27.09.2026', /const TEE_LOG_AB = '2026-09-27';/.test(roh)],
    ['Pruefschalter ueber die Adresse', /\[\?&\]rueckblick\\b/.test(roh)],
-   ['Das Banner kommt vor dem Exportkopf', roh.indexOf('id="jr-banner"') > -1 && roh.indexOf('id="jr-banner"') < roh.indexOf('<h1 class="exh">')],
+   ['Das Banner kommt vor der Exportkarte', roh.indexOf('id="jr-banner"') > -1 && roh.indexOf('id="jr-banner"') < roh.indexOf('id="ex-card"')],
    ['Die Exportseite malt das Banner', /if\(id === 'v-export'\) malJrBanner\(\);/.test(roh)],
    ['Die Serie merkt sich die laengste je Jahr', /if\(\(s\.best\[jahr\] \|\| 0\) < s\.tage\) s\.best\[jahr\] = s\.tage;/.test(roh)],
    ['Krankentage kommen im Rueckblick nicht vor', fn('jrAbzeichen').length > 0 && !/krank/i.test(fn('jrAbzeichen'))],

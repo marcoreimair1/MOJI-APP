@@ -1957,19 +1957,26 @@ body.nobar .topbar{display:none}
    deutlich von der Kalenderkarte darunter, die eine 20-px-Karte ist — dasselbe
    Mittel wie bei den Knöpfen. Nur halb so hoch wie die alte Zeile, weil der
    erklärende Satz jetzt im Blatt steht, wo er gebraucht wird. */
-/* Kopfzeile im Export — gleiche Bauhöhe wie die Pille daneben. */
-.exhead{display:flex;align-items:center;gap:10px;height:52px;margin:0 0 11px}
-/* Der Knopf sitzt am rechten Ende der Kopfzeile — dort war schon Platz,
-   die Ansicht füllt das Fenster nämlich genau und darf nicht wachsen. */
-.exhbtn{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px 0 9px;
-  border-radius:99px;background:var(--kachel);box-shadow:var(--kachel-schatten);color:var(--tx-2);font-size:12.5px;font-weight:500;
+/* Der Seitentitel in der Kopfleiste, auf Export und Meine Firma. Die
+   Zeile ist so hoch wie der Schriftzug, die Pille ragt ueber ihren Rand:
+   so bleibt die Leiste auf jeder Seite gleich hoch. */
+.exhead{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:23px;animation:kopfRein .34s var(--ease-out) backwards}
+.exhead[hidden],body.titeloben .brand,body.titeloben .topbar .spacer{display:none}
+.brand.kommt{animation:kopfRein .34s var(--ease-out) backwards}
+@keyframes kopfRein{from{opacity:0;transform:translateY(7px)}}
+@media(max-width:560px){.exhead{height:20px}}
+@media(prefers-reduced-motion:reduce){.exhead,.brand.kommt{animation:none}}
+.exhbtn{position:relative;margin:-7px 0 -7px auto;flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 8px;
+  border-radius:99px;box-shadow:inset 0 0 0 1px var(--line-2);color:var(--tx-2);font-size:12.5px;font-weight:500;
   transition:scale .22s var(--ease-out);-webkit-tap-highlight-color:transparent}
+/* Zum Treffen groesser, als sie aussieht. */
+.exhbtn::after{content:"";position:absolute;inset:-7px -6px}
 .exhbtn[hidden]{display:none}
 .exhbtn b{font-weight:700;color:var(--tx);font-variant-numeric:tabular-nums}
 .exhbtn:active{scale:.94}
 .exhbtn:focus-visible{outline:2px solid var(--butter);outline-offset:2px}
 @media(max-width:345px){.exhbtn span{display:none}}
-.exh{font-family:var(--font-dis);font-size:23px;font-weight:400;letter-spacing:-.01em;
+.exh{font-family:var(--font-dis);font-size:21px;font-weight:400;letter-spacing:-.01em;
   line-height:1;white-space:nowrap;margin:0}
 .exh i{font-style:normal;color:var(--butter)}
 
@@ -1977,13 +1984,11 @@ body.nobar .topbar{display:none}
    Beim Erstellen wird die ganze Kachel zum Blatt Papier: weiss, eine
    hellgraue Linie, sonst nichts. Weiss in beiden Fassungen — es ist
    Papier, und Papier bleibt Papier, auch im Dunkeln. */
-body.sigmodus .exhead{height:auto;min-height:52px}
-body.sigmodus .exh{white-space:normal;font-size:21px;line-height:1.15}
 body.sigmodus .exhbtn{display:none}
-/* Das Woertchen ueber der Kachel — in der Markenfarbe, damit klar ist,
-   was das weisse Blatt darunter ist. */
-.sig-titel{margin:0 2px 9px;font-size:11px;font-weight:700;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--butter)}
+/* Eine kurze Zeile ueber der Kachel, in der Markenfarbe. Ihre Hoehe ist
+   zugleich der Platz, in dem MOJI ueber die Kante schaut. */
+.sig-titel{display:flex;align-items:flex-end;height:40px;margin:0 110px 0 3px;padding-bottom:9px;
+  font-size:14px;font-weight:600;line-height:1.2;color:var(--butter)}
 .sig-titel[hidden]{display:none}
 /* Papier. Im Hellen weiss; im Dunkeln ein ruhiger Papierton — ein
    grelles Weiss mitten in einer dunklen Seite blendet, und geschrieben
@@ -2659,8 +2664,8 @@ body.locked #tabbar{
    oben ueber die Karte, und hidden machte die Seite zum Rollfeld. */
 #v-firma{ overflow-x:clip }
 #v-firma > *{ max-width:430px; margin-left:auto; margin-right:auto }
-.fi-tee{ padding-left:11px }
-.fi-tee img{ width:auto; height:22px; display:block }
+.fi-tee{ padding-left:10px }
+.fi-tee img{ width:auto; height:21px; display:block }
 
 /* Die Firma. Das Blau ist das der Wortmarke, so sitzt sie ohne Kasten
    darauf. Innen gelten eigene Schriftfarben, in beiden Fassungen. */
@@ -4552,7 +4557,6 @@ body.halloflug .tabbar .avatar, body.halloflug #av-zaehler{opacity:0;transition:
 /* Kleine Handys: das Blatt gibt nach, die Tasten bleiben gross genug. */
 @media(max-height:720px),(max-width:345px){
   #ex-card{padding:15px 16px 16px}
-  .exhead{height:44px;margin-bottom:8px}
   .exv{--vb:72px}
   .exv-titel{font-size:25px}
   .exv-note{margin-top:1px}
@@ -6450,6 +6454,18 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
         <span class="tbzr-t"><b id="zrp-b">—</b><small id="zrp-s">—</small></span>
         <span class="zrp-ist" id="zrp-ist" hidden><b id="zrp-ist-v">—</b><u id="zrp-ist-u">Tage offen</u></span>
       </div>
+      <!-- Export und Meine Firma tragen ihren Titel hier oben statt in
+           einer eigenen Zeile unter Logo und Spruch (Marco, 25.12.2026).
+           Welcher gerade steht, entscheidet go(). -->
+      <div class="exhead" id="kopf-export" hidden>
+        <h1 class="exh">Export</h1>
+        <!-- Wie viel schon weg ist, und der Weg zum Verlauf. -->
+        <button class="exhbtn" id="ex-histbtn" aria-label="Verlauf ansehen" hidden><i class="siegel" id="ex-hist-s" aria-hidden="true"></i><b id="ex-hist-n">0</b><span>abgegeben</span></button>
+      </div>
+      <div class="exhead" id="kopf-firma" hidden>
+        <h1 class="exh">Meine <i>Firma</i></h1>
+        <button class="exhbtn fi-tee" id="fi-tee" aria-label="Getränkekarte ansehen"><img id="fi-tee-b" src="tee-1.webp" alt=""><b id="fi-tee-n" hidden>0</b><span id="fi-tee-t">Bubble Tea</span></button>
+      </div>
       <div class="spacer"></div>
       <!-- Hier sass bis zum 21. September 2026 das Profilbild. Es steht
            jetzt unten in der Leiste, als vierter Punkt — ein Eingang
@@ -6772,22 +6788,16 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
 
     <!-- ─────────── EXPORT ─────────── -->
     <section class="view pt" id="v-export">
-      <!-- Der Kopf ist genau so hoch wie die Pille im Kalender. Dadurch
-           beginnt die Karte in beiden Ansichten auf derselben Höhe und das
-           Bild springt beim Wechseln unten nicht mehr. -->
+      <!-- Der Titel steht in der Kopfleiste (#kopf-export). Die Karte
+           beginnt dort, wo im Kalender die Pille beginnt. -->
       <!-- Jahresrueckblick: derzeit aus, siehe JR_AN und malJrBanner(). -->
       <button class="jr-banner" id="jr-banner" type="button" hidden>
         <img id="jr-banner-img" alt="">
         <span><small id="jr-banner-j">Dein Jahr</small><b>Jahresrückblick</b></span>
         <em><span>Jetzt ansehen</span> ›</em>
       </button>
-      <div class="exhead">
-        <h1 class="exh">Export <i>als PDF</i></h1>
-        <!-- Wie viel schon weg ist, und der Weg zum Verlauf. -->
-        <button class="exhbtn" id="ex-histbtn" aria-label="Verlauf ansehen" hidden><i class="siegel" id="ex-hist-s" aria-hidden="true"></i><b id="ex-hist-n">0</b><span>abgegeben</span></button>
-      </div>
 
-      <p class="sig-titel" id="sig-titel" hidden>Unterschrift</p>
+      <p class="sig-titel" id="sig-titel" hidden>Bestätige deine Zeiten</p>
 
       <div class="card" id="ex-card">
         <!-- MOJI schaut beim Unterschreiben ueber die Kante des Papiers. -->
@@ -6829,13 +6839,9 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
     <!-- ─────────── MEINE FIRMA ───────────
          Oben die Firma mit dem Team im Bild, darunter die Leute. Die
          Liste liegt beim Oeffnen schon da, siehe teamVorladen(). -->
-    <section class="view" id="v-firma">
+    <section class="view pt" id="v-firma">
       <!-- Kein Zurueck: Meine Firma ist ein Ziel in der Leiste wie der
            Kalender, und Ziele haben kein Zurueck. -->
-      <div class="exhead">
-        <h1 class="exh">Meine <i>Firma</i></h1>
-        <button class="exhbtn fi-tee" id="fi-tee" aria-label="Getränkekarte ansehen"><img id="fi-tee-b" src="tee-1.webp" alt=""><b id="fi-tee-n" hidden>0</b><span id="fi-tee-t">Bubble Tea</span></button>
-      </div>
 
       <div class="fk" id="fi-karte">
         <span class="fk-moji" aria-hidden="true"><span class="mj" id="fi-mj"></span></span>
@@ -7707,7 +7713,7 @@ function toast(msg, bleib){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-26-0000';
+const APP_STAND = '2026-12-26-0010';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -9946,6 +9952,13 @@ function go(id){
   document.body.classList.toggle('nobar',
     id === 'v-onboard' || id === 'v-zugang' || id === 'v-lokal' || id === 'v-pkask' || id === 'v-erinask' || id === 'v-wait' || id === 'v-hours'
     || (id === 'v-login' && CLOUD_ON));
+  /* Export und Meine Firma: der Seitentitel nimmt den Platz von Logo und
+     Spruch. Ueberall sonst steht die Marke; kommt sie zurueck, blendet
+     sie so weich ein wie der Titel. */
+  const titel = $('#kopf-' + id.slice(2)), k = document.body.classList;
+  $$('.topbar .exhead').forEach(h => { h.hidden = h !== titel; });
+  $('#brand').classList.toggle('kommt', !titel && k.contains('titeloben'));
+  k.toggle('titeloben', !!titel);
   if(id !== 'v-login'){
     try{ blattAllesZu(); }catch(e){}
     try{ msStop(); }catch(e){}
@@ -17562,8 +17575,11 @@ function sigLeeren(){
 function sigAuf(){
   if(_busy || !exList().length) return;
   const e = sigPad(); if(!e) return;
-  /* Wo das kleine Blatt liegt — von dort waechst das grosse. */
-  const klein = $('#ex-stapel .exv-blatt.p0'), k = klein && klein.getBoundingClientRect(), g = e.parentNode.getBoundingClientRect();
+  /* Wo das kleine Blatt liegt — von dort waechst das grosse. Die Karte
+     misst erst, wenn die Zeile darueber steht: sie rueckt dafuer tiefer. */
+  const klein = $('#ex-stapel .exv-blatt.p0'), k = klein && klein.getBoundingClientRect();
+  $('#sig-titel').hidden = false;
+  const g = e.parentNode.getBoundingClientRect();
   if(k && k.width && g.width){
     [['--vx', (k.left - g.left) + 'px'], ['--vy', (k.top - g.top) + 'px'], ['--vs', k.width / g.width], ['--vt', k.height / g.height]]
       .forEach(([n, w]) => e.style.setProperty(n, w));
@@ -17573,8 +17589,7 @@ function sigAuf(){
   e.classList.add('da');
   e.setAttribute('aria-hidden','false');
   document.body.classList.add('sigmodus');
-  $('#sig-titel').hidden = false;
-  $('#v-export .exh').textContent = 'Bestätige jetzt mit deiner Unterschrift.';
+  $('#kopf-export .exh').textContent = 'Unterschrift';
   /* Gleich messen — das Feld steht mit dem Klassenwechsel schon im
      Aufbau. Und danach noch einmal: liegt die Seite im Hintergrund,
      kommt requestAnimationFrame gar nicht, dann war der erste Griff
@@ -17588,7 +17603,7 @@ function sigZu(){
   e.setAttribute('aria-hidden','true');
   document.body.classList.remove('sigmodus');
   $('#sig-titel').hidden = true;
-  $('#v-export .exh').innerHTML = 'Export <i>als PDF</i>';
+  $('#kopf-export .exh').textContent = 'Export';
 }
 /* Der Strich. Kein eigenes Glaetten mit Kurven — ein Zug mit dem Finger
    liefert genug Punkte, und jede Glaettung macht aus einer Unterschrift
@@ -17689,7 +17704,11 @@ function sigFalten(){
   const lauf = [
     e.animate([{ transform:'none', transformOrigin:'50% 50%', borderRadius:'22px' },
       { transform:'scale(' + (16 / r.width).toFixed(4) + ',' + (16 / r.height).toFixed(4) + ')', transformOrigin:'50% 50%', borderRadius:'50%' }], wie),
-    gruen.animate([{ opacity:0 }, { opacity:0, offset:.45 }, { opacity:1 }], wie)
+    gruen.animate([{ opacity:0 }, { opacity:0, offset:.45 }, { opacity:1 }], wie),
+    /* MOJI taucht mit dem Blatt ab — in der Vorschau darunter schaut er
+       schon ueber die Kante, zweimal soll er nicht da sein. */
+    $('#sig-moji').animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateY(36px) scale(.8)' }],
+      { duration:130, fill:'forwards', easing:'ease-in' })
   ];
   return wait(d).then(() => {
     /* Erst die Buehne, dann das Feld zuruecksetzen — sonst blitzt es auf. */
