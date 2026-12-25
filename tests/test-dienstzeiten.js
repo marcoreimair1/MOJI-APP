@@ -208,14 +208,14 @@ ok('Die aktuelle Fassung ist hervorgehoben', !!host.querySelector('.shist-z.jetz
   ok('Der Bezugsmontag ist ein Montag in dieser oder der naechsten Woche',
      bm.getDay() === 1 && (bm - new Date(heute.getFullYear(), heute.getMonth(), heute.getDate())) / 864e5 >= -6
      && (bm - new Date(heute.getFullYear(), heute.getMonth(), heute.getDate())) / 864e5 <= 2, bm.toDateString());
-  ZA.wc = 2; ZA.bezug = new Date(2026, 8, 28); ZA.sched = defaultSched();
-  try{ zaFertig(); }catch(e){}
+  zaNeu(); ZA.wc = 2; ZA.bezug = new Date(2026, 8, 28);
+  zaUebernehmen();
   ok('Nach dem Assistenten: KW 40 ist Woche 1, KW 41 Woche 2, KW 42 wieder 1',
      rhythmusWoche(OB.sched, new Date(2026, 8, 28)) === 0 && rhythmusWoche(OB.sched, new Date(2026, 9, 5)) === 1
      && rhythmusWoche(OB.sched, new Date(2026, 9, 14)) === 0, OB.sched.offset);
   ok('Gegen die fortlaufende Wochennummer', OB.sched.basis === 'lauf');
-  ZA.wc = 3; ZA.bezug = new Date(2026, 9, 5); ZA.sched = defaultSched();
-  try{ zaFertig(); }catch(e){}
+  ZA.wc = 3; ZA.bezug = new Date(2026, 9, 5);
+  zaUebernehmen();
   ok('Drei Wochen ab KW 41: KW 41 ist Woche 1, KW 43 Woche 3',
      rhythmusWoche(OB.sched, new Date(2026, 9, 5)) === 0 && rhythmusWoche(OB.sched, new Date(2026, 9, 21)) === 2);
   ZA.wc = 1; ZA.bezug = null;
@@ -287,9 +287,10 @@ ok('Die aktuelle Fassung ist hervorgehoben', !!host.querySelector('.shist-z.jetz
   ok('Schliessen ohne Sichern ebenso', DRAFT.offset === off0);
   DRAFT = null;
   /* Assistent: ein ueber „Zurueck" abgewaehlter Tag ist frei. */
-  ZA.wc = 1; ZA.bezug = null; ZA.tage = [[1, 2], [], [], []]; ZA.sched = defaultSched();
-  ZA.sched.weeks[0][3].vmOn = true;                   /* frueher gewaehlt, wieder abgewaehlt */
-  try{ zaFertig(); }catch(e){}
+  zaNeu(); ZA.tage[0] = [1, 2, 3];
+  ZA.eigen[0][3] = { von:'09:00', bis:'13:00', pause:false, pv:'', pb:'' };
+  ZA.tage[0] = [1, 2];                                /* frueher gewaehlt, wieder abgewaehlt */
+  zaUebernehmen();
   ok('Abgewaehlter Mittwoch ist frei', !OB.sched.weeks[0][3].vmOn && !OB.sched.weeks[0][3].nmOn && OB.sched.weeks[0][1].vmOn);
 }
 ME = null;

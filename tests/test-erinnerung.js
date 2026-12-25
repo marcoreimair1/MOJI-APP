@@ -77,8 +77,10 @@ ok('Platzhalter Adresse vorhanden',!!document.getElementById('erin-ask-mail'));
 /* Beide Knöpfe sind echte Knöpfe, keiner ist ein Textlink */
 const bJa = document.getElementById('erin-ask-ja');
 const bNo = document.getElementById('erin-ask-no');
-ok('Ja-Knopf ist ein .btn',   bJa.classList.contains('btn'), bJa.className);
-ok('Nein-Knopf ist ein .btn', bNo.classList.contains('btn'), bNo.className);
+/* Seit 25.12.2026 auf derselben Buehne wie der Weg: zwei Knoepfe gleicher
+   Groesse, das Nein genauso gut zu treffen wie das Ja. */
+ok('Ja-Knopf ist ein grosser Knopf',   bJa.classList.contains('einb'), bJa.className);
+ok('Nein-Knopf ist genauso gross', bNo.classList.contains('einb') && bNo.parentNode === bJa.parentNode, bNo.className);
 ok('Nein-Knopf ist kein linkbtn', !bNo.classList.contains('linkbtn'), bNo.className);
 
 /* ── 4 · askErinnerung zeigt die Ansicht und trägt die Adresse ein ── */

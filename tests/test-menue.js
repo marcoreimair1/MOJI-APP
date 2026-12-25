@@ -1318,7 +1318,8 @@ setTimeout(() => {
     roh.includes('--oben:calc(env(safe-area-inset-top, 0px) + min(env(safe-area-inset-top, 0px) * 10, 20px));')],
    ['Jede Stelle am oberen Rand rechnet mit --oben, keine am Rand vorbei',
     roh.split('env(safe-area-inset-top').length - 1 === 2
-    && roh.split('var(--oben)').length - 1 >= 20
+    /* 18 seit dem neuen Weg: sechs Einzelseiten teilen sich eine Buehne. */
+    && roh.split('var(--oben)').length - 1 >= 18
     && roh.includes('.topbar{padding-top:var(--oben)}')],
    ['Das Milchglas der Kopfleiste bleibt',
     !roh.includes('html.als-app .topbar')],

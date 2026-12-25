@@ -99,7 +99,9 @@ der QR-Code, am Handy stattdessen *MOJI öffnen*. Am Handy läuft die hohe Fassu
 Seit 14. September 2026 ist der ganze Weg von der ersten Sekunde bis zum Kalender neu.
 Vorher standen vor der Anmeldung fünf Musterbilder mit drei Absätzen Erklärung, danach ein
 Funnel aus fünf Seiten und am Ende eine Schlussseite mit A4-Vorschau und Kartenkarussell.
-Angemeldet hat das niemanden, geblättert schon.
+Angemeldet hat das niemanden, geblättert schon. Am 25. Dezember 2026 wurde alles **nach** der
+Anmeldung noch einmal neu gebaut: eine Bühne für jede Frage, und die Arbeitszeiten samt Turnus in
+Alltagssprache (→ *Der Weg*, *Die Arbeitszeiten*).
 
 ### Der Einstieg
 
@@ -200,112 +202,98 @@ Nach dem Code entscheidet der Datensatz in der Cloud, nicht die App:
 - **Datensatz da** → der Gruß *Hallo …* und der Kalender
 - **kein Datensatz** → der Funnel
 
-### Der Funnel — vier Schritte
+### Der Weg — eine Bühne, eine Frage je Bild *(25. Dezember 2026)*
 
-Oben steht *Schritt n von 4* und ein Balken in der Markenfarbe.
+Neu gebaut, weil viele beim ersten Eintragen der Dienstzeiten falsch lagen, vor allem beim
+Turnus. Vorher waren es vier Schritte mit Schaltern, danach ein eigener Assistent mit
+Sprechblase; die einmaligen Nachfragen hatten zwei weitere Bauformen. Jetzt steht alles auf
+**derselben Bühne** (`.view.fn`): MOJI, eine Frage, eine Antwort, unten höchstens zwei Knöpfe.
 
-| # | Frage | Weiter geht es |
+Oben rollt die grüne Kugel aus MOJIs Gesicht den Weg entlang zu einem Bubble Tea, in den Perle
+um Perle fällt. Vorwärts rollt sie nie zurück, auch wenn der Weg länger wird, weil jemand
+Wechselwochen gewählt hat (`fnWegMalen()`). Eine Zahl *Schritt n von 4* gibt es nicht mehr.
+
+| Schritt | Frage | Antwort |
 |---|---|---|
-| 1 | Vor- und Nachname | Pfeil im Feld, Enter, oder von selbst beim Einsetzen |
-| 2 | Geburtsdatum | von selbst, sobald es vollständig ist |
-| 3 | Zwei Schalter: **Monatserinnerung per Mail** und **Face ID aktivieren** | von selbst, wenn beide stehen — sonst über den Knopf |
-| 4 | **Dienstplan gleich anlegen?** *Ja, jetzt* / *Später* — mit der Angabe **circa 2 Minuten** | *Ja* übergibt an den Zeit-Assistenten (siehe unten), *Später* ist fertig |
+| `hallo` | Hi, ich bin MOJI! | *Los geht’s* |
+| `name` | Wie heißt du? (wird zu *Hi Anna!*) | zwei Felder |
+| `geb` | Wann hast du Geburtstag? | drei Felder; vollständig geht es von selbst weiter, und MOJI trägt einen Partyhut |
+| `mail` | Soll ich dich erinnern? | *Ja, gern* / *Nein, danke* |
+| `face` | Nächstes Mal mit Face ID? | *Einrichten* / *Später* |
+| `plan` | Jetzt deine Arbeitszeiten | *Los geht’s* / *Später* |
+| … | die Arbeitszeiten, siehe unten | |
+| `fertig` | Fertig, Anna! | *Zum Kalender* |
 
-Zwischen den Schritten **geht der alte mit, statt zu verschwinden**: er legt sich für 0,3 s aus
-dem Fluss (`position:absolute`) und zieht zur Seite ab, während der neue hereinkommt. Vorher war
-er von einem Bild aufs andere weg. Dasselbe innerhalb von Schritt 4, zwischen Frage und
-Dienstzeiten.
+Was das Gerät oder das Konto nicht hergibt, wird nicht gefragt (`fnListe()`): ohne Konto keine
+Erinnerung, ohne Passkey-Unterstützung kein Face ID.
 
-Der Schalter für Face ID öffnet die Abfrage des Geräts (`registerPasskey()`), der für die
-Erinnerung schreibt `mailOk` und `mailGefragt` sofort ins Profil. Was das Gerät oder das Konto
-nicht hergibt, wird nicht gezeigt: ohne Cloud keine Erinnerung, ohne Passkey-Unterstützung kein
-Face ID — und wenn beides fehlt, fällt Schritt 3 ganz weg.
+**Die Erinnerung ist eine echte Frage.** Vom 27. September bis 25. Dezember 2026 war sie für neue
+Konten vorab eingeschaltet. Jetzt ist `OB.mailOk` so lange `null`, bis jemand antwortet; erst
+eine Antwort setzt `mailGefragt`, auch ein Nein. Wer nicht geantwortet hat, bekommt später
+`#v-erinask`.
 
-*Später* beim Dienstplan heißt: es gilt die Vorgabe (Montag bis Freitag 08:00–12:00 und
-13:00–17:00, Samstag 08:00–12:00). Die Zeiten lassen sich jederzeit im Profilmenü eintragen.
+***Später* bei den Arbeitszeiten** heißt: es gilt die Vorgabe (Montag bis Freitag 08:00–12:00 und
+13:00–17:00, Samstag 08:00–12:00). Die Willkommensnachricht im Postfach sagt das dazu und nennt
+den Ort, an dem man es ändert (`OB.planSpaeter`).
 
-### Der Zeit-Assistent
+**Hell oder dunkel bleibt.** Ein neues Profil übernimmt die Fassung, in der der Weg gerade stand.
+Vorher wurde es am Ende hell, auch wenn das Gerät dunkel war.
 
-Bis 14. September 2026 öffnete *Ja, jetzt* das ganze Formular: Wochenintervall, vier
-Wochenreiter, sechs Tageszeilen mit je vier Uhrzeiten — **vierundzwanzig Felder**, bevor der
-erste Wert gesetzt war. Wer das zum ersten Mal sieht, legt das Handy weg.
+**MOJI** ist hier gezeichnet (`mjBild()`), nicht als Bild eingesetzt: es blinzelt, atmet, schaut zu
+dem, was man antippt (`mjSchau()`), und hält je Frage etwas Passendes (`data-pose`: Brief, Schlüssel,
+Kalender, Uhr, Tee, Hut, Schlafen, Jubel). Mit *Bewegung reduzieren* steht alles still da.
 
-Jetzt führt **MOJI** durch. Eine Frage je Bild, die Antwort immer zum Antippen oder am Rad, der
-Text kommt Zeichen für Zeichen wie in einem Spiel. **Gerechnet wird nichts anders** — am Ende
-steht dieselbe `sched`-Struktur wie vorher.
+### Die Arbeitszeiten — so, wie man es erzählt
 
-| Bild | Was passiert |
+Bis 25. Dezember 2026 fragte der Assistent jeden Tag einzeln ab, mit Vormittag und Nachmittag,
+Schaltern und vier Rädern, und das für jede Woche des Turnus. Jetzt fragt MOJI, wie Leute reden:
+*Montag bis Freitag, acht bis fünf, eine Stunde Mittag.* **Gerechnet und gespeichert wird nichts
+anders**, am Ende steht dieselbe `sched`-Struktur (`zaCfg()` übersetzt, `zaUebernehmen()` schreibt).
+
+| Schritt | Was passiert |
 |---|---|
-| Gruß | MOJI in der Mitte des Schirms: *Hi Anna! Ich bin MOJI.* → *Lass uns kurz deine Arbeitszeiten festlegen…* Zwei Wege: **Ja, starten wir!** / **Hab's mir anders überlegt**. Hier gibt es weder Zählung noch Balken — es ist ja noch nichts geschehen |
-| Abbruch | *…* — dann *Ok, schade. Du kannst deine Zeiten jederzeit im Profilmenü nachtragen.* Erst ein weiterer Tipp führt in die App |
-| Wochen | MOJI rückt nach oben und bleibt dort. *Arbeitest du jede Woche gleich?* → darunter die Aufforderung *Wähle aus, in welchem Wochen-Intervall du arbeitest:* und vier Knöpfe: 1 bis 4 Wochen. Darunter **Ich brauche Hilfe bei dieser Frage** — ein Tipp klappt vier Beispiele auf, eines je Zahl |
-**Die Hilfe zur Wochenfrage** steht hinter einem Knopf, nicht davor: wer weiß, wie sein
-Dienstplan läuft, soll nicht an einer Erklärung vorbeilesen müssen. Aufgeklappt kommt je Zahl
-eine Karte (`ZA_RHYTHMEN`) mit **Bedeutung**, **Beispiel** und **Wiederholung** — in einem
-Dienstplan in Worten, nicht in einer Definition. Jede Karte trägt die Farbe, die diese Woche
-später in den Reitern und im Kalender hat (`WOCHENFARBE`). Die Karten sind **nicht antippbar**:
-gewählt wird oben, sonst verstellte ein Blick in die Erklärung den Plan.
+| `gleich` | *Ist jede Woche gleich?* Zwei Karten mit gezeichneten Wochen. Das Wort Turnus kommt nicht vor |
+| `takt` | nur bei *Nein, wechselt*: 2, 3 oder 4 Wochen |
+| `tage:w` | sechs runde Tage zum Antippen, dazu *Mo – Fr* und *Mo – Sa*. Bei Wechselwochen auch *Da hab ich frei* für eine ganze Woche |
+| `zeit:w:w` | *Von wann bis wann?* zwei Räder für alle Tage unter der Woche; der Balken darüber zeigt den Tag, MOJIs Uhr geht mit |
+| `pause:w:w` | *Und deine Pause?* oder *Keine Pause*. Bis fünf Stunden wird nicht gefragt |
+| `zeit:w:s` | der Samstag bekommt seine eigene Frage, weil er im Handel fast immer kürzer ist |
+| `check:w` | *Passt das so?* Die Woche als Balken. Ein Tag ist anders? Antippen, dann öffnet `tag:w:d` nur diesen Tag |
+| `folge` | nur bei Wechselwochen, siehe unten |
 
-| Tage | *Heute ist Montag in der KW 38. An welchen Tagen arbeitest du diese Woche?* → sechs Knöpfe, angetippt bekommen sie einen **grünen Rand** im Grün aus der Kugel des Männchens (`--moji-gruen`, aus dem Bild gemessen) |
-| Tag für Tag | Vormittag und Nachmittag je mit Schalter, den Stunden bündig rechts an der Kachel und **zwei Rädern**. Darunter *8,00 h Arbeitszeit · 1,00 h Pause*. Ein abgeschalteter Abschnitt behält seine Zeiten und richtet seine Räder neu, sobald er wieder eingeschaltet wird |
-| Schluss | MOJI wieder mittig: *Super, Anna! …* → **Abschließen** → Willkommensgruß → Kalender |
+**Der Turnus mit echtem Datum.** Die Wochen heißen nicht *Woche 1* und *Woche 2*, sondern **Diese
+Woche** und **Nächste Woche**, mit Datum darunter und derselben Farbe wie im Kalender. Am
+Wochenende beginnt die Zählung mit dem kommenden Montag (`zaBezugMontag()`). Zum Schluss stehen
+die nächsten Wochen untereinander, und MOJI fragt *Stimmt die Reihenfolge?* Ist sie verdreht,
+genügt **ein Tipp auf *Wochen tauschen*** (bei drei oder vier: *Um eine Woche verschieben*). Das
+ändert nur `ZA.dreh` und damit den Versatz, nicht die Wochen selbst.
 
-**Die Räder statt einer Tastatur.** Eine Uhrzeit tippt niemand gern, und die Tastatur schiebt am
-Handy das halbe Bild weg. Die Räder rasten ein wie beim Wecker — das Einrasten macht der Browser
-selbst (`scroll-snap`), gelesen wird nur, welche Zeile in der Mitte steht. Ein eigenes
-Trägheitsmodell fühlt sich am Handy immer falsch an. Werte im Viertelstundentakt von 04:00 bis
-23:45; eine krumme Zeit rastet auf den nächsten Wert ein.
+Jede weitere Woche fängt mit den Uhrzeiten der Woche davor an: meistens wechseln die Tage, nicht
+die Zeiten. Wer zurückgeht, findet seine eigenen Antworten vor.
 
-Zwei Dinge daran waren am echten Gerät kaputt und sind es nicht mehr:
+Eine Pause ist nie erfunden: MOJI schlägt sie am Rad vor, eingetragen wird sie erst mit *Weiter*.
+Fehlt sie bei mehr als sechs Stunden, steht auf der Übersicht ein Hinweis, gesperrt wird nichts.
+Ein langer Tag ohne Pause wird bei 12 Uhr in zwei Abschnitte geteilt, damit sich später ein halber
+Urlaubstag eintragen lässt; an den Stunden ändert das keine Minute.
 
-- **`touch-action:pan-y`** sagt dem Browser, dass hier nur senkrecht gezogen wird. Ohne das
-  rutschte der Finger seitlich weg und der Zug ging verloren — es fühlte sich an, als hänge das
-  Rad. Dazu `overflow-x:hidden`: sobald eine Achse nicht `visible` ist, macht CSS aus der anderen
-  `auto`, und damit war das Rad auch seitlich schiebbar.
-- **Das Rad hört erst zu, wenn es steht.** Das Einstellen der Anfangsposition ist unsere eigene
-  Bewegung, keine Eingabe. Misslang sie — am iPhone kann `scroll-snap` nach dem Einfügen noch
-  einmal auf den ersten Eintrag schnappen —, schrieb der Scroll-Horcher **04:00** in den Plan.
-  Am Rechner fiel das nie auf, am Gerät stand danach überall 04:00. Jetzt wird zweimal gesetzt,
-  nach 140 ms nachgeprüft, und erst dann zählt eine Bewegung als Drehen.
+**Die Räder** sind dieselben wie im Profilmenü (`radBau()`), im Viertelstundentakt von 04:00 bis
+23:45. Zwei Dinge daran waren einmal am echten Gerät kaputt: ohne `touch-action:pan-y` rutschte der
+Finger seitlich weg, und solange das Rad sich selbst einstellt, darf es nicht zuhören, sonst
+schrieb es 04:00 in den Plan.
 
-**Womit ein Tag anfängt.** Der erste Tag einer Woche steht auf der Vorgabe — **08:00–12:00 und
-13:00–17:00**, samstags nur vormittags (`ZA_STD`, dieselben Zeiten wie `defaultWeek()`, damit
-*Später* und *Ja, jetzt* nicht auseinanderlaufen). Jeder weitere Tag übernimmt, was beim **Tag
-davor** steht: wer Montag sechs bis vier arbeitet, arbeitet Dienstag meistens auch so. Eine neue
-Woche fängt wieder bei der Vorgabe an — dort sind die Zeiten ja gerade anders. Wer zurückgeht,
-findet seine eigenen Zeiten vor, nicht wieder den Vorschlag (`ZA.gesetzt`).
+**Aussteigen** geht über das Kreuz oben rechts, das es nur bei den Arbeitszeiten gibt. Gefragt wird
+trotzdem. Wer bestätigt, landet auf demselben Weg wie bei *Später*.
 
-> **Die Pause zählt nicht zur Arbeitszeit.** Unter den Kacheln steht *8,00 h Arbeitszeit ·
-> 1,00 h Pause*, nicht „8 h, davon 1 h Pause" — `segH()` summiert nur die beiden Abschnitte, die
-> Lücke dazwischen liegt daneben. Wer von 08:00 bis 17:00 im Haus ist, hat 8 h Arbeitszeit und
-> 1 h Pause, zusammen 9 h Anwesenheit.
+### Tastatur und iPhone
 
-**Mehrere Wochen.** Jedes Intervall trägt seine eigene Farbe (`WOCHENFARBE`, dieselben vier wie
-im alten Formular), als Band über der Frage und im Fortschrittsbalken. Vor jedem neuen Intervall
-fragt MOJI erneut nach den Tagen, und bei jedem Tag steht oben **Wie Woche 1** (bzw. 2, 3) zum
-Übernehmen — dort, wo es in einer früheren Woche überhaupt Zeiten gibt.
-
-**MOJI redet in Häppchen.** Ein Satz je Blase; kommt mehr, steht **unter** der Blase ein kleines
-*Weiter* — in der Blase saß es dem Satz im Weg und las sich, als gehöre es zum Text. Es trägt
-`.einb.zweit` wie die übrigen Knöpfe der App, nur nicht über die ganze Breite; als Pille in
-Markenfarbe sah es nach Etikett aus statt nach Knopf. Wer
-schneller liest, tippt die Blase an: der Satz steht sofort, ein zweiter Tipp holt den nächsten.
-
-Ein Satz, der weitergeht, **endet auf Punkte** — und der nächste fängt damit an. So sieht man,
-dass noch etwas kommt, ohne es lesen zu müssen. Ein Teil, der ohnehin nur aus Punkten besteht —
-das *…* beim Abbruch —, bleibt wie er ist. Geschrieben wird mit **einem Zeichen alle 22 ms**,
-also rund 45 in der Sekunde: vorher waren es zwei je Schritt, das las sich wie ein Ausdruck statt
-wie jemand, der spricht.
-
-**Oben steht nur, wo es zurückgeht.** *Woche 1 von 2*, *Deine Woche* und *Fertig* standen dort
-einmal und stifteten mehr Verwirrung, als sie halfen — in welcher Woche man steckt, sagt das Band
-über der Frage ohnehin. Am Anfang (Gruß, Abbruch) und am Ende steht oben **gar nichts**: weder
-Zeile noch Balken.
-
-**Aussteigen geht jederzeit** über das Kreuz oben rechts. Gefragt wird trotzdem — *Wirklich
-abbrechen? Der Fortschritt geht verloren. Den Dienstplan kannst du später im Profilmenü
-anlegen.* — in derselben Leiste, die auch beim Passkey fragt. Wer bestätigt, landet auf demselben
-Weg wie bei *Später*: Profil gespeichert, Willkommensgruß, Kalender.
+- Fährt die Tastatur hoch, nimmt die Bühne genau die Höhe darüber (`fnHoehe()`, `--fn-h`), der
+  Knopf steht also immer sichtbar über der Tastatur. Auf kleinen Geräten rücken die Felder zusammen
+  (`body.eng`).
+- **Safari verschiebt beim Antippen eines Felds nicht die Seite, sondern den sichtbaren Ausschnitt**
+  (am iPhone 16 Pro um 31 Punkte). `scrollTo(0, 0)` hilft dagegen nicht, der Kopf blieb
+  angeschnitten. Darum geht die Bühne mit (`fnHoch()`, `--fn-o` aus `visualViewport.pageTop`).
+- Safari verteilt eine Überschrift mit `text-wrap:balance` falsch, solange die einzeln
+  hereinkommenden Wörter noch keine Breite haben. `fnAusgleich()` stößt es danach neu an.
 
 ### Dienstzeiten später bearbeiten
 
@@ -388,7 +376,7 @@ Profilmenü unter **MOJI als App** (→ „MOJI als App" beim Profilmenü).
 
 Die einmaligen Nachfragen `#v-pkask` und `#v-erinask` gibt es weiterhin — sie gelten
 **bestehenden** Profilen, die den Funnel nie gesehen haben (→ Abschnitt 15.7). Neue Profile
-beantworten beides mit den Schaltern in Schritt 3.
+beantworten beides unterwegs.
 
 Vor dem Funnel steht seit 25. Dezember 2026 einmal `#v-zugang`: der **Einladungscode** des Teams
 (→ [Abschnitt 16](#16--mitarbeiter-aufnehmen-und-konten-verwalten)). Gefragt werden nur neue
@@ -399,7 +387,12 @@ sich der Zugang gerade nicht prüfen, wartet MOJI (`#v-wait`), statt etwas anzul
 ohne Kopfleiste, in der Mitte Zeichen, Überschrift **Face ID jetzt einrichten** und eine Zeile,
 unten der Kasten mit *Einrichten* und *Später*. Vorher standen dort Augenbraue, Fließtext, zwei
 Merkzeilen in einer Karte und ein Textlink — und das Wort *Passkey*, das am Gerät niemand liest:
-dort heißt es Face ID. **`#v-erinask` trägt die alte Bauform noch.**
+dort heißt es Face ID.
+
+Seit 25. Dezember 2026 stehen **alle Einzelfragen auf derselben Bühne wie der Weg**: `#v-zugang`
+(Einladungscode, acht Zellen statt eines Felds), `#v-lokal` (*Ist das dein Profil?*), `#v-pkask`,
+`#v-erinask` und `#v-wait` (*Gerade keine Verbindung*, MOJI schläft). Auch die zwei Blätter der
+Anmeldung tragen dieselbe MOJI-Figur.
 
 **Passkey.** Im Profilmenü steht dafür **eine** Zeile: das Schlüsselsymbol in Normalgröße,
 darunter der Zustand in Farbe.
@@ -976,7 +969,8 @@ Geprüft in `tests/test-serie.js` (6b), `tests/test-tag.js` (13), `tests/test-ze
 - *Welche Woche läuft?* Bei 2 bis 4 Wochen fragte der Assistent „Nehmen wir an, es ist Woche 1" —
   welche Woche wirklich läuft, nie. Der Kalender lag damit oft eine Woche daneben. Jetzt sind die
   Wochen des Assistenten echte Wochen: Woche 1 ist diese (am Wochenende die nächste, mit KW und
-  Datum), Woche 2 die darauf; `zaFertig()` setzt den Versatz danach (`zaBezugMontag()`).
+  Datum), Woche 2 die darauf; `zaUebernehmen()` setzt den Versatz danach (`zaBezugMontag()`; bis
+  25.12.2026 hieß die Funktion `zaFertig()`).
   Bestehende Konten mit 2 bis 4 Wochen (am 02.10.2026: 11 von 21, nur gezählt) werden **einmal**
   gefragt (`#rotbar`, `rotFrageNoetig()`): „Für diese Woche rechnet MOJI mit Woche 2 — stimmt das?",
   je Woche ein Knopf mit ihren Stunden. Antwort oder Wegtippen setzt `sched.rotOk`; die Karte
@@ -1870,7 +1864,7 @@ Neue Regeln am oberen Rand müssen ebenfalls `var(--oben)` nehmen; `tests/test-m
 
 **Was der Simulator nicht zeigt:** Dort endet die Unschärfe genau an der Kante der Statusleiste, am
 echten iPhone reichte sie im September bis in die Buchstaben darunter. Die 20 px sind nach jenem
-Bildschirmfoto bemessen, nicht am Gerät nachgeprüft. Wer den Streifen ganz loswerden will, entfernt
+Bildschirmfoto bemessen; am iPhone von Marco ist der Schriftzug damit scharf (25.12.2026). Wer den Streifen ganz loswerden will, entfernt
 das Symbol und legt es in Safari neu an; danach ist einmal neu anzumelden, weil iOS der App vom
 Homebildschirm einen eigenen Speicher gibt.
 
@@ -2893,7 +2887,7 @@ liegen in der EU, jede Person kommt ausschließlich an ihre eigenen.
 | was das Team sieht | Tabelle `mitglieder` und ihre Regeln |
 | Kopie am Gerät, weg beim Abmelden | `geraetLeeren()`, `allesSicher()` |
 | Profil löschen, Sicherungen rund zwölf Wochen | `konto_loeschen()`, `BEHALTEN` in `sicherung.sh` |
-| Erinnerung am Monatsersten, von Anfang an eingeschaltet | `mailOk`, seit 27.09.2026 |
+| Erinnerung am Monatsersten; neue Konten werden seit 25.12.2026 gefragt, statt sie vorab eingeschaltet zu bekommen (im Text noch nachzuziehen) | `mailOk`, `mailGefragt` |
 
 Das ist keine Rechtsberatung. **Noch zu klären:** Vertrag zur Auftragsverarbeitung zwischen Miller
 Optik und Studio Maru OG (der Text setzt ihn voraus), ebenso mit Supabase und Resend; der Eintrag
@@ -3176,7 +3170,8 @@ Angabe nur 5 Sekunden auf die Funktion. Seither:
 - **Zustimmung für alle** auf Marcos Wunsch: vorher 10 ja, 8 ausdrücklich nein, 3 nie gefragt.
   Die alten Antworten liegen in `mail_zustimmung_vorher` (für niemanden lesbar außer dem Dienst).
   Abschalten geht weiter im Profilmenü. Neue sehen den Schalter bei der Registrierung von Anfang an auf
-  *an* (`OB.mailOk = true`) und können ihn dort mit einem Tipp abschalten.
+  *an* (`OB.mailOk = true`) und können ihn dort mit einem Tipp abschalten. **Seit 25.12.2026 überholt:**
+  neue Konten beantworten *Soll ich dich erinnern?* mit Ja oder Nein (→ [Abschnitt 2](#2--anmelden)).
 - **Alte App-Fassungen** schreiben die Zustimmung nicht zurück: die App schreibt bei jeder
   eigenen Wahl `mailStand` (`MAIL_STAND = 2`) mit; kommt ein Profil ohne `mailStand` an, hält der
   Auslöser `records_zustimmung_halten` Zustimmung und Stand von vorher. `normalize()` darf
@@ -3310,13 +3305,13 @@ im Profil**. Die Profile wurden gespeichert, bevor es die Einwilligung gab; die 
 überspringt alles, was nicht ausdrücklich `true` ist.
 
 **Daraus folgt:** die fünf bestehenden Nutzer bekommen nichts, bis sie im Profilmenü
-*Monats-Erinnerung* selbst einschalten. Das Häkchen im Funnel sehen nur neue Konten.
+*Monats-Erinnerung* selbst einschalten. Die Frage auf dem Weg sehen nur neue Konten.
 
 ### 15.7 Die einmalige Frage für bestehende Konten *(erledigt, September 2026)*
 
 Genau dafür gibt es jetzt die Ansicht `v-erinask`. Sie erscheint **einmal** nach dem Anmelden
 und fragt geradeheraus, ob MOJI am Monatsersten erinnern soll — zwei gleichwertige Knöpfe,
-*Ja, erinnere mich* und *Nein danke*. Kein kleiner Textlink für das Nein: bei einer
+*Ja, gern* und *Nein, danke*. Kein kleiner Textlink für das Nein: bei einer
 Einwilligung wäre das schief.
 
 Möglich wird das durch ein zweites Feld im Profil, **`mailGefragt`**. Ohne es wäre
@@ -3349,7 +3344,8 @@ Dazu liegt im Postfach die Nachricht `erinnerung-2026-09` zum Nachschlagen.
 
 Profilmenü → **Monats-Erinnerung**. Der Punkt zeigt *ein · per E-Mail an …* oder *aus* und
 schreibt `mailOk` ins Profil; die Funktion überspringt beim nächsten Lauf alle mit `false`.
-Voreinstellung für neue Konten ist **aus** — es gilt nur, was ausdrücklich angehakt wurde.
+Neue Konten werden auf dem Weg gefragt (seit 25.12.2026 ohne Voreinstellung) — es gilt nur, was
+ausdrücklich mit *Ja, gern* beantwortet wurde.
 
 ---
 
@@ -3359,9 +3355,10 @@ Voreinstellung für neue Konten ist **aus** — es gilt nur, was ausdrücklich a
 Adresse in die App, bekommt Link und Code per Mail, und beim allerersten Mal fragt MOJI nach dem
 Einladungscode des Teams. Danach läuft der Funnel. Bestehende Profile werden nie gefragt.
 
-**Code ansehen oder ändern:** Supabase → **Table Editor** → `firmen` → Spalte `code`. Acht
-Zeichen, Großbuchstaben und Ziffern ohne I, O, 0 und 1. Ein neuer Code gilt sofort; wer schon
-dabei ist, bleibt dabei. Der Code steht nicht im Repo — das ist öffentlich.
+**Code ansehen oder ändern:** Supabase → **Table Editor** → `firmen` → Spalte `code`. Genau acht
+Zeichen, nur Großbuchstaben und Ziffern (seit dem 25.12.2026 auch I, O, 0 und 1, damit ein
+eigener, merkbarer Code möglich ist). Ein neuer Code gilt sofort; wer schon dabei ist, bleibt
+dabei. Der Code steht nicht im Repo — das ist öffentlich.
 
 | Tabelle | Wozu |
 |---|---|
@@ -3440,7 +3437,7 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 | `tests/test-rhythmus.js` | Wochenrhythmus über Jahre mit 53 Kalenderwochen |
 | `tests/test-dienstzeiten.js` | Dienstzeiten mit Datum, `schedAlt` und `schedFuer()` |
 | `tests/test-erinnerung.js` | die einmalige Frage nach der Monats-Erinnerung |
-| `tests/test-einstieg.js` | Einstieg, die zwei Blätter, die 60-Sekunden-Sperre, der Funnel, dazu die Weiche je Gerät und die Website |
+| `tests/test-einstieg.js` | Einstieg, die zwei Blätter, die 60-Sekunden-Sperre, der Weg samt Arbeitszeiten und jedem Turnus, dazu die Weiche je Gerät und die Website |
 | `tests/test-serie.js` | Serien erkennen, fragen, wegfliegen lassen |
 | `tests/test-export.js` | Exportseite — und die PDF-Seite selbst, mit echtem jsPDF |
 | `tests/test-vorspann.js` | Vorspann, Übergabe an den Gruß, Anlauf der Kopfleiste |
@@ -3785,7 +3782,7 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   Antworten zum Antippen, Uhrzeiten an Rädern wie beim Wecker, Text Zeichen für Zeichen. Mehrere
   Wochenintervalle bekommen eigene Farben und eine Übernahme aus früheren Wochen. Gerechnet wird
   nichts anders — am Ende steht dieselbe `sched`-Struktur. Einzelheiten in
-  [Abschnitt 2](#2--anmelden), Unterabschnitt *Der Zeit-Assistent*. Geprüft mit 144 Prüfungen in
+  [Abschnitt 2](#2--anmelden), Unterabschnitt *Die Arbeitszeiten* (bis 25.12.2026 *Der Zeit-Assistent*). Geprüft mit 144 Prüfungen in
   der Einstiegs-Reihe (alle neun zusammen 489), darunter ein kompletter Durchlauf mit zwei
   Wochen, und im Browser hell und dunkel durchgespielt. **Noch offen:** dasselbe für das
   Bearbeiten im Profilmenü — dort steht weiterhin `renderSched()`

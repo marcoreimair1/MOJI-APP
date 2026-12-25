@@ -2,8 +2,8 @@
 
    Geprueft wird der Weg von der ersten Sekunde bis zum Kalender:
    Startbildschirm, die zwei Blaetter fuer Adresse und Code, die
-   Sperre von 60 Sekunden beim erneuten Senden und die vier Schritte
-   des Funnels samt Schaltern und Dienstplanfrage.
+   Sperre von 60 Sekunden beim erneuten Senden und der Weg ins Profil
+   samt Erinnerung, Face ID und Arbeitszeiten.
 
    Ohne ?desktop=1 — dann ist AM_HANDY false, boot() kehrt sofort
    zurueck und es wird nichts aus der Cloud geladen.                  */
@@ -145,167 +145,274 @@ ok('Dann geht die zweite Mail', gesendet === 2, gesendet);
 ok('An dieselbe Adresse',       letzteAdresse === 'anna@example.org', letzteAdresse);
 blattAllesZu();
 
-/* ── 8 · Der Funnel hat vier Schritte ── */
-ok('STEPS ist 4', STEPS === 4, STEPS);
+/* ── 8 · Der Weg ins Profil (neu seit 25.12.2026) ──
+   Eine Frage je Bild, der Knopf immer an derselben Stelle. Was kommt,
+   sagt fnListe(). Zeitgeber laufen hier nicht mit: nach einem Tipp in
+   eine Antwort geht es mit fnVor() weiter, wie es auch der Zeitgeber tut. */
 UID = 'uTest'; MAIL = 'anna@example.org';
-obInit();
-ok('Startet bei 1',        el('ob-step').textContent === 'Schritt 1 von 4', el('ob-step').textContent);
-ok('Balken auf 25 %',      el('ob-bar').style.width === '25%', el('ob-bar').style.width);
-ok('Zurueck ist versteckt', el('ob-back').classList.contains('hide'));
-ok('Kein Weiter-Knopf beim Namen', el('ob-nav').classList.contains('hide'));
+const wFrage = () => document.querySelector('#fn-innen .fn-szene:not(.geht) .fn-h').textContent;
+const wIn    = s => document.querySelector('#fn-innen .fn-szene:not(.geht) ' + s);
+const wAlle  = s => Array.from(document.querySelectorAll('#fn-innen .fn-szene:not(.geht) ' + s));
+const wWeiter = () => el('ob-next').click();
+const wNeben  = () => el('fn-neben').click();
+const wZu     = () => el('ob-next').disabled;
+const wRad = (k, t) => wIn('.rad[data-rad="' + k + '"]')._dreh(t);
+const wStd  = c => { const b = tagBloecke(c); return b.vm + b.nm; };
+const wTipp = s => { wIn(s).click(); clearAutos(); };
+{
+PK_LISTE = [];
+obInit(); go('v-onboard');
+ok('Der Weg beginnt mit MOJI',  FN.id === 'hallo' && /MOJI/.test(wFrage()), wFrage());
+ok('Zurueck ist versteckt',     el('ob-back').classList.contains('weg'));
+ok('Es steht genau ein Knopf da', !el('ob-next').hidden && el('fn-neben').hidden);
+ok('MOJI ist gezeichnet',       !!el('fn-moji').querySelector('svg'));
+ok('Er winkt',                  el('fn-moji').dataset.pose === 'winkt');
+ok('Der Weg faengt bei null an', el('fn-weg').getAttribute('aria-valuenow') === '0', el('fn-weg').getAttribute('aria-valuenow'));
+ok('Und der Becher ist leer',   el('fn-becher').querySelectorAll('.pl.da').length === 0);
+ok('Kein Formularkopf mehr',    !el('ob-step') && !el('ob-bar') && !el('v-zeitassi'));
 
-el('in-vn').value = 'Anna'; el('in-vn').dispatchEvent(new Event('input'));
-el('in-nn').value = 'Muster'; el('in-nn').dispatchEvent(new Event('input'));
-ok('Name ist vollstaendig', stepValid(0) === true);
-el('go-name').click();
-ok('Jetzt Schritt 2',      el('ob-step').textContent === 'Schritt 2 von 4', el('ob-step').textContent);
-ok('Balken auf 50 %',      el('ob-bar').style.width === '50%', el('ob-bar').style.width);
-ok('Zurueck ist sichtbar', !el('ob-back').classList.contains('hide'));
+wWeiter();
+ok('Zuerst der Name',           FN.id === 'name' && wFrage() === 'Wie heißt du?', wFrage());
+ok('Zurueck ist sichtbar',      !el('ob-back').classList.contains('weg'));
+ok('Ohne Namen kein Weiter',    wZu());
+ok('Die Felder stehen in der Szene', !!wIn('#in-vn') && !!wIn('#in-nn'));
+el('in-vn').value = 'Anna'; el('in-vn').dispatchEvent(new Event('input')); clearAutos();
+ok('MOJI gruesst beim Tippen',  wFrage() === 'Hi Anna!', wFrage());
+ok('Der Vorname allein reicht nicht', wZu());
+el('in-nn').value = 'Muster'; el('in-nn').dispatchEvent(new Event('input')); clearAutos();
+ok('Name ist vollstaendig',     stepValid('name') === true && !wZu());
+wWeiter();
+ok('Dann der Geburtstag',       FN.id === 'geb' && /Geburtstag/.test(wFrage()), wFrage());
+ok('Der Name liegt wieder im Lager', el('fn-name').parentNode === el('fn-lager') || !!el('fn-name').closest('.geht'));
+const g = document.querySelectorAll('[data-dob="ob"] input');
+g[0].value = '31'; g[1].value = '02'; g[2].value = '1994'; dobGetippt(); clearAutos();
+ok('Den 31. Februar gibt es nicht', el('dob-echo').textContent === 'Den Tag gibt es nicht.' && wZu(), el('dob-echo').textContent);
+g[0].value = '14'; g[1].value = '03'; dobGetippt();
+ok('Geburtsdatum gilt',         stepValid('geb') === true && !wZu());
+ok('Es steht ausgeschrieben da', el('dob-echo').textContent === '14. März 1994', el('dob-echo').textContent);
+ok('MOJI setzt den Hut auf',    el('fn-moji').dataset.pose === 'hut');
+ok('Und es geht von selbst weiter', _autoT !== null);
+clearAutos();
+el('ob-back').click();
+ok('Zurueck: der Name steht noch da', FN.id === 'name' && el('in-vn').value === 'Anna' && wFrage() === 'Hi Anna!');
+wWeiter(); wWeiter();
 
-const d = document.querySelectorAll('[data-dob="ob"] input');
-d[0].value = '14'; d[1].value = '03'; d[2].value = '1994';
-ok('Geburtsdatum gilt', stepValid(1) === true);
+/* ── 9 · Erinnerung und Face ID: je eine Frage mit zwei Knoepfen ── */
+ok('Jetzt die Erinnerung',      FN.id === 'mail' && /erinnern/.test(wFrage()), FN.id);
+ok('Noch hat niemand geantwortet', OB.mailOk === null);
+ok('Ja und Nein stehen gleich gross da', !el('fn-neben').hidden && el('fn-neben').classList.contains('einb')
+   && el('ob-next').textContent === 'Ja, gern' && el('fn-neben').textContent === 'Nein, danke');
+ok('Die Adresse steht dabei',   wIn('.fn-t').textContent.indexOf('anna@example.org') > -1);
+wNeben();
+ok('Nein heisst nein',          OB.mailOk === false && FN.id === 'face', OB.mailOk + ' ' + FN.id);
+el('ob-back').click(); wWeiter();
+ok('Umentschieden: Ja gilt',    OB.mailOk === true && FN.id === 'face');
+ok('Face ID ist eine eigene Frage', wFrage().indexOf(pkWort()) > -1, wFrage());
+ok('Und darf warten',           el('fn-neben').textContent === 'Später');
+PK_LISTE = [{ id:'k1' }]; OB.pkHier = true; obPkMalen();
+ok('Ist sie eingerichtet, sagt MOJI es', /bereit/.test(wFrage()) && el('fn-neben').hidden, wFrage());
+wWeiter();
+ok('Dann die Arbeitszeiten',    FN.id === 'plan' && /Arbeitszeiten/.test(wFrage()), wFrage());
+ok('Auch sie duerfen warten',   el('fn-neben').textContent === 'Später');
 
-/* ── 9 · Die zwei Schalter ── */
-obGo(2);
-ok('Schritt 3 steht',        el('ob-step').textContent === 'Schritt 3 von 4', el('ob-step').textContent);
-ok('Beide Schalter moeglich', obSchalterAnzahl() === 2, obSchalterAnzahl());
-ok('Ueberschrift passt',     el('ob-sw-h').textContent === 'Zwei Schalter', el('ob-sw-h').textContent);
-/* Seit 27.09.2026 steht die Erinnerung bei Neuen von Anfang an auf an. */
-ok('Erinnerung steht von Anfang an auf an', OB.mailOk === true && el('sw-mail').getAttribute('aria-pressed') === 'true');
-ok('Weiter-Knopf ist da',    !el('ob-nav').classList.contains('hide'));
-el('sw-mail').click();
-ok('Ein Tipp schaltet sie ab', OB.mailOk === false && el('sw-mail').getAttribute('aria-pressed') === 'false');
-el('sw-mail').click();
-ok('Erinnerung an',          OB.mailOk === true);
-ok('Regler zeigt an',        el('sw-mail').getAttribute('aria-pressed') === 'true');
-ok('Adresse steht darunter', el('sw-mail-s').textContent.indexOf('anna@example.org') > -1,
-   el('sw-mail-s').textContent);
-ok('Einer allein reicht nicht', obSchalterFertig() === false);
-PK_LISTE = [{ id:'k1' }]; OB.pkOk = true; obSchalterMalen();
-ok('Face ID zeigt an',       el('sw-pk').getAttribute('aria-pressed') === 'true');
-ok('Jetzt sind beide gesetzt', obSchalterFertig() === true);
-
-/* Ohne Konto und ohne Passkey faellt der Schritt weg */
-const merkCloud = CLOUD_ON, merkPk = PASSKEY, merkUid = UID, merkMail = MAIL;
+/* Wer schon einen Passkey hat oder kein Konto, wird danach nicht gefragt. */
+OB.pkHier = false;
+ok('Mit Passkey faellt Face ID weg', fnListe().indexOf('face') < 0, fnListe().join());
+const mC = CLOUD_ON, mP = PASSKEY, mU = UID, mM = MAIL;
 CLOUD_ON = false; PASSKEY = false; UID = null; MAIL = '';
-obGo(1); obGo(2);
-ok('Leerer Schalterschritt wird uebersprungen',
-   el('ob-step').textContent === 'Schritt 4 von 4', el('ob-step').textContent);
-CLOUD_ON = merkCloud; PASSKEY = merkPk; UID = merkUid; MAIL = merkMail;
+ok('Ohne Konto keine der beiden Fragen', fnListe().join() === 'hallo,name,geb,plan', fnListe().join());
+CLOUD_ON = mC; PASSKEY = mP; UID = mU; MAIL = mM;
 
-/* ── 10 · Die Dienstplanfrage ── */
-obGo(3);
-ok('Schritt 4 steht',         el('ob-step').textContent === 'Schritt 4 von 4', el('ob-step').textContent);
-ok('Balken ist voll',         el('ob-bar').style.width === '100%', el('ob-bar').style.width);
-ok('Frage ist sichtbar',      el('ob-plan-frage').style.display !== 'none');
-ok('Kein Weiter bei der Frage', el('ob-nav').classList.contains('hide'));
-ok('Dauer steht an der Frage', /circa 2 Minuten/.test(el('ob-plan-frage').textContent),
-   el('ob-plan-frage').textContent.replace(/\s+/g,' ').trim());
+/* ── 10 · Jede Woche gleich ── */
+ok('Vorgabe traegt Stunden',    weekTotal(OB.sched, 0) > 0, weekTotal(OB.sched, 0));
+wWeiter();
+ok('Die erste Frage ist die einfachste', FN.id === 'gleich' && wFrage() === 'Ist jede Woche gleich?', wFrage());
+ok('Zwei Bilder zur Wahl',      wAlle('[data-gleich]').length === 2 && wAlle('[data-gleich]').every(b => b.querySelectorAll('i').length === 15));
+ok('Noch ist nichts gewaehlt',  wAlle('[data-gleich].on').length === 0);
+ok('Ein Tipp genuegt, kein Knopf darunter', el('ob-next').hidden && el('fn-neben').hidden);
+ok('Ein Kreuz fuehrt jederzeit hinaus', !el('za-zu').hidden);
+wTipp('[data-gleich="ja"]');
+ok('Gleich: es geht um eine Woche', ZA.wc === 1 && !ZA.wechselt && wIn('[data-gleich="ja"]').classList.contains('on'));
+fnVor();
+ok('Dann die Tage',             FN.id === 'tage:0' && wAlle('[data-tag]').length === 6, FN.id);
+ok('Kein Sonntag',              !wIn('[data-tag="0"]') && !wIn('[data-tag="7"]'));
+ok('Kein Tag ist vorgewaehlt',  ZA.tage[0].length === 0 && wZu());
+ok('Bei gleichen Wochen steht keine Woche dabei', !wIn('.fn-marke'));
+wTipp('[data-viele="5"]');
+ok('Mo–Fr mit einem Tipp',      ZA.tage[0].join() === '1,2,3,4,5' && !wZu(), ZA.tage[0].join());
+wTipp('[data-tag="3"]');
+ok('Ein Tag laesst sich abwaehlen', ZA.tage[0].join() === '1,2,4,5' && wIn('[data-tag="3"]').getAttribute('aria-pressed') === 'false');
+wTipp('[data-tag="3"]'); wTipp('[data-tag="6"]');
+ok('Und der Samstag dazu',      ZA.tage[0].join() === '1,2,3,4,5,6', ZA.tage[0].join());
+wWeiter();
+ok('Eine Uhrzeit fuer alle Tage', FN.id === 'zeit:0:w' && wAlle('.rad').length === 2, FN.id + ' ' + wAlle('.rad').length);
+ok('Und fuer welche, steht dabei', wIn('.fn-marke').textContent === 'Montag bis Freitag', wIn('.fn-marke').textContent);
+ok('Vorgabe 8 bis 17',          ZA.zeit[0].w.von === '08:00' && ZA.zeit[0].w.bis === '17:00');
+ok('Die Stunden stehen darueber', wIn('.zl-sum b').textContent === '9', wIn('.zl-sum b').textContent);
+wRad('bis', '07:00');
+ok('Ende vor Start: MOJI sagt es', wIn('.zh').textContent === 'Das Ende liegt vor dem Start.' && wZu(), wIn('.zh').textContent);
+wRad('bis', '18:30');
+ok('Richtig gestellt geht es weiter', wIn('.zh').hidden && !wZu() && wIn('.zl-sum b').textContent === '10,5', wIn('.zl-sum b').textContent);
+wWeiter();
+ok('Erst danach die Pause',     FN.id === 'pause:0:w' && /Pause/.test(wFrage()), FN.id);
+ok('Mit einem Vorschlag zu Mittag', ZA.zeit[0].w.pv === '12:00' && ZA.zeit[0].w.pb === '13:00');
+ok('Die Pause zaehlt nicht mit', wIn('.zl-sum b').textContent === '9,5', wIn('.zl-sum b').textContent);
+wRad('pb', '11:00');
+ok('Eine verdrehte Pause faellt auf', !wIn('.zh').hidden && wZu(), wIn('.zh').textContent);
+wRad('pb', '13:00'); wWeiter();
+ok('Der Samstag wird eigens gefragt', FN.id === 'zeit:0:s' && /Samstag/.test(wFrage()), wFrage());
+ok('Mit einer kuerzeren Vorgabe', ZA.zeit[0].s.von === '08:00' && ZA.zeit[0].s.bis === '12:00');
+wWeiter();
+ok('Vier Stunden brauchen keine Pausenfrage', FN.id === 'check:0', FN.id);
 
-/* ── 11 · Spaeter heisst: mit der Vorgabe weiter ── */
-ok('Vorgabe traegt Stunden', weekTotal(OB.sched, 0) > 0, weekTotal(OB.sched, 0));
-ok('Der Schritt gilt immer',  stepValid(3) === true);
+/* Die Uebersicht: alles auf einen Blick, ein Tipp aendert einen Tag. */
+ok('Sechs Tage auf einen Blick', wAlle('.zc [data-d]').length === 6);
+ok('Und die Stunden der Woche',  wIn('.fn-marke').textContent === '51,5 h pro Woche', wIn('.fn-marke').textContent);
+wTipp('[data-d="5"]');
+ok('Ein Tipp oeffnet den Tag',  FN.id === 'tag:0:5' && wFrage() === 'Freitag' && wAlle('.rad').length === 4, FN.id);
+wRad('bis', '14:00'); wIn('[data-pause]').click();
+ok('Die Pause laesst sich dort abschalten', wIn('[data-pause]').getAttribute('aria-pressed') === 'false');
+ok('Bis Fertig gilt noch der alte Tag', !ZA.eigen[0][5]);
+wWeiter();
+ok('Fertig fuehrt zurueck zur Uebersicht', FN.id === 'check:0' && ZA.eigen[0][5].bis === '14:00', FN.id);
+ok('Nur der Freitag ist anders', wIn('[data-d="5"] .zc-z').textContent === '8–14' && wIn('[data-d="4"] .zc-z').textContent === '8–18:30',
+   wIn('[data-d="5"] .zc-z').textContent + ' ' + wIn('[data-d="4"] .zc-z').textContent);
+wTipp('[data-d="1"]'); wNeben();
+ok('Ein Tag laesst sich dort freigeben', ZA.tage[0].join() === '2,3,4,5,6' && wAlle('.zc [data-d]').length === 5, ZA.tage[0].join());
+wWeiter();
+ok('Bei gleichen Wochen fragt niemand nach der Reihenfolge', FN.id === 'fertig', FN.id);
+ok('Der Weg ist zu Ende',       el('fn-weg').getAttribute('aria-valuenow') === '100');
+ok('Der Becher ist voll',       el('fn-becher').querySelectorAll('.pl.da').length === el('fn-becher').querySelectorAll('.pl').length);
+ok('Kein Zurueck mehr',         el('ob-back').classList.contains('weg') && el('za-zu').hidden);
+ok('MOJI jubelt',               el('fn-moji').dataset.pose === 'jubel');
+const s1 = OB.sched;
+ok('Eine Woche im Plan',        s1.weekCount === 1, s1.weekCount);
+ok('Dienstag 8–12 und 13–18:30', s1.weeks[0][2].vmFrom === '08:00' && s1.weeks[0][2].vmTo === '12:00'
+   && s1.weeks[0][2].nmFrom === '13:00' && s1.weeks[0][2].nmTo === '18:30', JSON.stringify(s1.weeks[0][2]));
+ok('Freitag 8–14 ohne Pause',   s1.weeks[0][5].vmFrom === '08:00' && wStd(s1.weeks[0][5]) === 6, wStd(s1.weeks[0][5]));
+ok('Samstag nur vormittags',    s1.weeks[0][6].vmOn && s1.weeks[0][6].vmTo === '12:00' && !s1.weeks[0][6].nmOn);
+ok('Montag ist frei',           !s1.weeks[0][1].vmOn && !s1.weeks[0][1].nmOn);
+ok('Sonntag kommt nicht vor',   s1.weeks[0][0] === undefined);
+ok('Die Stunden rechnen sich',  weekTotal(s1, 0) === 38.5, weekTotal(s1, 0));
+ok('Die Vorgabe endet um 17 Uhr', defaultWeek()[1].nmTo === '17:00', defaultWeek()[1].nmTo);
+}
 
-/* ── 11b · Der Zeit-Assistent ──
-   Getippt wird nicht: jede Blase wird mit zaDurchtippen() sofort
-   fertiggestellt, so wie ein Tipp darauf es auch tut. */
-const durch = () => { for(let i = 0; i < 12; i++) zaDurchtippen(); };
-zaStart();
-ok('Der Assistent steht',     el('v-zeitassi').classList.contains('on'));
-ok('MOJI steht in der Mitte', el('za-moji').classList.contains('mitte'));
-ok('Er traegt das Maennchen', (el('za-bild').getAttribute('src')||'').indexOf('data:image/webp') === 0);
-ok('Alle Tage fangen frei an',
-   WORKDAYS.every(d => !ZA.sched.weeks[0][d].vmOn && !ZA.sched.weeks[0][d].nmOn));
-/* Beim Gruss ist noch nichts geschehen — also weder Zaehlung noch Balken. */
-ok('Kopf und Balken ruhen noch', el('v-zeitassi').classList.contains('ohnekopf'));
-ok('Und die Gruppe steht mittig', el('v-zeitassi').classList.contains('mitte'));
-ok('Das weiter steht nicht in der Blase', !el('za-blase').contains(el('za-mehr')));
-ok('Ein Kreuz fuehrt jederzeit hinaus', !!el('za-zu'));
-/* Solange getippt wird, wippt MOJI mit — und der erste Satz bekommt
-   gleich einen Akzent dazu. */
-const huelle = () => document.querySelector('#v-zeitassi .za-bild');
-ok('MOJI wippt, waehrend er redet', huelle().classList.contains('spricht'),
-   huelle().className);
-ok('Der erste Satz bekommt einen Akzent', huelle().classList.contains('nickt'),
-   huelle().className);
-zaDurchtippen();                       /* nur der erste Satz */
-ok('Ist der Satz fertig, hoert das Wippen auf', !huelle().classList.contains('spricht'),
-   huelle().className);
-ok('Der Name steht im Gruss', el('za-text').textContent.indexOf('Anna') > -1, el('za-text').textContent);
-ok('Und es kommt noch mehr',  !el('za-mehr').hidden);
-/* Punkte am Ende zeigen, dass der Satz weitergeht. */
-ok('Der Satz endet auf Punkte', /…$/.test(el('za-text').textContent.trim()),
-   el('za-text').textContent);
-zaDurchtippen();
-ok('Und der naechste faengt damit an', /^…/.test(el('za-text').textContent.trim()),
-   el('za-text').textContent);
-/* Der Akzent kommt nicht bei jedem Satz — sonst waere er eine Marotte. */
-ok('Der zweite Satz bleibt ruhig',
-   !huelle().classList.contains('nickt') && !huelle().classList.contains('huepft'),
-   huelle().className);
-ok('Gewippt wird aber wieder', huelle().classList.contains('spricht'), huelle().className);
-durch();
-ok('Zwei Wege stehen bereit', !!document.querySelector('[data-za="los"]')
-                           && !!document.querySelector('[data-za="spaeter"]'));
+/* ── 11 · Wochen, die sich abwechseln ──
+   Hier lagen die Leute daneben: „Welche Woche ist Woche 1?“ Jetzt heissen
+   die Wochen „Diese Woche“ und „Nächste Woche“, mit Datum. */
+{
+zaNeu(); fnGeh('plan', 'still'); wWeiter();
+wTipp('[data-gleich="nein"]'); fnVor();
+ok('Wechselt: wie viele Wochen?', FN.id === 'takt' && wAlle('[data-wc]').length === 3, FN.id);
+ok('Nichts ist vorgewaehlt',    wAlle('[data-wc].on').length === 0);
+wTipp('[data-wc="2"]'); fnVor();
+ok('Zwei Wochen gemerkt',       ZA.wc === 2 && ZA.taktDa, ZA.wc);
+const marke0 = wIn('.fn-marke').textContent;
+ok('Es beginnt mit dieser Woche', /^(Diese|Nächste) Woche/.test(marke0), marke0);
+ok('Mit echtem Datum',          marke0.indexOf(zaWocheAb(0).getDate() + '.') > -1, marke0);
+ok('Das Wort „Woche 1“ kommt nicht vor', el('v-onboard').textContent.indexOf('Woche 1') < 0 && el('v-onboard').textContent.indexOf('KW') < 0);
+ok('Wechselwochen haben ihre Farbe', el('v-onboard').style.getPropertyValue('--zaf') === WOCHENFARBE[0], el('v-onboard').style.getPropertyValue('--zaf'));
+wTipp('[data-tag="1"]'); wTipp('[data-tag="2"]'); wTipp('[data-tag="3"]'); wWeiter();
+wRad('von', '09:00'); wRad('bis', '18:00'); wWeiter(); wWeiter();
+ok('Die erste Woche steht',     FN.id === 'check:0', FN.id);
+wWeiter();
+ok('Dann die andere Woche',     FN.id === 'tage:1' && wIn('.fn-marke').textContent !== marke0, FN.id);
+ok('Mit dem Datum sieben Tage spaeter', wIn('.fn-marke').textContent.indexOf(zaWocheAb(1).getDate() + '.') > -1, wIn('.fn-marke').textContent);
+ok('In ihrer eigenen Farbe',    el('v-onboard').style.getPropertyValue('--zaf') === WOCHENFARBE[1]);
+wTipp('[data-tag="5"]'); wWeiter();
+ok('Die Uhrzeiten uebernimmt sie', ZA.zeit[1].w.von === '09:00' && ZA.zeit[1].w.bis === '18:00', ZA.zeit[1].w.von);
+wRad('von', '10:00');
+ok('Ohne die erste zu aendern', ZA.zeit[0].w.von === '09:00' && ZA.zeit[1].w.von === '10:00');
+wWeiter(); wNeben();
+ok('„Keine Pause“ gilt',        ZA.zeit[1].w.pause === false && FN.id === 'check:1', FN.id);
+ok('MOJI erinnert an die Pflichtpause', /30 Minuten Pause/.test(wIn('.fn-inhalt').textContent));
+wWeiter();
+ok('Zum Schluss die Reihenfolge', FN.id === 'folge' && wAlle('.zf [data-w]').length === 4, FN.id);
+const reihe = () => wAlle('.zf [data-w]').map(z => z.dataset.w).join('');
+ok('Vier Wochen im Wechsel',    reihe() === '0101', reihe());
+wNeben();
+ok('Ein Tipp tauscht sie',      reihe() === '1010', reihe());
+wNeben(); wWeiter();
+ok('Zwei Wochen im Plan',       OB.sched.weekCount === 2 && FN.id === 'fertig', OB.sched.weekCount);
+ok('Diese Woche ist die erste, die naechste die zweite',
+   rhythmusWoche(OB.sched, zaWocheAb(0)) === 0 && rhythmusWoche(OB.sched, zaWocheAb(1)) === 1, OB.sched.offset);
+ok('Gezaehlt wird fortlaufend, auch ueber den Jahreswechsel', OB.sched.basis === 'lauf'
+   && [0,1,2,3,4,5,6,7].every(k => rhythmusWoche(OB.sched, zaWocheAb(k)) === k % 2));
+ok('Woche eins hat drei Tage',  [1,2,3].every(x => OB.sched.weeks[0][x].vmOn) && !OB.sched.weeks[0][5].vmOn && !OB.sched.weeks[0][5].nmOn);
+ok('Woche zwei nur den Freitag', OB.sched.weeks[1][5].vmOn && [1,2,3,4,6].every(x => !OB.sched.weeks[1][x].vmOn && !OB.sched.weeks[1][x].nmOn));
+ok('Ein langer Tag ohne Pause teilt sich zu Mittag', OB.sched.weeks[1][5].vmTo === '12:00' && OB.sched.weeks[1][5].nmFrom === '12:00');
+ok('Und verliert keine Minute', wStd(OB.sched.weeks[1][5]) === 8, wStd(OB.sched.weeks[1][5]));
 
-/* Abbruch: MOJI wird traurig, und es braucht noch einen Tipp zur App. */
-document.querySelector('[data-za="spaeter"]').click();
-durch();
-ok('Abbruch fuehrt nicht sofort weiter', ZA.schritt === 'abbruch');
-ok('Und nennt das Profilmenue', el('za-text').textContent.indexOf('Profilmen') > -1,
-   el('za-text').textContent);
-ok('Ein Knopf fuehrt in die App', !!document.querySelector('[data-za="fertigab"]'));
+/* Getauscht uebernommen: diese Woche ist dann die zweite. */
+fnGeh('folge', 'still'); wNeben(); wWeiter();
+ok('Getauscht gilt im Plan',    rhythmusWoche(OB.sched, zaWocheAb(0)) === 1 && rhythmusWoche(OB.sched, zaWocheAb(1)) === 0, OB.sched.offset);
+fnGeh('check:0', 'still');
+ok('Beim Zurueckgehen steht das passende Datum dabei', wIn('.fn-marke').textContent.indexOf(zaWocheAb(1).getDate() + '.') > -1, wIn('.fn-marke').textContent);
 
-/* Der andere Weg: Wochen, Tage, dann Tag fuer Tag. */
-zaStart(); durch();
-document.querySelector('[data-za="los"]').click(); durch();
-ok('Jetzt die Wochenfrage',   ZA.schritt === 'wochen');
-ok('Jetzt zaehlt der Kopf mit', !el('v-zeitassi').classList.contains('ohnekopf'));
-ok('Oben steht nur Zurueck',   el('za-back').textContent.trim() === 'Zurück',
-   el('za-back').textContent.trim());
-ok('Und sonst nichts',         !document.getElementById('za-schritt'));
-ok('MOJI rueckt nach oben',   el('za-moji').classList.contains('oben'));
-ok('Vier Intervalle zur Wahl', document.querySelectorAll('[data-wc]').length === 4);
-ok('Eine Zeile sagt, was zu tun ist',
-   (el('za-inhalt').querySelector('.za-vor') || {}).textContent === 'W\u00e4hle aus, in welchem Wochen-Intervall du arbeitest:',
-   (el('za-inhalt').querySelector('.za-vor') || {}).textContent);
-ok('Die Zeile steht vor den Kn\u00f6pfen',
-   el('za-inhalt').firstElementChild && el('za-inhalt').firstElementChild.classList.contains('za-vor'),
-   el('za-inhalt').firstElementChild && el('za-inhalt').firstElementChild.className);
-/* Wer mit „Wochenintervall" nichts anfangen kann, bekommt Beispiele —
-   aber erst auf Nachfrage. */
-const hk = el('za-hilfe');
-ok('Ein Knopf bietet Hilfe an', !!hk && hk.querySelector('span').textContent
-   === 'Ich brauche Hilfe bei dieser Frage',
-   hk && hk.querySelector('span').textContent);
-ok('Er steht unter den Kacheln',
-   el('za-inhalt').children[2] === hk, el('za-inhalt').children[2].className);
-ok('Die Beispiele liegen erst weg', el('za-hilfebox').hidden);
-hk.click();
-ok('Ein Tipp klappt sie auf',   !el('za-hilfebox').hidden
-   && hk.getAttribute('aria-expanded') === 'true');
-ok('Vier Beispiele, eines je Zahl',
-   document.querySelectorAll('#za-hilfebox .zah').length === 4,
-   document.querySelectorAll('#za-hilfebox .zah').length);
-ok('Jedes nennt seinen Rhythmus',
-   document.querySelector('#za-hilfebox .zah b').textContent.indexOf('1-Wochen-Rhythmus') === 0,
-   document.querySelector('#za-hilfebox .zah b').textContent);
-ok('Und die Wiederholung dazu',
-   document.querySelectorAll('#za-hilfebox .zah-wdh').length === 4);
-ok('Der Monatszyklus zeigt vier Wochen',
-   document.querySelectorAll('#za-hilfebox .zah')[3].querySelectorAll('li').length === 4,
-   document.querySelectorAll('#za-hilfebox .zah')[3].querySelectorAll('li').length);
-ok('Der Knopf bietet jetzt das Gegenteil an',
-   hk.querySelector('span').textContent === 'Beispiele wieder ausblenden',
-   hk.querySelector('span').textContent);
-hk.click();
-ok('Und klappt wieder zu',      el('za-hilfebox').hidden
-   && hk.getAttribute('aria-expanded') === 'false');
-ok('Hilfe waehlt nichts aus',   ZA.wc === 1, ZA.wc);
+/* Drei und vier Wochen, jede moegliche Verschiebung. */
+let alleRichtig = true;
+[2,3,4].forEach(n => { for(let v = 0; v < n; v++){
+  ZA.wc = n; ZA.dreh = v; zaUebernehmen();
+  for(let k = 0; k < 9; k++) if(rhythmusWoche(OB.sched, zaWocheAb(k)) !== (k + v) % n) alleRichtig = false;
+} });
+ok('Zwei, drei und vier Wochen landen immer auf der richtigen', alleRichtig);
+ZA.wc = 4; ZA.dreh = 0;
+ok('Bei vier Wochen zeigt die Vorschau fuenf', (zaFolgeHtml().match(/data-w=/g) || []).length === 5);
 
-document.querySelector('[data-wc="2"]').click();
-ok('Zwei Wochen gemerkt',     ZA.wc === 2, ZA.wc);
+/* Eine Woche ganz frei — das gibt es bei Wechseldienst. */
+zaNeu(); fnGeh('plan', 'still'); wWeiter(); wTipp('[data-gleich="nein"]'); fnVor(); wTipp('[data-wc="2"]'); fnVor();
+wNeben();
+ok('Eine freie Woche geht mit einem Tipp', ZA.tage[0].length === 0 && FN.id === 'tage:1', FN.id);
+ok('Und wird nicht nach Uhrzeiten gefragt', fnListe().indexOf('zeit:0:w') < 0 && fnListe().indexOf('check:0') < 0);
+/* Umentschieden: aus Wechselwochen wird doch eine. */
+fnGeh('gleich', 'still'); wTipp('[data-gleich="ja"]');
+ok('Doch jede Woche gleich',    ZA.wc === 1 && fnListe().indexOf('takt') < 0 && fnListe().indexOf('folge') < 0, fnListe().join());
+}
+
+/* ── 11b · Was nie passieren darf ── */
+{
+/* Vor und zurueck gehen dieselbe Liste, von jeder Stelle aus. */
+zaNeu(); ZA.an = true; ZA.beantwortet = true; ZA.wechselt = true; ZA.taktDa = true; ZA.wc = 3; ZA.bezug = zaBezugMontag();
+ZA.tage = [[1,2,3,4,5,6],[2,3],[6],[]];
+const l = fnListe(), hin = [], her = [];
+fnGeh(l[0], 'still'); for(let i = 1; i < 60 && FN.id !== 'fertig'; i++){ hin.push(FN.id); fnVor(); }
+ok('Der laengste Weg laeuft durch', FN.id === 'fertig' && hin.length > 15, hin.length + ' ' + FN.id);
+fnGeh('folge', 'still'); for(let i = 1; i < 60 && FN.id !== 'hallo'; i++){ her.push(FN.id); fnRueck(); }
+ok('Und genauso zurueck',       FN.id === 'hallo' && her.length > 15, her.length + ' ' + FN.id);
+/* Wer von den Arbeitszeiten zurueckgeht, hat beim Namen nichts abzubrechen. */
+ok('Das Kreuz gibt es nur bei den Arbeitszeiten', fnListe().every(id => { fnGeh(id, 'still');
+  return el('za-zu').hidden === (['hallo','name','geb','mail','face','plan','fertig'].indexOf(id) > -1); }));
+ok('Kein Feld ist unterwegs verloren gegangen', document.querySelectorAll('#in-vn').length === 1 && !!el('fn-geb') && el('in-vn').value === 'Anna');
+/* Wenig Text: hoechstens acht Woerter je Frage, eine Zeile dazu. */
+const lang = [], viel = [];
+fnListe().concat(['tag:0:3']).forEach(id => { fnGeh(id, 'still');
+  if(wFrage().split(' ').length > 8) lang.push(id + ': ' + wFrage());
+  const t = wIn('.fn-t'); if(t){ const k = t.cloneNode(true); k.querySelectorAll('small').forEach(x => x.remove()); if(k.textContent.length > 60) viel.push(id + ': ' + k.textContent.length); } });
+ok('Keine Frage ist laenger als acht Woerter', lang.length === 0, lang.join(' | '));
+ok('Dazu hoechstens eine kurze Zeile',         viel.length === 0, viel.join(' | '));
+/* Jede Szene hat einen Ausgang: den Knopf oder eine Antwort zum Antippen. */
+ok('Jede Szene fuehrt weiter',  fnListe().every(id => { fnGeh(id, 'still'); return !el('ob-next').hidden || wAlle('[data-gleich],[data-wc]').length > 0; }));
+/* Vorwaerts rollt die Kugel nie zurueck, auch wenn der Weg laenger wird. */
+zaNeu(); FN.anteil = 0; fnGeh('plan'); wWeiter(); clearAutos();
+const v1 = FN.anteil; wTipp('[data-gleich="nein"]'); fnVor(); const v2 = FN.anteil; wTipp('[data-wc="4"]'); fnVor(); const v3 = FN.anteil;
+ok('Der Fortschritt geht nie zurueck', v1 < v2 && v2 < v3, [v1, v2, v3].join(' '));
+ok('Die Pausenfrage kommt erst ab mehr als fuenf Stunden',
+   zaPauseFragen({ von:'08:00', bis:'13:00' }) === false && zaPauseFragen({ von:'08:00', bis:'13:15' }) === true);
+ok('Eine Pause ausserhalb der Arbeitszeit geht nicht',
+   zaFehler({ von:'14:00', bis:'20:00', pause:true, pv:'12:00', pb:'13:00' }) !== '' && zaPauseVorschlag({ von:'14:00', bis:'20:00' }).join() === '16:45,17:15',
+   zaPauseVorschlag({ von:'14:00', bis:'20:00' }).join());
+ok('Nur nachmittags bleibt der Vormittag frei', zaCfg({ von:'14:00', bis:'20:00', pause:false }).vmOn === false
+   && wStd(zaCfg({ von:'14:00', bis:'20:00', pause:false })) === 6);
+/* Jede denkbare Zeit ergibt genau ihre Stunden, mit und ohne Pause. */
+let falsch = 0, gezaehlt = 0;
+for(let a = 0; a < ZA_ZEITEN.length; a += 3) for(let b = a + 1; b < ZA_ZEITEN.length; b += 5){
+  const z = { von:ZA_ZEITEN[a], bis:ZA_ZEITEN[b], pause:false }, soll = (t2m(z.bis) - t2m(z.von)) / 60; gezaehlt++;
+  if(Math.abs(zaStd(z) - soll) > .001) falsch++;
+  if(soll > 5){ const p = zaPauseVorschlag(z); z.pause = true; z.pv = p[0]; z.pb = p[1];
+    if(zaFehler(z) || Math.abs(zaStd(z) - soll + (t2m(z.pb) - t2m(z.pv)) / 60) > .001) falsch++; }
+}
+ok('Jede Uhrzeit ergibt genau ihre Stunden', falsch === 0 && gezaehlt > 100, falsch + ' von ' + gezaehlt);
+}
 
 /* ── 11c · Die Raeder ── */
 ok('Das Rad kennt den Viertelstundentakt', ZA_ZEITEN.length === 80
@@ -340,81 +447,12 @@ ok('Erst das Einschalten setzt die Vorgabe',
 kasten2.remove();
 
 /* ── 11c2 · Das Kreuz fragt nach, statt sofort zu gehen ── */
+zaNeu(); fnGeh('plan', 'still'); wWeiter();
 el('za-zu').click();
 ok('Die Rueckfrage kommt',    el('zabar').classList.contains('on'));
-ok('Und nennt den Verlust',   /Fortschritt geht verloren/.test(el('zabar').textContent));
+ok('Und sagt, wo es weitergeht', /Profilmen/.test(el('zabar').textContent));
 document.querySelector('#zabar [data-zazu]').click();
-ok('Weitermachen laesst alles stehen', ZA.schritt === 'wochen');
-
-/* ── 11d · Einmal ganz durch, mit zwei Wochen ──
-   Der Sprung nach der Wochenwahl laeuft ueber eine kurze Pause, damit
-   man die Auswahl noch sieht — hier wird direkt weitergeschaltet. */
-ZA.wc = 2; zaTageFrage(); durch();
-/* Seit 02.10.2026 sind die Wochen echte Wochen: Woche 1 ist diese (am
-   Wochenende die naechste) — vorher hiess es „Nehmen wir an, es ist
-   Woche 1", und welche Woche laeuft, fragte niemand. */
-ok('Woche 1 ist eine echte Woche mit Datum',
-   /(dieser|nächster) Woche/.test(el('za-text').textContent)
-   && el('za-text').textContent.indexOf('(KW ' + isoWeek(zaWocheAb(0)) + ', ab Montag, ' + zaWocheAb(0).getDate() + '. ') >= 0,
-   el('za-text').textContent);
-[1,2,3].forEach(d => document.querySelector('[data-tag="' + d + '"]').click());
-ok('Drei Tage gemerkt',       ZA.tage[0].join(',') === '1,2,3', ZA.tage[0].join(','));
-document.querySelector('[data-za="tageok"]').click(); durch();
-ok('Es beginnt bei Montag',   ZA.tage[0][ZA.idx] === 1);
-ok('Vier Raeder stehen da',   document.querySelectorAll('#za-inhalt .rad').length === 4,
-   document.querySelectorAll('#za-inhalt .rad').length);
-ok('Mit einem Vorschlag drin', ZA.sched.weeks[0][1].vmOn === true);
-ok('Und zwar mit der Vorgabe',  ZA.sched.weeks[0][1].vmFrom === '08:00'
-   && ZA.sched.weeks[0][1].nmTo === '17:00',
-   ZA.sched.weeks[0][1].vmFrom + '–' + ZA.sched.weeks[0][1].nmTo);
-ok('Die Stunden stehen an der Kachel',
-   document.querySelector('[data-std="vm"]').textContent === '4,00 h',
-   document.querySelector('[data-std="vm"]').textContent);
-ok('Die Summe kommt ohne Emoji aus',
-   /^8,00 h Arbeitszeit/.test(el('za-summe').textContent)
-   && el('za-summe').textContent.indexOf('Pause') > -1,
-   el('za-summe').textContent);
-/* Der naechste Tag uebernimmt, was beim Tag davor steht. */
-ZA.sched.weeks[0][1].vmFrom = '06:00';
-document.querySelector('[data-za="tagok"]').click(); durch();
-ok('Der naechste Tag uebernimmt', ZA.sched.weeks[0][2].vmFrom === '06:00',
-   ZA.sched.weeks[0][2].vmFrom);
-for(let i = 0; i < 2; i++){ document.querySelector('[data-za="tagok"]').click(); durch(); }
-ok('Danach Woche 2',          ZA.wi === 1 && ZA.schritt === 'tage', ZA.schritt + ' w' + ZA.wi);
-ok('Und zwar die Woche darauf', el('za-text').textContent.indexOf('Und in der Woche darauf (KW ' + isoWeek(zaWocheAb(1))) >= 0,
-   el('za-text').textContent);
-document.querySelector('[data-tag="1"]').click();
-document.querySelector('[data-za="tageok"]').click(); durch();
-/* Eine neue Woche faengt wieder bei der Vorgabe an, nicht bei den
-   Zeiten aus Woche 1 — die sind dort ja gerade anders. */
-ok('Woche 2 faengt bei der Vorgabe an', ZA.sched.weeks[1][1].vmFrom === '08:00',
-   ZA.sched.weeks[1][1].vmFrom);
-ok('Woche 2 darf uebernehmen', document.querySelectorAll('[data-kopie]').length === 1);
-ZA.sched.weeks[0][1].vmFrom = '07:30';
-document.querySelector('[data-kopie="0"]').click();
-ok('Und uebernimmt wirklich', ZA.sched.weeks[1][1].vmFrom === '07:30',
-   ZA.sched.weeks[1][1].vmFrom);
-document.querySelector('[data-za="tagok"]').click(); durch();
-ok('Am Schluss steht MOJI mittig', ZA.schritt === 'fertig'
-   && el('za-moji').classList.contains('mitte'), ZA.schritt);
-ok('Der Balken ist voll',     el('za-bar').style.width === '100%', el('za-bar').style.width);
-ok('Kein Zurueck mehr',       el('za-back').classList.contains('hide'));
-ok('Und am Ende steht oben nichts', el('v-zeitassi').classList.contains('ohnekopf'));
-
-/* ── 11e · Was am Ende im Plan steht ── */
-ok('Das Intervall steht',     OB.sched.weekCount === 2, OB.sched.weekCount);
-ok('Die erste Woche des Assistenten ist Woche 1 im Kalender, die darauf Woche 2',
-   rhythmusWoche(OB.sched, zaWocheAb(0)) === 0 && rhythmusWoche(OB.sched, zaWocheAb(1)) === 1,
-   OB.sched.offset);
-ok('Woche 1 traegt drei Tage', [1,2,3].every(d => OB.sched.weeks[0][d].vmOn)
-   && !OB.sched.weeks[0][4].vmOn && !OB.sched.weeks[0][4].nmOn);
-ok('Woche 2 traegt einen',    OB.sched.weeks[1][1].vmOn && !OB.sched.weeks[1][2].vmOn);
-ok('Und Sonntag kommt nicht vor', OB.sched.weeks[0][0] === undefined);
-/* Montag steht auf 07:30–12:00 und 13:00–17:00 (8,5 h), Dienstag und
-   Mittwoch haben 06:00 uebernommen (je 10 h) — zusammen 28,5. */
-ok('Die Stunden rechnen sich', weekTotal(OB.sched, 0) === 28.5, weekTotal(OB.sched, 0));
-ok('Die Vorgabe endet um 17 Uhr', defaultWeek()[1].nmTo === '17:00', defaultWeek()[1].nmTo);
-
+ok('Weitermachen laesst alles stehen', FN.id === 'gleich' && el('zabar').getAttribute('aria-hidden') === 'true', FN.id);
 
 /* ── 12 · Der Schluss hat eine eigene Fassung des Grusses ── */
 ok('GRUSS kennt fertig',      !!GRUSS.fertig);
@@ -487,6 +525,20 @@ ok('Geburtsdatum steht',   !!p && p.dob === '1994-03-14', p && p.dob);
 ok('Arbeitsort gesetzt',   !!p && p.ort === EMPLOYER, p && p.ort);
 ok('Erinnerung uebernommen', !!p && p.mailOk === true, p && p.mailOk);
 ok('Gefragt wurde',        !!p && p.mailGefragt === true, p && p.mailGefragt);
+/* Wer die Frage nie gesehen hat, gilt nicht als gefragt. */
+ME = null; _funnelId = null; OB.mailOk = null;
+const pOffen = sichereProfil();
+ok('Ohne Antwort bleibt die Erinnerung aus und die Frage offen', pOffen.mailOk === false && pOffen.mailGefragt === false);
+/* „Später“: die Vorgabe gilt, und die Begruessung sagt es. */
+OB.planSpaeter = true; ME.post = []; postWillkommen();
+ok('Spaeter: die Begruessung nennt die Vorgabe', /Arbeitszeiten fehlen noch/.test(ME.post[0].text), ME.post[0].text.slice(-60));
+OB.planSpaeter = false; ME.post = []; postWillkommen();
+ok('Sonst steht davon nichts da', ME.post[0].text.indexOf('fehlen noch') < 0);
+/* Ein neues Profil behaelt die Fassung, in der es entstanden ist. */
+document.documentElement.dataset.theme = 'dark'; ME = null; _funnelId = null;
+ok('Dunkel begonnen, dunkel geblieben', sichereProfil().erscheinung === 'dark');
+document.documentElement.dataset.theme = 'light'; ME = null; _funnelId = null;
+ok('Und hell bleibt hell', sichereProfil().erscheinung === 'light');
 
 /* ── 14 · Die Fassung wird beim ersten Profil uebernommen ── */
 sessionStorage.setItem('moji.fassung.wahl', 'dark');
@@ -550,25 +602,32 @@ ok('Zug am Codeblatt verdrahtet',   typeof window.__codeReset === 'function');
 
 /* ── 17 · Das Maennchen steht auch ueber den Blaettern ── */
 CLOUD_ON = true; loginScreen();
-const marken = Array.from(document.querySelectorAll('.blatt-mark img'));
-ok('Beide Blaetter tragen das Bild', marken.length === 2
-   && marken.every(i => (i.getAttribute('src') || '').indexOf('data:image/webp') === 0),
-   marken.length);
+const marken = Array.from(document.querySelectorAll('.blatt-mark .mj'));
+ok('Ueber beiden Blaettern steht MOJI', marken.length === 2, marken.length);
+ok('Gezeichnet, nicht als Bild',  marken.every(m => !!m.querySelector('svg')));
+ok('Beim Code haelt er den Brief', !!document.querySelector('#lg-codestep .mj[data-pose="brief"]'));
 
 /* ── 18 · Face ID nachtraeglich einrichten ──
    Die Frage nach dem Code-Login. Sie trug bis 14.09.2026 noch das alte
    Seitengeruest und das Wort "Passkey". */
 const fid = el('v-pkask');
-ok('Die Frage steht im neuen Geruest', !!fid.querySelector('.fid') && !!fid.querySelector('.einbox'),
-   fid.firstElementChild && fid.firstElementChild.className);
-ok('Und heisst Face ID', fid.querySelector('.fid-h').textContent === 'Face ID jetzt einrichten',
-   fid.querySelector('.fid-h').textContent);
+go('v-pkask');
+ok('Die Frage steht auf derselben Buehne', fid.classList.contains('fn') && !!fid.querySelector('.fn-fuss'), fid.className);
+ok('Und heisst Face ID', fid.querySelector('.fn-h').textContent === 'Nächstes Mal mit Face ID?',
+   fid.querySelector('.fn-h').textContent);
 ok('Das Wort Passkey kommt nicht mehr vor', fid.textContent.indexOf('Passkey') === -1,
    fid.textContent.trim().slice(0, 60));
-ok('Zwei Knoepfe im Kasten',
-   fid.querySelector('.einbox #pk-ask-go.einb.prim') && fid.querySelector('.einbox #pk-ask-skip.einb.zweit'));
+ok('Zwei Knoepfe unten',
+   !!fid.querySelector('.fn-fuss #pk-ask-go.einb.prim') && !!fid.querySelector('.fn-fuss #pk-ask-skip.einb.zweit'));
 ok('Kein Textlink mehr', !fid.querySelector('.linkbtn'));
-ok('Und keine Merkzeilen mehr', !fid.querySelector('.pkrow'));
+ok('MOJI wird gescannt', !!fid.querySelector('.mj[data-pose="scan"] svg'));
+/* Alle Einzelfragen: dieselbe Form, MOJI darueber, hoechstens zwei Knoepfe. */
+['v-zugang','v-lokal','v-pkask','v-erinask','v-wait'].forEach(id => {
+  go(id); const v = el(id);
+  ok('Einheitlich: ' + id, v.classList.contains('fn') && !!v.querySelector('.mj svg') && v.querySelector('.fn-h').textContent.length > 5
+     && v.querySelectorAll('.fn-fuss .einb').length === 2 && document.body.classList.contains('nobar'),
+     v.querySelector('.fn-h').textContent);
+});
 /* Sie gehoert der ganzen Flaeche, wie Einstieg und Funnel — sonst
    stuende der Kasten unten halb ausserhalb des Schirms. */
 go('v-pkask');
@@ -623,22 +682,30 @@ dom.window.document.body.appendChild(s);
 const E = dom.window.__E || [];
 const roh = (name, bedingung, zusatz) =>
   E.push({ name: name, ok: !!bedingung, zusatz: zusatz === undefined ? '' : String(zusatz) });
-roh('Die Blase bekommt eine weiche Hoehe', /\.za-blase\{[^}]*transition:height/.test(HTML));
-/* 27.09.2026: die Erinnerung steht bei Neuen von Anfang an auf an —
-   beim ersten Laden und bei jedem neuen Durchlauf (obInit). */
-roh('Die Erinnerung beginnt auf an', HTML.includes('sched:defaultSched(), mailOk:true, pkOk:false };'));
-roh('Auch ein neuer Durchlauf beginnt auf an', HTML.includes('OB.mailOk = true; OB.pkOk = false;'));
-roh('Die Hoehe wird vor dem Tippen gesetzt',
-    HTML.indexOf("blase.style.height = ziel + 'px'") > -1);
-roh('Getippt wird im Bildtakt', /_zaTippT = requestAnimationFrame\(schritt\)/.test(HTML));
-roh('Und nicht mehr mit einem Zeitgeber je Zeichen',
-    HTML.indexOf('setTimeout(tick, 22)') === -1);
-roh('Das erste Zeichen steht sofort', HTML.indexOf('zeichne(1);') > -1);
-roh('Getippt wird im Lesetempo', /const ZA_TAKT = 32;/.test(HTML));
-roh('Die Kacheln kommen nacheinander', /@keyframes zaKachel/.test(HTML)
-    && /#za-inhalt > \.za-tage > button:nth-child\(6\)\{ animation-delay/.test(HTML));
-roh('MOJI hat einen Auftritt', /@keyframes zaAuftritt/.test(HTML)
-    && /#v-zeitassi\.on \.za-moji\{ animation:zaAuftritt/.test(HTML));
+/* 25.12.2026: gefragt statt vorgegeben — eine Einwilligung, die schon
+   angekreuzt ist, waere keine. */
+roh('Die Erinnerung beginnt ohne Antwort', HTML.includes('sched:defaultSched(), mailOk:null, pkOk:false'));
+roh('Auch ein neuer Durchlauf beginnt ohne', HTML.includes('OB.mailOk = null; OB.pkOk = false;'));
+roh('Die alte Sprechblase ist weg', HTML.indexOf('za-blase') === -1 && HTML.indexOf('zaTippen') === -1);
+/* Die Augen von MOJI duerfen nie im iPhone haengen: bewegt werden nur
+   transform und opacity. */
+const bewegt = (HTML.match(/@keyframes (?:mj|fn|zg|zaRein|zf|zc|zw|zt)[A-Za-z]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g) || []);
+roh('Neue Bewegungen gefunden', bewegt.length >= 12, bewegt.length);
+roh('Sie bewegen nur, was fluessig laeuft',
+    bewegt.every(k => !/[{;](?:width|height|top|left|margin|padding|filter|box-shadow)\s*:/.test(k)),
+    bewegt.filter(k => /[{;](?:width|height|top|left|margin|padding|filter|box-shadow)\s*:/.test(k)).map(k => k.slice(11, 40)).join(' | '));
+roh('Und jede Animation im Weg hat ihre Keyframes', (function(){
+  const da = {}; (HTML.match(/@keyframes ([A-Za-z0-9_-]+)/g) || []).forEach(k => { da[k.slice(11)] = 1; });
+  const fehlt = {}; (HTML.match(/animation:\s*([a-z][A-Za-z0-9]+) [\d.]+m?s/g) || []).forEach(a => { const n = a.replace(/animation:\s*/, '').split(' ')[0]; if(!da[n]) fehlt[n] = 1; });
+  return Object.keys(fehlt).length === 0;
+})());
+/* Beides nur am iPhone zu sehen, darum am Quelltext festgehalten: Safari
+   verteilt Ueberschriften falsch, solange die Woerter keine Breite haben,
+   und rueckt beim Tippen den sichtbaren Ausschnitt nach unten. */
+roh('Ueberschriften werden nach dem Einsetzen neu verteilt', (HTML.match(/fnAusgleich/g) || []).length >= 5);
+roh('Die Buehne folgt dem sichtbaren Ausschnitt', HTML.includes("window.visualViewport.addEventListener('scroll', fnHoch)")
+    && HTML.includes('translate:0 var(--fn-o,0px)'));
+roh('Ruhige Geraete bekommen keine Bewegung', /@media\s*\(prefers-reduced-motion:\s*reduce\)\{[^@]*\.mj/.test(HTML));
 roh('Die Raeder stehen vor der Einblendung', /function raederRichten/.test(HTML)
     && (HTML.match(/raederRichten\(/g) || []).length >= 3);
 /* Ein Anlegen darf nichts wegnehmen. */
@@ -742,9 +809,6 @@ roh('Weniger Bewegung: kein Flug', /function halloZiel\(\)\{[\s\S]{0,400}prefers
 roh('Das Maennchen zieht sich bei der Uebergabe rasch zusammen',
     /@keyframes uebergabeMark\{ to\{ opacity:0; transform:scale\(\.72\) \} \}/.test(HTML)
     && /#splash\[data-uebergabe\] \.mark-wrap\{ animation:uebergabeMark \.34s/.test(HTML));
-roh('Ruhige Geraete bekommen nichts davon',
-    /#za-inhalt > \.za-wahl > button, #za-inhalt > \.za-tage > button,\s*\n\s*#v-zeitassi\.on \.za-moji\{ animation:none \}/.test(HTML));
-
 /* ── 19 · Die Weiche und die Website (25.12.2026) ──
    Die Weiche steht ganz oben im Kopf und laeuft hier allein, einmal je
    Geraet. */
