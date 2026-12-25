@@ -631,6 +631,11 @@ erst nach `UEBERGABE`; die Prüfung *Die App wartet, bis der Gruß deckt* hält 
 
 ### Jahresrückblick *(27. September 2026)*
 
+**Seit 25. Dezember 2026 vorerst aus der App genommen** (Marco). `JR_AN = false` in `index.html`:
+kein Banner, der Link `?jahr` aus der Mail führt nur zur Exportseite. Code, Prüfungen und Daten
+bleiben; mit `true` ist er wieder da. Ansehen geht weiter mit `?rueckblick`. **Die Hinweis-Mail am
+1. November ist davon nicht berührt** (15.2d): bleibt er aus, muss sie vorher abgeschaltet werden.
+
 Wie Spotify Wrapped, in MOJIs Handschrift. Vom **1. November bis 31. Jänner** (bis 06.10.2026: ab 1. Dezember) steht auf der
 Exportseite über „Export als PDF" ein Banner in der Farbe der eigenen Stufe (`malJrBanner()`,
 gemalt aus `go('v-export')`); im Jänner gilt er dem Vorjahr (`jrJahr()`). Ein Tipp öffnet die
@@ -3940,6 +3945,7 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **Jahresrückblick vorerst aus** (25. Dezember 2026): Schalter `JR_AN`, 2433 Prüfungen in 18 Reihen
 - **Meine Firma neu** (25. Dezember 2026): Das Team wird beim Start im Hintergrund geladen und steht
   beim Öffnen sofort da. Eine Zeile je Person statt hoher Karten, drei Gruppen, ein Ring zählt bis
   zur nächsten Sorte, der Becher fliegt beim Senden zum Bild, die zehn Sorten liegen auf einer

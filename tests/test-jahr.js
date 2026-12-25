@@ -24,6 +24,18 @@ const pruef = `
 window.__E = [];
 function ok(n, b, z){ window.__E.push({ n:n, ok:!!b, z: z===undefined?'':String(z) }); }
 
+/* ── 0 · Vorerst aus der App genommen (Marco, 25.12.2026) ── */
+ok('Der Rueckblick ist abgeschaltet', JR_AN === false);
+ok('Abgeschaltet blickt kein Monat zurueck',
+   [0,1,2,3,4,5,6,7,8,9,10,11].every(m => jrJahr(new Date(2026, m, 15, 12)) === null));
+ME = normalize({ id:'a', vorname:'Anna', nachname:'Muster', dob:'1994-03-14', av:3, seit: new Date(2026, 0, 5).getTime() });
+malJrBanner();
+ok('Abgeschaltet kein Banner', document.getElementById('jr-banner').hidden);
+jrAuf({ x:10, y:10 });
+ok('Abgeschaltet geht auch die Story nicht auf', !document.querySelector('#jr.offen'));
+/* Alles Weitere prueft ihn eingeschaltet, damit er heil zurueckkommt. */
+JR_AN = true;
+
 /* ── 1 · Das Zeitfenster ── */
 ok('Im Dezember blickt das laufende Jahr zurueck', jrJahr(new Date(2026, 11, 5, 12)) === 2026);
 ok('Im Jaenner das Vorjahr',                       jrJahr(new Date(2027, 0, 20, 12)) === 2026);
