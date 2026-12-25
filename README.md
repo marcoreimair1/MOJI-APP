@@ -2387,9 +2387,30 @@ Kalender Urlaub oder Zeitausgleich eingetragen wird. Rechenzeit rund 2 ms.
 
 ### Meine Firma und das Team
 
-Seit 15. September 2026 eine **Vorschaukachel zum Aufklappen** und darunter das Team. Vorher
-stand hier eine Seite mit Augenbraue, Fließtext und fünf gleich schweren Zeilen — die Firma
-steht fest, die liest man einmal und nie wieder; das Team ist der Grund, herzukommen.
+Neu gebaut am 25. Dezember 2026. Oben die Firma, darunter die Leute, **eine Zeile je Person**.
+Vorher war jede Person eine hohe Karte mit Balken, Pille, Herz und Knopf; bei 23 Leuten scrollte
+man vier Schirme weit. Die Seite trägt jetzt die Kopfzeile wie Kalender und Export.
+
+**Das Team liegt schon da, wenn man die Seite öffnet.** Bis zum 25. Dezember warf `firmaAuf()` das
+Team jedes Mal weg und fragte dann dreimal **nacheinander** beim Server an: eigene Zeile schreiben,
+`mitglieder` lesen, `tee` lesen. Erst danach kamen die Bilder. Jetzt:
+
+- `teamVorladen()` läuft beim Betreten der App, noch hinter dem Vorspann, und fragt beide Tabellen
+  **zugleich**. Danach kommen im Leerlauf die Profilbilder und Becher (`teamBilder()`), außer im
+  Datensparmodus.
+- `firmaAuf()` zeigt, was da ist, und `teamAuffrischen()` holt leise nach, wenn der Stand älter als
+  20 Sekunden ist. Nie laufen zwei Abfragen zugleich (`teamHolen()`), und keine länger als zwölf
+  Sekunden.
+- Neues zieht in die **stehenden** Zeilen ein (`tmNachziehen()`), nichts flackert. Wer die Seite
+  schon berührt hat, dem springt keine Zeile weg; neu sortiert wird beim nächsten Öffnen.
+- Eine Antwort, die vor dem eigenen Senden losging, kommt manchmal erst danach an. `TEE_NR` zählt
+  die Sendungen, eine solche Antwort darf den neuen Stand nicht überschreiben.
+- Ist ausnahmsweise noch nichts da, stehen **graue Formen** in der Höhe der echten Zeilen, und ein
+  Glanz wandert darüber. Ohne Netz bleibt die letzte Liste stehen, eine leise Zeile sagt es; ohne
+  Liste gibt es *Nochmal versuchen*.
+
+**Am Gerät liegt davon nichts.** Das Team steht nur im Arbeitsspeicher, `teamVergessen()` leert ihn
+beim Abmelden. Geprüft in `tests/test-team.js` gegen eine nachgebaute Datenbank.
 
 **Die Daten liegen in zwei eigenen Tabellen, nicht in `records`.** Dort stehen Dienstzeiten,
 Urlaub und Krankenstände, und die gehen Kolleginnen nichts an. `mitglieder` trägt nur, was man
@@ -2412,20 +2433,16 @@ Lesen darf, wer in derselben Firma ist (→ `supabase/migrations/`).
 > `.mk-bild`. Jetzt heißt alles `tm-`. Eine Prüfung achtet darauf, dass es dabei bleibt — und
 > eine zweite sieht die berechnete Textfarbe nach, statt nur die Regel zu suchen.
 
-**Die Marke des Dienstgebers** steht in der Kachel und im Profilmenü — dort statt des
-gezeichneten Hauses. Für die Kachel ist die Wortmarke aus der Vorlage **herausgeschnitten**
-(`firma-miller-wort.webp`): die 512er-Datei trägt den Schriftzug mittig in viel Marineblau, und
-in ein 52-px-Quadrat gequetscht war er 24 px breit und nicht mehr zu lesen. Jetzt eine breite
-Platte in dem Blau, das die Marke selbst mitbringt. Im Menü bleibt die quadratische Fassung:
-bei 36 px ist ohnehin kein Schriftzug lesbar, dort zählt der Wiedererkennungswert der Fläche.
+**Die Firmenkarte** ist im Marineblau der Wortmarke gehalten (`#040B22`), so sitzt der Schriftzug
+ohne Kasten darauf. Er ist aus der Vorlage **herausgeschnitten** (`firma-miller-wort.webp`): die
+512er-Datei trägt ihn mittig in viel Fläche. Darunter Name, Zahl der Leute, wie viele in der letzten
+Stunde da waren, und die Bilder derer, die zuletzt da waren. MOJI schaut über die Kante. Ein Tipp
+klappt die vier Angaben auf: Arbeitsort, Dienstplan, dabei seit, Feiertage.
 
-Dass der Dienstgeber feststeht, steht **in der Zeile Arbeitsort**, nicht in einem eigenen
-Kasten: dort saß der Satz zwischen den Angaben und den Getränken, trennte beides und las sich,
-als gehöre er zu den Getränken. Die fünf Zeilen wiegen jetzt gleich schwer.
-
-**Was ein Bubble Tea ist**, steht in den aufgeklappten Details — mit allen zehn Getränken,
-ihren Namen und ab wie vielen Punkten sie kommen. Nicht auf der Liste: wer sie kennt, soll
-nicht jedes Mal daran vorbeilesen.
+**Die Getränkekarte** (`#gsheet`) liegt hinter der Pille oben rechts, die alle Bubble Teas
+zusammenzählt. Dort stehen die zehn Sorten und ab wie vielen Punkten sie kommen; was noch fehlt,
+ist blass. Vorher steckte sie in den Angaben zur Firma. Silbentrennung ist dort aus: Safari trennte
+die englischen Namen auf Deutsch, *Paradi-se*.
 
 **Wie die Liste voll wird.** Ein Auslöser an `records` zieht die öffentliche Zeile bei jedem
 Sichern nach — Name, Anfangsbuchstabe, Bild, Stufe, zuletzt aktiv. Vorher legte nur die App
@@ -2442,61 +2459,29 @@ selbst: kommen weniger Zeilen an, als es Profile mit Namen gibt, schlägt sie fe
 Wer keinen Vornamen hat, kommt nicht in die Liste: dann wurde der Funnel nie beendet, und eine
 Namensliste ohne Namen hilft niemandem.
 
-**Die Mitgliedskarte** hat zwei Zeilen: oben wer — Bild, *Anna M.*, klein und grau Filiale und
-MOJI-Stufe, darunter *kürzlich gesehen* mit farbigem Punkt, rechts die eckige Box mit dem
-geteilten Level. Unten das gemeinsame Getränk, der Weg zur nächsten Stufe und **Senden**.
-Die eigene Karte steht zuerst und hat keine untere Zeile — sich selbst schickt man nichts.
+**Eine Zeile je Person:** Bild, *Anna M.*, zuletzt gesehen, **Senden**. Um das Bild liegt ein Ring in
+der Farbe eures Getränks, er zählt bis zur nächsten Sorte; unten am Bild der Becher mit eurem Level.
+**Ein Tipp auf den Namen** klappt das Übrige auf: Getränk, Balken, Filiale, MOJI-Stufe und das Herz.
+Die eigene Zeile hat keinen Knopf, sich selbst schickt man nichts; ihr Ring trägt die Farbe der
+eigenen MOJI-Stufe.
 
-**Die Reihenfolge der Liste** ist keine reine Alphabetik: zuerst man selbst, dann wer einem
-einen Bubble Tea geschickt hat und auf Antwort wartet, dann die mit einem **Herz** markierten
-Lieblingsleute, dann alle übrigen alphabetisch. Sobald zurückgeschickt ist, fällt die zweite
-Gruppe weg und die Zeile sortiert sich wieder ein, wo sie hingehört — aber **erst beim nächsten
-Öffnen**, sonst spränge sie unter dem Finger weg. Die Markierung steht in `ME.besties`, ist
-also die eigene: der andere erfährt davon nichts.
+**Drei Gruppen:** *Wartet auf dich* (wer einem einen geschickt hat), *Lieblinge* (mit Herz markiert),
+*Team* (man selbst zuerst, dann alphabetisch). Wer zurückgeschickt hat, bleibt bis zum nächsten
+Öffnen stehen, sonst spränge die Zeile unter dem Finger weg. Die Markierung steht in `ME.besties`,
+ist also die eigene: der andere erfährt davon nichts.
 
-**Der Bildrahmen trägt die Farbe der MOJI-Stufe** (`RAENGE[n].a`) — man erkennt am Bild, wie
-lange jemand schon dabei ist.
+**Wer wartet, dessen Bild schwebt.** `.tm.offen .tm-bild` läuft dieselbe `mkWippe` wie das Bild auf
+der Mitgliedschaftskarte, und nur dort ist der Knopf kräftig violett. In der übrigen Liste ist er
+blass, sonst schrien 23 Knöpfe zugleich.
 
-**Wer einem einen geschickt hat**, bekommt denselben violetten Ton wie die eigene Karte und die
-Zeile *Hat dir einen Bubble Tea geschickt* — bis 15. September 2026 stand dort nur *Hat dir
-einen geschickt*, einen was? Der ganze Satz ist zu lang für die schmale Spalte neben dem Namen
-(206 von 174 verfügbaren px) und steht darum in einer **eigenen Zeile unter dem Kopf**.
+**Beim Senden fliegt der Becher** vom Knopf zum Bild, dort springen ein paar Perlen auf und der Ring
+wächst (`teeFlug()`). Bei einer neuen Sorte sind es mehr, und MOJI hüpft. Geschickt wird nur mit dem
+Knopf: ein Becher, der bei jeder Berührung einen Tee abschickt, wäre eine Falle.
 
-**Und sein Bild schwebt.** `.tm.offen .tm-bild` läuft dieselbe `mkWippe` wie das Bild auf der
-Mitgliedschaftskarte: 3,4 s, `alternate`, fünf Pixel hoch und knapp drei Grad hin und her. Wer
-oben in der Liste auftaucht, weil er einem etwas geschickt hat, soll dort auch nicht stillstehen.
-
-**Der Becher lässt sich andrücken.** Er sitzt in einer eigenen Hülle (`.tm-becher`, ein Knopf)
-mit drei Funken darin — denselben vierzackigen Sternen wie auf der goldenen Mitgliedschaftskarte,
-aber in der Farbe des Getränks, das ihr gerade habt. Ein `pointerdown` lässt ihn wackeln
-(`teeWackel`, 0,62 s, Drehpunkt bei 88 % Höhe, damit er auf dem Boden kippt statt um die Mitte zu
-rotieren) und die Funken nacheinander aufblitzen (`teeFunke`, versetzt um 60 und 120 ms).
-**Geschickt wird damit nichts** — das bleibt beim Knopf daneben; ein Becher, der bei jeder
-Berührung einen Tee abschickt, wäre eine Falle. Die Funken liegen absolut in der Hülle und dürfen
-über ihren Rand hinausblitzen, ohne den Becher zu vergrößern.
-
-**Dasselbe gilt für die Getränkekunde** in den Details der Firmenkachel: auch dort ist jeder der
-zehn Becher ein Knopf, und **jeder funkelt in seiner eigenen Farbe** — die steckt ohnehin schon
-als `--tee` in der Kachel, die Funken greifen sie nur ab. Beide Orte teilen sich dieselben
-Regeln und **einen einzigen Horcher**, der an `#v-firma` hängt statt an einer der beiden Listen:
-`becherTipp()` sucht mit `closest('.tm-becher, .teek')`. Nachgemessen: Matcha Melt funkelt grün
-(`rgb(111,199,127)`), Ruby Royale rot (`rgb(232,53,61)`), und es glitzert immer nur der, den man
-gerade drückt.
-
-**Rechts oben das Level, darunter das Herz.** Das geteilte Level sitzt seit 15. September 2026
-in der oberen rechten Ecke, als **Pille in derselben Form wie auf der Mitgliedschaftskarte** —
-`LVL` und Zahl in einer Zeile, versal, gesperrt. Vorher war es eine eckige Box mit der Ziffer
-über dem Wörtchen: zwei Zeilen für zwei Zeichen. Die **Farben sind geblieben**: grau bei null,
-sonst die Farbe des Getränks, das ihr gerade habt.
-
-Das Herz hängt darunter, rechtsbündig mit der Pille und **mittig zwischen ihr und der Linie**
-über dem Getränk. Damit das ohne Rechnen stimmt, trägt `.tm-kopf` die rechte Spalte **absolut**
-und lässt sie 11 px über seine Unterkante hinausreichen — genau so weit liegt die Linie
-(`margin-top` von `.tm-tee`) darunter. Das Herz steckt in einem `flex:1`-Platz und ist damit von
-selbst zentriert, egal ob der Vermerk *Hat dir einen Bubble Tea geschickt* dazwischenliegt oder
-nicht. Nachgemessen: 24 px Luft oben wie unten mit Vermerk, 8 px oben wie unten ohne. Den Platz
-für die Spalte (74 px) reserviert `padding-right` — auf der **eigenen** Karte steht rechts
-nichts, dort ist es null.
+**Der Becher lässt sich andrücken**, in der aufgeklappten Zeile und auf der Getränkekarte. Ein
+`pointerdown` lässt ihn wackeln (`teeWackel`, Drehpunkt bei 88 % Höhe, damit er auf dem Boden kippt)
+und drei Funken in der Farbe des Getränks aufblitzen (`teeFunke`). Beide Orte teilen sich dieselben
+Regeln und denselben Horcher `becherTipp()`. Mit „Bewegung reduzieren" ruht das alles.
 
 **Das geteilte Level.** Jeder Bubble Tea ist ein Punkt im gemeinsamen Topf, beide zahlen ein,
 also höchstens zwei am Tag. Der erste bringt Stufe 1 (*Ube Pop*), danach je zehn eine weitere
@@ -3528,7 +3513,7 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 
 | Datei | Wofür |
 |---|---|
-| `tests/alle.js` | startet alle 17 Reihen und fasst zusammen. `node tests/alle.js` prüft `index.html`, mit einem Pfad als Argument eine andere Fassung |
+| `tests/alle.js` | startet alle 18 Reihen und fasst zusammen. `node tests/alle.js` prüft `index.html`, mit einem Pfad als Argument eine andere Fassung |
 | `tests/test-rhythmus.js` | Wochenrhythmus über Jahre mit 53 Kalenderwochen |
 | `tests/test-dienstzeiten.js` | Dienstzeiten mit Datum, `schedAlt` und `schedFuer()` |
 | `tests/test-erinnerung.js` | die einmalige Frage nach der Monats-Erinnerung |
@@ -3540,6 +3525,7 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 | `tests/test-menue.js` | Profilmenü, Wischgeste, Fassungswechsel |
 | `tests/test-kalender.js` | Kalender neu laden und das Osterei |
 | `tests/test-geraet.js` | was am Gerät bleibt: Abmelden, lokales Profil, feste Bibliotheken, Sicherheitsregel |
+| `tests/test-team.js` | Meine Firma: vorladen, auffrischen, Bubble Tea senden, ohne Netz, Abmelden |
 | `package.json`, `package-lock.json` | **nur für die Testreihen.** Die App braucht davon nichts. `jsdom` und `jspdf` sind auf feste Fassungen genagelt, damit ein `npm install` überall dasselbe holt |
 
 **Dokumentation**
@@ -3954,6 +3940,13 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **Meine Firma neu** (25. Dezember 2026): Das Team wird beim Start im Hintergrund geladen und steht
+  beim Öffnen sofort da. Eine Zeile je Person statt hoher Karten, drei Gruppen, ein Ring zählt bis
+  zur nächsten Sorte, der Becher fliegt beim Senden zum Bild, die zehn Sorten liegen auf einer
+  Getränkekarte. Einzelheiten unter *Meine Firma und das Team*. Dabei gefunden: Lud die App vom
+  Homebildschirm neu, während man nach unten gerollt war, malte Safari den oberen Teil nicht mehr;
+  `history.scrollRestoration = 'manual'` verhindert das. Kurze Meldungen brechen nicht mehr um.
+  2429 Prüfungen in 18 Reihen
 - **Exportseite neu** (25. Dezember 2026): Oben liegt das Blatt in klein mit Stunden, Anteilen und
   freien Tagen, darunter die Monate zu viert, darunter ein breiter Knopf. Das Blatt fliegt beim
   Antippen herein und wächst zum Unterschreiben auf, MOJI schaut dabei zu. Abgegebene Monate

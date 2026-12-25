@@ -866,21 +866,29 @@ window.__WEITER = function(){
   ok('Eine gueltige Wahl bleibt',
      normalize({ id:'pAv3', vorname:'Test', dob:'1990-01-01', avatar:42 }).avatar === 42);
 
-  /* Die Bubble Teas werden in den Details erklaert, nicht auf der Liste. */
+  /* Die Bubble Teas stehen auf der Getraenkekarte hinter der Pille, nicht
+     in den Angaben zur Firma. */
   malFirma();
-  ok('Alle zehn Getraenke stehen in den Details',
-     document.querySelectorAll('#fi-zeilen .teek').length === 10,
-     document.querySelectorAll('#fi-zeilen .teek').length);
+  ok('In den Angaben stehen keine Getraenke mehr', !document.querySelector('#fi-zeilen .teek'));
+  document.getElementById('fi-tee').click();
+  ok('Die Pille oeffnet die Getraenkekarte', document.getElementById('gsheet').classList.contains('on')
+     && document.body.classList.contains('locked'));
+  ok('Alle zehn Getraenke stehen darauf',
+     document.querySelectorAll('#gk-liste .teek').length === 10,
+     document.querySelectorAll('#gk-liste .teek').length);
+  ok('Was noch fehlt, wartet blass',
+     document.querySelectorAll('#gk-liste .teek.zu').length === 10 - teeGesamt().level,
+     document.querySelectorAll('#gk-liste .teek.zu').length + ' / ' + teeGesamt().level);
+  ok('In der Nachricht ist keines blass', teeGitterHtml().indexOf('teek zu') === -1);
   ok('Mit Namen und Schwelle',
-     document.querySelector('#fi-zeilen .teek b').textContent === 'Ube Pop'
-     && document.querySelectorAll('#fi-zeilen .teek u')[9].textContent === 'ab 91',
-     document.querySelectorAll('#fi-zeilen .teek u')[9].textContent);
+     document.querySelector('#gk-liste .teek b').textContent === 'Ube Pop'
+     && document.querySelectorAll('#gk-liste .teek u')[9].textContent === 'ab 91',
+     document.querySelectorAll('#gk-liste .teek u')[9].textContent);
   ok('Und einer Erklaerung davor',
-     document.querySelector('#fi-zeilen .fiz-tee b').textContent
-       .indexOf('Zehn Stufen zum Freischalten') === 0);
+     document.getElementById('gk-sub').textContent.indexOf('einmal am Tag') > 0);
   /* Auch hier laesst sich jeder Becher andruecken — und funkelt in
      seiner eigenen Farbe. */
-  var kunde = document.querySelectorAll('#fi-zeilen .teek');
+  var kunde = document.querySelectorAll('#gk-liste .teek');
   ok('Jedes Getraenk ist ein Knopf',
      [].every.call(kunde, function(k){ return k.tagName === 'BUTTON'; }));
   ok('Mit drei Funken darin',
@@ -892,6 +900,9 @@ window.__WEITER = function(){
   kunde[4].dispatchEvent(new window.MouseEvent('pointerdown', { bubbles:true }));
   ok('Ein Tipp laesst genau den einen glitzern',
      kunde[4].classList.contains('glitzer') && !kunde[3].classList.contains('glitzer'));
+  document.querySelector('#gsheet .btn').click();
+  ok('Und sie geht wieder zu', !document.getElementById('gsheet').classList.contains('on')
+     && !document.body.classList.contains('locked'));
   /* Der Hinweis zum Dienstgeber sass als eigener Kasten zwischen den
      Angaben und den Getraenken — dort trennte er, statt zu erklaeren. */
   ok('Kein eigener Kasten mehr',   document.querySelectorAll('#fi-zeilen .fihint').length === 0);
@@ -899,10 +910,10 @@ window.__WEITER = function(){
      document.querySelector('#fi-zeilen .fiz b small').textContent
        .indexOf('Fest eingestellt') === 0,
      document.querySelector('#fi-zeilen .fiz b small').textContent.slice(0, 40));
-  ok('Fuenf gleich schwere Zeilen',
+  ok('Vier gleich schwere Zeilen',
      [].slice.call(document.querySelectorAll('#fi-zeilen .fiz u'))
        .map(function(u){ return u.textContent; }).join('|')
-     === 'Arbeitsort|Dein Dienstplan|Dabei seit|Feiertage|Bubble Tea',
+     === 'Arbeitsort|Dein Dienstplan|Dabei seit|Feiertage',
      [].slice.call(document.querySelectorAll('#fi-zeilen .fiz u'))
        .map(function(u){ return u.textContent; }).join('|'));
   /* Kein Zurueck mehr: Meine Firma ist ein Ziel in der Leiste. */
@@ -968,9 +979,12 @@ window.__WEITER = function(){
   TEE_PAARE = {'u-a':{punkte:25,heuteSchon:false},'u-c':{punkte:0,heuteSchon:false}};
   malTeam();
   var karten = document.querySelectorAll('#fi-team .tm');
-  ok('Je Mitglied eine Karte',      karten.length === 3, karten.length);
-  ok('Ich stehe zuerst',            karten[0].classList.contains('ich'));
+  ok('Je Mitglied eine Zeile',      karten.length === 3, karten.length);
+  ok('Ich stehe am Kopf des Teams', karten[0].classList.contains('ich'));
   ok('Und ohne Sende-Knopf',        !karten[0].querySelector('[data-tee]'));
+  ok('Der Kopf zaehlt das Team',    document.getElementById('fi-sub').textContent === '3 im Team1 kürzlich da'
+     || document.getElementById('fi-sub').textContent === '3 im Team', document.getElementById('fi-sub').textContent);
+  ok('Und zeigt die anderen, nicht mich', document.querySelectorAll('#fi-leute img').length === 2);
   ok('Name mit Anfangsbuchstaben',  karten[1].querySelector('.tm-t b').textContent === 'Anna M.',
      karten[1].querySelector('.tm-t b').textContent);
   /* Der Name stand am 15.09.2026 unsichtbar auf der Karte: die Klasse
@@ -985,20 +999,19 @@ window.__WEITER = function(){
      && namFarbe !== '', namFarbe || '(leer)');
   ok('Filiale und MOJI-Stufe',      karten[1].querySelector('.wo').textContent === 'Linz · Stufe 7 Uhrwerk',
      karten[1].querySelector('.wo').textContent);
-  /* Seit 15.09.2026 eine Pille mit LVL und Zahl in einer Zeile, oben
-     rechts in der Ecke — vorher eine eckige Box mit der Ziffer ueber
-     dem Woertchen. */
-  ok('Das geteilte Level steht rechts',
-     karten[1].querySelector('.tm-lvl').textContent === 'Lvl 3',
+  /* Seit 25.12.2026 sitzt das Level als kleines Abzeichen am Bild, und der
+     Ring darum zaehlt bis zur naechsten Sorte. */
+  ok('Das geteilte Level haengt am Bild',
+     karten[1].querySelector('.tm-bild > .tm-lvl').textContent === '3'
+     && karten[1].querySelector('.tm-lvl img').getAttribute('src') === 'tee-3.webp',
      karten[1].querySelector('.tm-lvl').textContent);
-  ok('Und zwar in der Ecke des Kopfes',
-     karten[1].querySelector('.tm-rechts').parentNode.className === 'tm-kopf'
-     && karten[1].querySelector('.tm-rechts').firstChild.classList.contains('tm-lvl'),
-     karten[1].querySelector('.tm-rechts').parentNode.className);
-  ok('Das Herz sitzt darunter in seinem Platz',
-     !!karten[1].querySelector('.tm-rechts > .tm-herzplatz > .tm-herz'));
-  ok('Bei null bleibt die Pille grau', karten[2].querySelector('.tm-lvl').textContent === 'Lvl 0'
-     && !karten[2].querySelector('.tm-lvl').classList.contains('an'));
+  ok('Der Ring steht bei 4 von 10',
+     karten[1].querySelectorAll('.tm-ring path')[1].getAttribute('style').indexOf('stroke-dasharray:' + Math.round(teeRest(25).hat / teeRest(25).braucht * 100) + ' ') === 0,
+     karten[1].querySelectorAll('.tm-ring path')[1].getAttribute('style'));
+  ok('Das Herz wartet hinter dem Tipp auf den Namen',
+     !!karten[1].querySelector('.tm-mehr .tm-herz') && !karten[1].querySelector('.tm-z .tm-herz'));
+  ok('Bei null kein Abzeichen und ein leerer Ring', karten[2].querySelector('.tm-lvl').hidden
+     && karten[2].querySelectorAll('.tm-ring path')[1].getAttribute('style').indexOf('opacity:0') > 0);
   ok('Und der Becher ist blass',     !!karten[2].querySelector('.becher.leer'));
   ok('Der Becher passt zur Stufe',
      karten[1].querySelector('.becher').getAttribute('src') === 'tee-3.webp',
@@ -1011,6 +1024,17 @@ window.__WEITER = function(){
      a.querySelector('.tm-send').textContent.trim());
   /* Ein Fehler darf nicht wie eine leere Liste aussehen — genau das hat
      die falsche Leseregel verdeckt. */
+  /* Der Tipp auf den Namen klappt auf, noch einer wieder zu. */
+  var kn = a.querySelector('button.tm-kopf');
+  ok('Zugeklappt faengt es an', !a.classList.contains('auf') && kn.getAttribute('aria-expanded') === 'false');
+  kn.click();
+  ok('Ein Tipp auf den Namen klappt auf', a.classList.contains('auf') && kn.getAttribute('aria-expanded') === 'true');
+  malTeam(true);
+  ok('Beim Nachziehen bleibt es offen und dieselbe Zeile',
+     document.querySelectorAll('#fi-team .tm')[1] === a && a.classList.contains('auf'));
+  kn.click();
+  ok('Noch einer klappt zu', !a.classList.contains('auf'));
+  ok('Meine Zeile ist kein Knopf', document.querySelector('#fi-team .tm.ich .tm-kopf').tagName === 'DIV');
   /* ── Reihenfolge, Herz und offener Tee ── */
   ME.besties = ['u-c'];
   TEAM = [{user_id:'u-ich',vorname:'Marco',kuerzel:'R',avatar:5,filiale:'',stufe:10,zuletzt:vor(0)},
@@ -1023,20 +1047,21 @@ window.__WEITER = function(){
   TEAM.sort(teamReihung); malTeam();
   var reihe = [].slice.call(document.querySelectorAll('#fi-team .tm'))
     .map(function(c){ return c.querySelector('.tm-t b').textContent.replace(' · du',''); });
-  ok('Ich, dann der offene Tee, dann das Herz, dann der Rest',
-     reihe.join(',') === 'Marco R.,Bernd K.,Clara W.,Anna M.', reihe.join(','));
-  var bernd = document.querySelectorAll('#fi-team .tm')[1];
-  ok('Der offene Tee faerbt die Karte', bernd.classList.contains('offen'));
+  /* Seit 25.12.2026 stehe ich nicht mehr ueber allem, sondern am Kopf des
+     Teams: oben ist Platz fuer die, die warten. */
+  ok('Der offene Tee, dann das Herz, dann ich und der Rest',
+     reihe.join(',') === 'Bernd K.,Clara W.,Marco R.,Anna M.', reihe.join(','));
+  ok('In drei Gruppen mit Namen',
+     [].map.call(document.querySelectorAll('#fi-team .tg-h'), function(h){ return h.textContent; }).join('|')
+       === 'Wartet auf dich|Lieblinge|Team');
+  var bernd = document.querySelectorAll('#fi-team .tm')[0];
+  ok('Der offene Tee faerbt die Gruppe', bernd.classList.contains('offen') && !!bernd.closest('.tg.wartet'));
   ok('Und sagt es auch',                !!bernd.querySelector('.tm-neu'));
-  /* Vorher stand dort nur „Hat dir einen geschickt" — einen was? */
-  ok('Und zwar, was geschickt wurde',
-     bernd.querySelector('.tm-neu').textContent === 'Hat dir einen Bubble Tea geschickt',
+  /* Der Satz steht jetzt unter dem Namen und neben dem Knopf. */
+  ok('Und zwar unter dem Namen',
+     bernd.querySelector('.tm-neu').textContent === 'Hat dir einen geschickt'
+     && bernd.querySelector('.tm-neu').previousSibling.tagName === 'B',
      bernd.querySelector('.tm-neu').textContent);
-  /* Der Satz ist zu lang fuer die schmale Spalte neben dem Namen und
-     steht darum in einer eigenen Zeile unter dem Kopf. */
-  ok('Und steht unter der Zeile, nicht daneben',
-     bernd.querySelector('.tm-neu').previousSibling.className === 'tm-oben',
-     bernd.querySelector('.tm-neu').previousSibling.className);
   /* Der Becher ist ein Knopf: antippen laesst ihn wackeln und funkeln. */
   var bec = bernd.querySelector('.tm-becher');
   ok('Der Becher laesst sich antippen', !!bec && bec.tagName === 'BUTTON');
@@ -1045,7 +1070,7 @@ window.__WEITER = function(){
   bec.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles:true }));
   ok('Ein Tipp laesst ihn glitzern',    bec.classList.contains('glitzer'));
   ok('Das Herz ist bei der Bestie gesetzt',
-     document.querySelectorAll('#fi-team .tm')[2]
+     document.querySelectorAll('#fi-team .tm')[1]
        .querySelector('.tm-herz').getAttribute('aria-pressed') === 'true');
   ok('Beim Rest nicht',
      document.querySelectorAll('#fi-team .tm')[3]
@@ -1054,7 +1079,7 @@ window.__WEITER = function(){
      bernd.getAttribute('style').indexOf('--rang:' + RAENGE[3].a) > -1,
      bernd.getAttribute('style'));
   ok('Ich selbst habe kein Herz und kein Level',
-     !document.querySelectorAll('#fi-team .tm')[0].querySelector('.tm-rechts'));
+     !document.querySelector('#fi-team .tm.ich .tm-herz') && !document.querySelector('#fi-team .tm.ich .tm-lvl'));
   /* Antippen merkt es im Profil — und der andere erfaehrt nichts davon. */
   document.querySelectorAll('#fi-team .tm')[3].querySelector('.tm-herz')
     .dispatchEvent(new window.MouseEvent('click', { bubbles:true }));
@@ -1214,8 +1239,12 @@ setTimeout(() => {
    ['Der Nachzug prueft sich selbst', /Nachzug unvollstaendig/.test(policy)],
    /* Die Zeile aus dem Menue brachte margin:26px 20px mit und machte die
       Seite breiter als den Schirm. */
-   ['Die Firmenansicht laeuft nicht ueber', /#v-firma\{ overflow-x:hidden \}/.test(roh)
-    && /#v-firma \.fi-sek\{ margin-top:26px/.test(roh)],
+   ['Die Firmenansicht laeuft nicht ueber, MOJI darf aber herausschauen', /#v-firma\{ overflow-x:clip \}/.test(roh)],
+   ['Und sie hat die Kopfzeile wie Kalender und Export',
+    !/id === 'v-firma'/.test(roh.slice(roh.indexOf("classList.toggle('nobar'"), roh.indexOf("classList.toggle('nobar'") + 400))],
+   ['Alle Bewegungen der Seite ruhen, wenn jemand es ruhig mag',
+    /#v-firma\.frisch \.tm, #v-firma\.frisch \.tg-h, #v-firma\.frisch \.fk-leute > \*\{ animation:none \}/.test(roh)
+    && /\.fk-moji, \.tw::after, \.tm-bild\.klack/.test(roh)],
    ['Keine Menuezeile mehr fuer Meine Firma',
     !roh.includes('<button class="mi mi-firma" data-act="firma">')],
    ['Die Getraenkeleiste kann schmaler werden als ihr laengstes Wort',
@@ -1263,24 +1292,20 @@ setTimeout(() => {
     /\.tm-becher \.becher, \.teekb img\{ transform-origin:50% 88% \}/.test(roh)],
    ['Ein Weg fuer beide Orte',
     /\$\('#v-firma'\)\.addEventListener\('pointerdown', becherTipp\);/.test(roh)
+    && /\$\('#gsheet'\)\.addEventListener\('pointerdown', becherTipp\);/.test(roh)
     && /e\.target\.closest\('\.tm-becher, \.teek'\)/.test(roh)],
    ['Weniger Bewegung laesst beides weg',
     /prefers-reduced-motion:reduce\)\{[\s\S]{0,300}\.tm\.offen \.tm-bild\{ animation:none \}[\s\S]{0,240}\.teek\.glitzer \.teekb img, \.teek\.glitzer \.teekb i\{ animation:none \}/.test(roh)],
-   ['Der Vermerk bricht nicht um',
-    /\.tm-neu\{[\s\S]{0,260}white-space:nowrap/.test(roh)],
-   /* ─── 15.09.2026: Level als Pille oben rechts ──────────────────── */
-   ['Das Level ist eine Pille wie auf der Mitgliedschaftskarte',
-    /\.tm-lvl\{[\s\S]{0,240}border-radius:99px;[\s\S]{0,200}text-transform:uppercase/.test(roh)],
-   ['Die rechte Spalte haengt am Kopf',
-    /\.tm-kopf\{ position:relative; padding-right:74px \}/.test(roh)
-    && /\.tm-rechts\{ position:absolute; top:0; right:0; bottom:-11px;/.test(roh)],
-   ['Die eigene Karte gibt den Platz nicht her',
-    /\.tm\.ich \.tm-kopf\{ padding-right:0 \}/.test(roh)],
-   ['Und reicht bis zur Linie, damit das Herz mittig sitzt',
-    /\.tm-herzplatz\{ flex:1; display:flex; align-items:center \}/.test(roh)
-    && /\.tm-tee\{[\s\S]{0,160}margin-top:11px/.test(roh)],
-   ['Die Farben bleiben, wie sie waren',
-    /\.tm-lvl\.an\{ color:var\(--tee\); background:color-mix\(in srgb, var\(--tee\) 16%, transparent\)/.test(roh)],
+   /* ─── 25.12.2026: eine Zeile je Person ─────────────────────────── */
+   ['Das Level ist ein rundes Abzeichen am Bild',
+    /\.tm-lvl\{ position:absolute;[\s\S]{0,160}border-radius:99px/.test(roh)
+    && roh.includes('.tm-lvl[hidden]{ display:none }')],
+   ['Der Ring waechst, statt zu springen',
+    /\.tm-ring path \+ path\{[\s\S]{0,140}transition:stroke-dasharray/.test(roh)],
+   ['Zugeklapptes ist auch fuer Vorleser zu',
+    /\.tm-mehr\{ display:grid; grid-template-rows:0fr; visibility:hidden/.test(roh)],
+   ['Der Knopf hat eine fingerbreite Druckflaeche',
+    /\.tm-send::after\{ content:""; position:absolute; inset:-4px \}/.test(roh)],
    ['Bis 90 Tage wird gezaehlt', /if\(tage < 90\) return 'vor ' \+ tage \+ ' Tagen';/.test(roh)],
    /* ─── 15.09.2026: 117 Profilbilder ────────────────────────────── */
    ['Das Bildgitter faengt oben an, nicht in der Mitte',
@@ -1320,14 +1345,19 @@ setTimeout(() => {
     /* Zwei stecken in --oben selbst, die dritte entscheidet ueber die
        Seitenhoehe (naechste Regel) und ist kein Polster. */
     roh.split('env(safe-area-inset-top').length - 1 === 3
-    /* 18 seit dem neuen Weg: sechs Einzelseiten teilen sich eine Buehne. */
-    && roh.split('var(--oben)').length - 1 >= 18
+    /* 18 seit dem neuen Weg: sechs Einzelseiten teilen sich eine Buehne.
+       17, seit Meine Firma unter der gemeinsamen Kopfzeile steht. */
+    && roh.split('var(--oben)').length - 1 >= 17
     && roh.includes('.topbar{padding-top:var(--oben)}')],
    /* 25.12.2026: Bei alten Symbolen ist das Fenster nur so hoch wie die
       Seite lang ist. Auf kurzen Seiten stand die Leiste unten zu hoch und
       nach jedem Wechsel woanders. */
    ['Als App reicht die Seite ueber den ganzen Schirm, die Leiste sitzt am Rand',
     roh.includes('html.heim, html.heim body{min-height:max(100%, min(100vh, env(safe-area-inset-top, 0px) * 100))}')],
+   /* Sonst fehlt nach dem Uebernehmen einer neuen Version der obere Teil. */
+   ['Nach dem Neuladen beginnt die Seite oben',
+    roh.indexOf("history.scrollRestoration = 'manual'") > 0
+    && roh.indexOf("history.scrollRestoration = 'manual'") < roh.indexOf('<style>')],
    ['Das gilt nur vom Homebildschirm, und schon vor dem ersten Anstrich',
     roh.indexOf("document.documentElement.classList.add('heim')") > 0
     && roh.indexOf("document.documentElement.classList.add('heim')") < roh.indexOf('<style>')],

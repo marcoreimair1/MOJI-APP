@@ -69,7 +69,7 @@ try{
   const reste = () => Object.keys(localStorage).filter(k => (localStorage.getItem(k) || '').indexOf('krank') >= 0);
   const neuerKlient = () => supabase.createClient(CLOUD.url, CLOUD.key, { auth:{ persistSession:true, autoRefreshToken:false, detectSessionInUrl:false } });
 
-  teamGesehen = () => {}; teeOffenLaden = () => {}; pkRefresh = () => Promise.resolve();
+  teamGesehen = () => {}; teamVorladen = () => {}; pkRefresh = () => Promise.resolve();
   askPasskey = f => f(); askErinnerung = f => f(); appBetreten = () => {};
   CLOUD_ON = true;
 

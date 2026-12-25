@@ -215,7 +215,7 @@ try {
 /* ── 3 · Beim Anmelden ── */
 {
   /* Was afterLogin sonst noch anstößt, hier still. */
-  teamGesehen = () => {}; teeOffenLaden = () => {};
+  teamGesehen = () => {}; teamVorladen = () => {};
   pkRefresh = () => Promise.resolve();
   askPasskey = () => {}; appBetreten = () => {};
   const sitzung = { user:{ id: UID, email:'t@example.com' } };

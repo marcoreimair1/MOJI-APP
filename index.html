@@ -53,6 +53,13 @@ window.MOJI_GERAET = (function(){
 })();
 if(!MOJI_GERAET.darfRein()) MOJI_GERAET.zurWebsite();
 </script>
+<script>
+/* Nach einem Neuladen faengt die Seite oben an. Merkte sich Safari die
+   Stelle, malte es vom Homebildschirm aus die oberen 512 Pixel gar nicht
+   mehr, bis die App ganz geschlossen wurde (nachgestellt am 25.12.2026:
+   nach unten rollen, neue Version uebernehmen, Meine Firma oeffnen). */
+try{ history.scrollRestoration = 'manual'; }catch(e){}
+</script>
 <meta name="theme-color" content="#F4F1FA">
 <!-- Die Statusleiste bekommt ihre eigene Flaeche. Bis zum 26. September
      2026 stand hier black-translucent: die Seite lief unter die Leiste,
@@ -2644,53 +2651,61 @@ body.locked #tabbar{
 #dl-grab:hover .grip{background:var(--butter)}
 
 /* ─── Meine Firma ─────────────────────────────────────────────────
-   Eine Vorschaukachel zum Aufklappen, darunter das Team. Vorher stand
-   hier eine Seite mit Augenbraue, Fliesstext und fuenf gleich schweren
-   Zeilen — die Firma steht fest, die liest man einmal und nie wieder. */
-#v-firma{ padding-top:calc(var(--oben) + 6px) }
-/* Alles ueber #v-firma: .msek bringt aus dem Menue margin:26px 20px mit
-   und gewann als spaetere Regel — die Zeile stand damit 40 px breiter
-   als der Rest, und die Seite liess sich nach rechts ziehen. */
-#v-firma > .za-kopf, #v-firma .fi-h, #v-firma #fi-karte,
-#v-firma .fi-sek, #v-firma #fi-team{
-  max-width:430px; width:100%; margin-left:auto; margin-right:auto }
-#v-firma .fi-sek{ margin-top:26px; margin-bottom:10px }
-/* Und nichts darf seitlich hinausragen. */
-#v-firma{ overflow-x:hidden }
-.fi-h{ margin:14px auto 16px; font-size:clamp(26px,7.2vw,34px) }
-.fk{ border:1px solid var(--karte-rand); border-radius:22px; background:var(--karte);
-  box-shadow:var(--karte-schatten); overflow:hidden }
-.fk-kopf{ display:flex; align-items:center; gap:13px; width:100%; padding:15px 15px;
-  text-align:left }
-/* Die Wortmarke auf dem Marineblau, das sie mitbringt — nicht die ganze
-   Vorlage in ein weisses Quadrat gequetscht. Dort war der Schriftzug bei
-   52 px noch 24 px breit und nicht mehr zu lesen. Breit statt quadratisch:
-   die Marke ist nun einmal ein Rechteck. */
-.fk-logo{ flex:none; width:94px; height:52px; border-radius:13px; display:grid;
-  place-items:center; padding:7px 9px; background:#030B21;
-  border:1px solid rgba(255,255,255,.10); overflow:hidden }
-.fk-logo img{ width:100%; height:100%; object-fit:contain; display:block }
-.fk-t{ flex:1; min-width:0 }
-.fk-t b{ display:block; font-size:16px; font-weight:700; letter-spacing:-.01em }
-.fk-t small{ display:block; margin-top:2px; font-size:11.5px; color:var(--tx-3) }
-.fk-pfeil{ flex:none; width:16px; height:16px; color:var(--tx-3);
-  transition:transform .26s var(--ease) }
-.fk.auf .fk-pfeil{ transform:rotate(90deg) }
-.fk-de{ padding:0 15px 14px; animation:zaRein .34s var(--ease-out) both }
+   Neu am 25.12.2026. Vorher war jede Person eine hohe Karte mit Balken,
+   Pille, Herz und Knopf; bei 23 Leuten scrollte man vier Schirme weit.
+   Jetzt ist es eine Zeile je Person: Bild, Name, Senden. Euer Getraenk
+   liegt als Ring um das Bild, alles Weitere zeigt ein Tipp auf den Namen. */
+/* Nichts darf seitlich hinausragen. clip und nicht hidden: MOJI schaut
+   oben ueber die Karte, und hidden machte die Seite zum Rollfeld. */
+#v-firma{ overflow-x:clip }
+#v-firma > *{ max-width:430px; margin-left:auto; margin-right:auto }
+.fi-tee{ padding-left:11px }
+.fi-tee img{ width:auto; height:22px; display:block }
+
+/* Die Firma. Das Blau ist das der Wortmarke, so sitzt sie ohne Kasten
+   darauf. Innen gelten eigene Schriftfarben, in beiden Fassungen. */
+.fk{ position:relative; isolation:isolate; margin-top:19px }
+.fk-moji{ position:absolute; z-index:0; left:154px; top:-29px; width:66px;
+  animation:exSpaeht .6s .2s var(--feder) backwards }
+.fk-moji .mj{ width:100%; margin:0 }
+.fk-moji .mj-schatten{ opacity:0 }
+.fk-fl{ --tx:#fff; --tx-rgb:255,255,255; --tx-2:rgba(255,255,255,.8); --tx-3:rgba(255,255,255,.62); --line-2:rgba(255,255,255,.13);
+  position:relative; z-index:1; border-radius:24px; background:#040B22; color:var(--tx);
+  box-shadow:0 24px 30px -30px rgba(4,11,34,.85), inset 0 0 0 1px rgba(255,255,255,.09) }
+.fk-kopf{ display:grid; grid-template-columns:1fr auto; align-items:end; gap:20px 12px; width:100%;
+  padding:15px 16px 16px; text-align:left; -webkit-tap-highlight-color:transparent;
+  transition:scale .22s var(--ease-out) }
+.fk-kopf:active{ scale:.985 }
+.fk-kopf:focus-visible{ outline:2px solid var(--butter); outline-offset:2px; border-radius:24px }
+.fk-logo{ width:128px; margin-left:-5px }
+.fk-logo img{ width:100%; height:auto; display:block }
+.fk-pfeil{ align-self:start; justify-self:end; width:30px; height:30px; padding:7px; border-radius:50%;
+  background:rgba(255,255,255,.1); color:var(--tx-2); transition:transform .42s var(--ease-blatt) }
+.fk.auf .fk-pfeil{ transform:rotate(180deg) }
+.fk-t{ min-width:0 }
+.fk-t b{ display:block; font-family:var(--font-dis); font-size:20px; font-weight:500; line-height:1.1; letter-spacing:-.01em;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.fk-t small{ display:flex; align-items:center; gap:6px; min-height:18px; margin-top:5px; font-size:13px; line-height:18px; color:var(--tx-2); white-space:nowrap }
+.fk-t small i{ flex:none; width:7px; height:7px; margin-left:3px; border-radius:50%; background:linear-gradient(180deg,#B0F01B,#1BF7C4) }
+/* Wer zuletzt da war, vorn; der Rest steckt in der Zahl. */
+.fk-leute{ display:flex; height:36px }
+.fk-leute > *{ flex:none; width:36px; height:36px; margin-left:-11px; border-radius:50%; background:#fff;
+  box-shadow:0 0 0 2.5px #040B22; overflow:hidden }
+.fk-leute > :first-child{ margin-left:0 }
+.fk-leute img{ width:100%; height:100%; object-fit:cover; object-position:center 86%; display:block }
+.fk-leute b{ display:grid; place-items:center; background:#232B47; font-size:12px; font-weight:650; font-variant-numeric:tabular-nums }
+.fk-leute .tw{ background:#1B2340 }
+.fk-de{ padding:0 16px 12px; animation:zaRein .34s var(--ease-out) both }
 .fk-de[hidden]{ display:none }
 .fiz{ display:flex; gap:12px; padding:11px 0; border-top:1px solid var(--line-2) }
-.fiz u{ flex:none; width:96px; text-decoration:none; font-size:10.5px; letter-spacing:.11em;
-  text-transform:uppercase; color:var(--tx-3); padding-top:2px }
+.fiz u{ flex:none; width:104px; text-decoration:none; font-size:13px; line-height:1.35; color:var(--tx-3) }
 .fiz b{ flex:1; min-width:0; font-size:13.5px; font-weight:600; line-height:1.35 }
-.fiz b small{ display:block; margin-top:3px; font-size:11px; font-weight:400; line-height:1.45;
+.fiz b small{ display:block; margin-top:3px; font-size:12px; font-weight:400; line-height:1.45;
   color:var(--tx-3) }
-.fi-sek span{ color:var(--tx-3); font-weight:500 }
-/* Die zehn Getraenke als Leiste — man sieht auf einen Blick, was noch
-   kommt, ohne dass es die Firmendaten erschlaegt. */
-.fiz-tee u{ color:var(--butter) }
-/* minmax(0,1fr) und nicht 1fr: sonst darf die Spalte nicht unter die
-   Breite ihres laengsten Wortes — „Strawberry Kiss" schob die fuenfte
-   Spalte aus der Karte. */
+
+/* Die zehn Getraenke. minmax(0,1fr) und nicht 1fr: sonst darf die Spalte
+   nicht unter die Breite ihres laengsten Wortes — „Strawberry Kiss" schob
+   die fuenfte Spalte aus der Karte. */
 .teekunde{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; margin:10px 0 2px }
 .teek{ display:block; width:100%; text-align:center; padding:8px 2px 7px; border-radius:13px;
   background:color-mix(in srgb, var(--tee) 9%, transparent);
@@ -2699,102 +2714,127 @@ body.locked #tabbar{
 .teekb{ position:relative; display:block; width:60%; max-width:34px; margin:0 auto 4px }
 .teek img{ display:block; width:100%; height:auto }
 /* Zwei Zeilen statt Puenktchen: „Strawberry Kiss" abgeschnitten sagt
-   weniger als derselbe Name umgebrochen. */
+   weniger als derselbe Name umgebrochen. Ohne Silbentrennung: Safari
+   trennte die englischen Namen auf Deutsch, „Paradi-se". */
 .teek b{ display:block; font-size:8.5px; font-weight:650; line-height:1.18; color:var(--tx-2);
-  min-height:2.36em; hyphens:auto }
+  min-height:2.36em; hyphens:manual }
 .teek u{ display:block; margin-top:2px; text-decoration:none; font-size:8px; font-weight:700;
   letter-spacing:.06em; color:var(--tee) }
 @media(max-width:379px){ .teek b{ font-size:8px } }
+/* Auf der Getraenkekarte ist Platz, und was noch fehlt, wartet blass. */
+#gk-liste .teekunde{ gap:8px; margin:16px 0 18px }
+#gk-liste .teek{ padding:12px 2px 9px; border-radius:17px; border-color:transparent }
+#gk-liste .teekb{ max-width:36px; margin-bottom:7px }
+#gk-liste .teek b{ font-size:10px }
+@media(max-width:345px){ #gk-liste .teek b{ font-size:8.5px } }
+#gk-liste .teek u{ font-size:10px; letter-spacing:0; color:var(--tx-3) }
+#gk-liste .teek.zu{ background:rgba(var(--tx-rgb),.04) }
+#gk-liste .teek.zu img{ opacity:.38; filter:grayscale(.75) }
 
-/* ─── Eine Mitgliedskarte ─────────────────────────────────────────
-   Oben wer, unten was ihr euch zusammen aufgebaut habt.
-
+/* ─── Das Team ────────────────────────────────────────────────────
    Praefix tm- und nicht mk-: mk gehoert seit jeher der Mitarbeiterkarte
    im Menue, und die setzt color:var(--f-2), also fast Weiss. Weil ihre
    Regeln spaeter im Blatt stehen, gewannen sie — die Namen standen
-   unsichtbar auf der Karte, waehrend die graue Zeile darunter las. */
-.tm{ border:1px solid var(--karte-rand); border-radius:20px; background:var(--karte);
-  box-shadow:var(--karte-schatten); padding:12px 13px 11px; margin-bottom:10px }
-.tm.ich{ border-color:rgba(var(--marke-rgb),.28);
-  background:linear-gradient(170deg,rgba(var(--marke-rgb),.07),var(--karte) 62%) }
-.tm-oben{ display:flex; align-items:center; gap:12px }
-/* Der Rahmen traegt die Farbe der MOJI-Stufe — man erkennt am Bild,
-   wie lange jemand schon dabei ist. */
-.tm-bild{ flex:none; width:52px; height:52px; border-radius:17px; overflow:hidden;
-  background:#fff; border:2px solid var(--rang, var(--karte-rand));
-  box-shadow:0 0 0 3px color-mix(in srgb, var(--rang, transparent) 16%, transparent) }
-.tm-bild img{ width:100%; height:100%; object-fit:cover; object-position:center 86%; display:block }
+   unsichtbar auf der Karte. */
+.tg{ margin-top:22px }
+.tg-h{ display:block; margin:0 4px 9px; font-size:13px; font-weight:600; color:var(--tx-2) }
+.tg-k{ position:relative; padding:4px 0; border-radius:24px; background:var(--karte); border:1px solid var(--karte-rand);
+  box-shadow:var(--karte-schatten) }
+.tm{ position:relative; padding:0 13px 0 12px }
+.tm + .tm::before{ content:""; position:absolute; top:0; left:82px; right:14px; height:1px; background:var(--line-2); opacity:.7 }
+.tm-z{ display:flex; align-items:center; gap:10px }
+.tm-kopf{ flex:1; min-width:0; display:flex; align-items:center; gap:15px; padding:10px 0; text-align:left;
+  -webkit-tap-highlight-color:transparent; transition:scale .22s var(--ease-out) }
+button.tm-kopf:active{ scale:.975 }
+.tm-kopf:focus-visible{ outline:2px solid var(--butter); outline-offset:-2px; border-radius:16px }
+/* Der Ring zaehlt bis zur naechsten Sorte, in ihrer Farbe. */
+.tm-bild{ position:relative; flex:none; width:56px; height:56px }
+.tm-bild > img{ position:absolute; inset:5px; width:46px; height:46px; border-radius:15px;
+  object-fit:cover; object-position:center 86%; background:#fff }
+.tm-ring{ position:absolute; inset:0; width:100%; height:100%; fill:none; stroke-width:3 }
+.tm-ring path{ stroke:rgba(var(--tx-rgb),.09) }
+.tm-ring path + path{ stroke:var(--tee); stroke-linecap:round; stroke-dasharray:0 100;
+  transition:stroke-dasharray .9s .15s var(--ease-out), stroke .4s }
+.tm.ich .tm-ring path + path{ stroke:var(--rang) }
+/* Euer Getraenk mit eurem Level, wie ein Abzeichen in der Ecke. */
+.tm-lvl{ position:absolute; right:-7px; bottom:-3px; display:flex; align-items:center; gap:3px; height:20px; padding:0 6px 0 5px;
+  border-radius:99px; background:var(--siegel-ring); box-shadow:0 1px 5px rgba(25,11,36,.2);
+  font-size:11px; font-weight:750; line-height:1; color:var(--tx); font-variant-numeric:tabular-nums }
+.tm-lvl[hidden]{ display:none }
+.tm-lvl img{ width:auto; height:14px; display:block }
 .tm-t{ flex:1; min-width:0 }
-.tm-t b{ display:block; font-size:15px; font-weight:650; letter-spacing:-.01em }
-.tm-t .wo{ display:block; margin-top:2px; font-size:11.5px; color:var(--tx-3);
+.tm-t b{ display:block; font-size:15.5px; font-weight:650; letter-spacing:-.01em; color:var(--tx);
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.tm-t .seit{ display:flex; align-items:center; gap:5px; margin-top:4px; font-size:11px;
-  color:var(--tx-3) }
-.tm-t .seit i{ width:6px; height:6px; border-radius:50%; background:var(--tx-3); flex:none }
-.tm-t .seit.frisch i{ background:var(--c-eigen) }
-.tm-t .seit.heute i{ background:var(--c-urlaub) }
-/* ─── Rechte Spalte: Level oben, Herz darunter ───────────────────
-   Das Level sitzt in der oberen rechten Ecke, in derselben Form wie auf
-   der Mitgliedschaftskarte: eine Pille, LVL und Zahl in einer Zeile.
-   Vorher war es eine eckige Box mit der Ziffer ueber dem Woertchen —
-   zwei Zeilen fuer zwei Zeichen.
+.tm-t .seit, .tm-t .wo{ display:flex; align-items:center; gap:6px; margin-top:3px; font-size:12.5px; line-height:1.3; color:var(--tx-3);
+  overflow:hidden; white-space:nowrap }
+.tm-t .seit i{ flex:none; width:7px; height:7px; border-radius:50%; background:var(--c-urlaub) }
+.tm-t .seit.frisch i{ background:linear-gradient(180deg,#8FE01B,#1BD9A4) }
+.tm-t .seit:not(.frisch):not(.heute) i{ display:none }
+.tm-neu{ display:block; margin-top:3px; font-size:12.5px; line-height:1.3; color:var(--tx-2) }
 
-   Das Herz haengt darunter, rechtsbuendig und mittig zwischen Pille und
-   der Linie ueber dem Getraenk. Darum reicht die Spalte 11 px ueber den
-   Kopf hinaus: genau so weit liegt die Linie (margin-top von .tm-tee)
-   unter seiner Unterkante. */
-.tm-kopf{ position:relative; padding-right:74px }
-/* Auf der eigenen Karte steht rechts nichts — dann braucht der Name den
-   Platz auch nicht herzugeben. */
-.tm.ich .tm-kopf{ padding-right:0 }
-.tm-rechts{ position:absolute; top:0; right:0; bottom:-11px;
-  display:flex; flex-direction:column; align-items:flex-end }
-.tm-herzplatz{ flex:1; display:flex; align-items:center }
-.tm-lvl{ flex:none; padding:5px 11px; border-radius:99px; white-space:nowrap;
-  font-size:10px; font-weight:800; letter-spacing:.1em; line-height:1.25;
-  text-transform:uppercase; color:var(--tx-3);
-  background:rgba(var(--tx-rgb),.055); border:1px solid var(--line-2) }
-/* Das Herz markiert Lieblingsleute; die stehen weiter oben. */
-.tm-herz{ flex:none; width:32px; height:32px; border-radius:11px; display:grid; place-items:center;
-  color:var(--tx-3); background:rgba(var(--tx-rgb),.045); border:1px solid var(--line-2);
-  transition:.2s var(--ease) }
-.tm-herz svg{ width:16px; height:16px }
-.tm-herz:active{ transform:scale(.9) }
-.tm-herz[aria-pressed="true"]{ color:#F0509B; background:rgba(240,80,155,.12);
-  border-color:rgba(240,80,155,.34) }
-.tm-herz.klack{ animation:herzKlack .5s var(--ease-out) }
-@keyframes herzKlack{ 35%{ transform:scale(1.28) } 65%{ transform:scale(.94) } 100%{ transform:none } }
-/* Wer mir einen geschickt hat, den ich noch nicht zurueckgegeben habe:
-   derselbe violette Ton wie meine eigene Karte, und ganz oben. */
-.tm.offen{ border-color:rgba(var(--marke-rgb),.34);
-  background:linear-gradient(170deg,rgba(var(--marke-rgb),.10),var(--karte) 62%) }
-/* Eine eigene Zeile unter dem Kopf, nicht neben dem Namen: dort waere
-   der Satz in zwei Zeilen umgebrochen und die Pille haette ihre Form
-   verloren. */
-.tm-neu{ display:block; width:fit-content; max-width:100%; margin:9px 0 0; padding:4px 10px;
-  border-radius:99px; font-size:10px; font-weight:700; letter-spacing:.06em; white-space:nowrap;
-  overflow:hidden; text-overflow:ellipsis;
-  color:var(--on-primary); background:linear-gradient(120deg,var(--butter-2),var(--butter)) }
+/* Senden. In der Liste leise, bei denen, die warten, laut. */
+.tm-send{ position:relative; flex:none; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-width:80px; height:38px; padding:0 14px; border-radius:99px; font-size:13px; font-weight:650;
+  color:var(--butter); background:rgba(var(--marke-rgb),.1); -webkit-tap-highlight-color:transparent;
+  transition:scale .22s var(--ease-out), background .3s, color .3s }
+.tm-send::after{ content:""; position:absolute; inset:-4px }
+.tm-send svg{ width:15px; height:15px }
+.tm-send:active{ scale:.93 }
+.tm-send:focus-visible{ outline:2px solid var(--butter); outline-offset:2px }
+.tm.offen .tm-send:not(.aus){ color:var(--on-primary); background:linear-gradient(120deg,var(--butter-2),var(--butter));
+  box-shadow:0 10px 20px -12px var(--knopf-schatten) }
+.tm-send.aus{ color:var(--tx-3); background:none; padding:0 4px }
+.tm-send.laeuft{ color:transparent!important }
+.tm-send.laeuft svg{ opacity:0 }
+.tm-send.laeuft::before{ content:""; position:absolute; left:50%; top:50%; width:9px; height:9px; margin:-4.5px; border-radius:50%;
+  background:linear-gradient(180deg,#B0F01B,#62F58A 50%,#1BF7C4); animation:teeWarten .8s var(--ease) infinite alternate }
+@keyframes teeWarten{ from{ transform:translateX(-13px) } to{ transform:translateX(13px) } }
+
 /* Wer mir einen geschickt hat, steht ganz oben — und sein Bild schwebt
    dort, genau wie auf der Mitgliedschaftskarte (mkWippe). */
+.tg.wartet .tg-k{ border-color:rgba(var(--marke-rgb),.3);
+  background:linear-gradient(170deg,rgba(var(--marke-rgb),.11),rgba(var(--marke-rgb),.03)),var(--karte) }
 .tm.offen .tm-bild{ animation:mkWippe 3.4s ease-in-out infinite alternate }
-.tm-lvl.an{ color:var(--tee); background:color-mix(in srgb, var(--tee) 16%, transparent);
-  border-color:color-mix(in srgb, var(--tee) 40%, transparent) }
-.tm-tee{ display:flex; align-items:center; gap:10px; margin-top:11px; padding-top:10px;
-  border-top:1px solid var(--line-2) }
+.tm-bild.klack{ animation:tmKlack .6s var(--feder) }
+@keyframes tmKlack{ 0%{ transform:scale(.84) } 55%{ transform:scale(1.1) } 100%{ transform:none } }
+
+/* Der Tipp auf den Namen: euer Becher, wie weit ihr seid, das Herz. */
+.tm-mehr{ display:grid; grid-template-rows:0fr; visibility:hidden; opacity:0;
+  transition:grid-template-rows .42s var(--ease-blatt), opacity .24s, visibility 0s .42s }
+.tm.auf .tm-mehr{ grid-template-rows:1fr; visibility:visible; opacity:1; transition-delay:0s }
+.tm-mi{ min-height:0; overflow:hidden }
+.tm-tee{ display:flex; align-items:center; gap:14px; margin:2px 0 13px; padding:14px 12px 14px 17px; border-radius:18px;
+  background:color-mix(in srgb, var(--tee) 11%, transparent) }
+.tm-tee .txt{ flex:1; min-width:0 }
+.tm-tee .txt b{ display:block; font-size:14px; font-weight:650; color:var(--tx) }
+.tm-tee .txt small{ display:block; margin-top:3px; font-size:12px; line-height:1.4; color:var(--tx-2) }
+.tm-tee .txt .wo{ color:var(--tx-3) }
+.tm-balken{ display:block; height:5px; border-radius:99px; background:rgba(var(--tx-rgb),.09);
+  margin:8px 0 2px; overflow:hidden }
+.tm-balken i{ display:block; height:100%; border-radius:99px; background:var(--tee);
+  transition:width .9s .15s var(--ease-out) }
+/* Das Herz markiert Lieblingsleute; die stehen weiter oben. */
+.tm-herz{ flex:none; width:42px; height:42px; border-radius:50%; display:grid; place-items:center;
+  color:var(--tx-3); background:var(--kachel); box-shadow:var(--kachel-schatten); transition:scale .22s var(--ease-out), color .2s }
+.tm-herz svg{ width:19px; height:19px }
+.tm-herz:active{ scale:.88 }
+.tm-herz[aria-pressed="true"]{ color:#F0509B }
+.tm-herz.klack{ animation:herzKlack .5s var(--ease-out) }
+@keyframes herzKlack{ 35%{ transform:scale(1.28) } 65%{ transform:scale(.94) } 100%{ transform:none } }
+
 /* ─── Becher zum Andruecken ──────────────────────────────────────
-   Zwei Orte, dieselbe Bewegung: in der Mitgliedskarte der eine Becher,
-   den ihr euch aufgebaut habt, und in der Getraenkekunde alle zehn.
-   Andruecken laesst ihn wackeln und drei Funken aufblitzen — in der
-   Farbe des jeweiligen Getraenks, die als --tee an der Kachel haengt.
+   Zwei Orte, dieselbe Bewegung: beim Mitglied der eine Becher, den ihr
+   euch aufgebaut habt, und auf der Getraenkekarte alle zehn. Andruecken
+   laesst ihn wackeln und drei Funken aufblitzen — in der Farbe des
+   jeweiligen Getraenks, die als --tee an der Kachel haengt.
 
    Das schickt nichts ab: Schicken bleibt beim Knopf daneben. Ein
    Becher, der bei jeder Beruehrung einen Tee loesst, waere eine Falle.
 
    Die Funken liegen in einer eigenen Huelle um den Becher, damit sie
    ueber seinen Rand hinausblitzen koennen, ohne ihn zu vergroessern. */
-.tm-becher{ flex:none; position:relative; display:block; width:24px; line-height:0 }
-.tm-tee .becher{ flex:none; width:24px; height:auto; display:block }
+.tm-becher{ flex:none; position:relative; display:block; width:31px; line-height:0 }
+.tm-tee .becher{ flex:none; width:100%; height:auto; display:block }
 .tm-tee .becher.leer{ opacity:.3; filter:grayscale(1) }
 /* Drehpunkt am Fuss: um die Mitte gedreht saehe es aus wie ein
    Propeller, am Boden gekippt wie ein Becher, den jemand anstoesst. */
@@ -2829,34 +2869,53 @@ body.locked #tabbar{
   40%{ opacity:1; transform:scale(1.15) rotate(35deg) }
   100%{ opacity:0; transform:scale(.5) rotate(70deg) }
 }
-.tm-tee .txt{ flex:1; min-width:0 }
-.tm-tee .txt b{ display:block; font-size:12.5px; font-weight:650; color:var(--tx-2) }
-.tm-tee .txt small{ display:block; margin-top:3px; font-size:10.5px; color:var(--tx-3) }
-.tm-balken{ display:block; height:4px; border-radius:99px; background:rgba(var(--tx-rgb),.09);
-  margin-top:5px; overflow:hidden }
-.tm-balken i{ display:block; height:100%; border-radius:99px; background:var(--tee);
-  transition:width .5s var(--ease-out) }
-.tm-send{ flex:none; display:inline-flex; align-items:center; gap:6px; padding:9px 13px;
-  border-radius:13px; font-size:12px; font-weight:650; color:var(--on-primary);
-  background:linear-gradient(120deg,var(--butter-2),var(--butter));
-  box-shadow:0 8px 20px -10px var(--knopf-schatten); transition:transform .18s var(--ease) }
-.tm-send svg{ width:14px; height:14px }
-.tm-send:active{ transform:scale(.95) }
-.tm-send:disabled, .tm-send.aus{ background:rgba(var(--tx-rgb),.05); color:var(--tx-3);
-  box-shadow:none; border:1px solid var(--line-2) }
-/* Der Becher huepft, wenn er weggeschickt ist. */
-.tm-tee .becher.weg{ animation:teeWeg .7s var(--ease-out) }
-@keyframes teeWeg{
-  0%{ transform:none } 30%{ transform:translateY(-9px) rotate(-8deg) scale(1.1) }
-  60%{ transform:translateY(0) rotate(4deg) scale(.97) } 100%{ transform:none }
+/* Der verschickte Becher fliegt vom Knopf zum Bild. */
+.tee-flug{ position:fixed; z-index:80; left:0; top:0; width:24px; height:auto; margin:-21px 0 0 -12px; pointer-events:none; will-change:transform }
+
+/* ─── Kommt herein, und wartet ────────────────────────────────────
+   Beim Oeffnen steigen die Zeilen nacheinander auf. Ist die Liste
+   ausnahmsweise noch unterwegs, stehen graue Formen an ihrer Stelle und
+   ein Glanz wandert darueber: gleiche Hoehe, nichts springt. */
+#v-firma.frisch .tm, #v-firma.frisch .tg-h{ animation:fiRein .5s calc(var(--i,0) * 34ms) var(--ease-out) backwards }
+#v-firma.frisch .fk-leute > *{ animation:fiPlopp .5s calc(.12s + var(--i,0) * 45ms) var(--feder) backwards }
+@keyframes fiRein{ from{ opacity:0; transform:translateY(16px) } }
+@keyframes fiPlopp{ from{ opacity:0; transform:scale(.3) } }
+.tw{ position:relative; overflow:hidden; background:rgba(var(--tx-rgb),.07) }
+.tw::after{ content:""; position:absolute; inset:0; transform:translateX(-100%);
+  background:linear-gradient(100deg,transparent 20%,var(--tw-glanz,rgba(255,255,255,.75)) 50%,transparent 80%);
+  animation:twGlanz 1.5s calc(var(--i,0) * 90ms) var(--ease) infinite }
+:root[data-theme="dark"] .tw, .fk-fl .tw{ --tw-glanz:rgba(255,255,255,.13) }
+@media(prefers-color-scheme:dark){ :root:not([data-theme="light"]) .tw{ --tw-glanz:rgba(255,255,255,.13) } }
+@keyframes twGlanz{ 55%, 100%{ transform:translateX(100%) } }
+.tw-z{ display:flex; align-items:center; gap:15px; height:76px; padding:0 13px 0 12px }
+.tw-z > .tw:first-child{ flex:none; width:56px; height:56px; border-radius:20px }
+.tw-z span{ flex:1; display:grid; gap:8px }
+.tw-z span .tw{ width:var(--w); height:13px; border-radius:99px }
+.tw-z span .tw + .tw{ width:calc(var(--w) * .7); height:10px }
+.tw-z > .tw:last-child{ flex:none; width:80px; height:38px; border-radius:99px }
+
+.fileer{ text-align:center; color:var(--tx-2); font-size:14px; line-height:1.55; padding:34px 10px 10px }
+.fileer b{ display:block; margin-bottom:3px; font-size:16px; color:var(--tx) }
+.fileer .btn{ margin-top:16px }
+.fi-stand{ margin:14px 0 0; text-align:center; font-size:12.5px; color:var(--tx-3) }
+/* Schmale Handys: weniger Bilder, damit die Zahlen daneben Platz haben. */
+@media(max-width:385px){
+  .fk-leute > :nth-child(n+3):not(b){ display:none }
+  .tm-kopf{ gap:13px }
+  .tm-send{ min-width:72px; padding:0 11px }
 }
-.fileer{ text-align:center; color:var(--tx-3); font-size:13px; line-height:1.6; padding:26px 10px }
-.fileer b{ color:var(--tx-2) }
+@media(max-width:345px){
+  .fk-leute > :nth-child(n+2):not(b){ display:none }
+  .fk-t b{ font-size:18px }
+}
+@media(min-width:700px){ #v-firma > *{ max-width:560px } }
 @media(prefers-reduced-motion:reduce){
-  .mk-tee .becher.weg{ animation:none }
   .tm.offen .tm-bild{ animation:none }
   .tm-becher.glitzer .becher, .tm-becher.glitzer i,
   .teek.glitzer .teekb img, .teek.glitzer .teekb i{ animation:none }
+  .fk-moji, .tw::after, .tm-bild.klack, .tm-herz.klack, .tm-send.laeuft::before, .fk-de,
+  #v-firma.frisch .tm, #v-firma.frisch .tg-h, #v-firma.frisch .fk-leute > *{ animation:none }
+  .tm-mehr, .tm-ring path + path, .tm-balken i, .fk-pfeil{ transition:none }
 }
 
 /* ─── Tagesblatt ──────────────────────────────────────────────────────
@@ -4707,7 +4766,7 @@ body.halloflug .tabbar .avatar, body.halloflug #av-zaehler{opacity:0;transition:
   .exbrief p{margin-bottom:6px;font-size:12.5px;line-height:1.4}
   .exbr-kopf{padding-bottom:8px;margin-bottom:8px}
 }
-.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));translate:-50% 0;z-index:80;padding:14px 22px;border-radius:999px;
+.toast{position:fixed;left:50%;width:max-content;max-width:min(430px, calc(100% - 28px));bottom:calc(90px + env(safe-area-inset-bottom));translate:-50% 0;z-index:80;padding:14px 22px;border-radius:999px;
   background:rgba(var(--s-hoch),.98);border:1px solid var(--butter-dim);box-shadow:var(--shadow);font-size:13.5px;
   display:flex;align-items:center;gap:10px;opacity:0;pointer-events:none;transition:.34s var(--ease-out)}
 .toast.on{opacity:1;transform:translateY(-6px)}
@@ -6768,24 +6827,29 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
     </section>
 
     <!-- ─────────── MEINE FIRMA ───────────
-         Eine Vorschaukachel zum Aufklappen, darunter das Team. Vorher
-         stand hier eine Seite mit Augenbraue, Fliesstext und fuenf
-         Zeilen, die alle gleich schwer wogen. -->
+         Oben die Firma mit dem Team im Bild, darunter die Leute. Die
+         Liste liegt beim Oeffnen schon da, siehe teamVorladen(). -->
     <section class="view" id="v-firma">
-      <!-- Kein Zurueck mehr: Meine Firma ist ein Ziel in der Leiste
-           wie der Kalender, und Ziele haben kein Zurueck. -->
-      <h1 class="obh fi-h">Meine Firma</h1>
-
-      <div class="fk" id="fi-karte">
-        <button class="fk-kopf" id="fi-auf" aria-expanded="false">
-          <span class="fk-logo"><img src="firma-miller-wort.webp?v=1" alt="" aria-hidden="true"></span>
-          <span class="fk-t"><b id="fi-name">—</b><small id="fi-sub">—</small></span>
-          <svg class="fk-pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
-        <div class="fk-de" id="fi-zeilen" hidden></div>
+      <!-- Kein Zurueck: Meine Firma ist ein Ziel in der Leiste wie der
+           Kalender, und Ziele haben kein Zurueck. -->
+      <div class="exhead">
+        <h1 class="exh">Meine <i>Firma</i></h1>
+        <button class="exhbtn fi-tee" id="fi-tee" aria-label="Getränkekarte ansehen"><img id="fi-tee-b" src="tee-1.webp" alt=""><b id="fi-tee-n" hidden>0</b><span id="fi-tee-t">Bubble Tea</span></button>
       </div>
 
-      <div class="msek fi-sek">Team <span id="fi-anzahl"></span></div>
+      <div class="fk" id="fi-karte">
+        <span class="fk-moji" aria-hidden="true"><span class="mj" id="fi-mj"></span></span>
+        <div class="fk-fl">
+          <button class="fk-kopf" id="fi-auf" aria-expanded="false" aria-controls="fi-zeilen">
+            <span class="fk-logo"><img src="firma-miller-wort.webp?v=1" alt="" aria-hidden="true"></span>
+            <svg class="fk-pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
+            <span class="fk-t"><b id="fi-name">—</b><small id="fi-sub">—</small></span>
+            <span class="fk-leute" id="fi-leute" aria-hidden="true"></span>
+          </button>
+          <div class="fk-de" id="fi-zeilen" hidden></div>
+        </div>
+      </div>
+
       <div id="fi-team"></div>
     </section>
 
@@ -7235,6 +7299,20 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
   </div>
 </div>
 
+<!-- Die Getraenkekarte: alle zehn Bubble Teas, geoeffnet aus Meine Firma -->
+<div class="sheet" id="gsheet">
+  <div class="sheet-bd" data-close="gsheet"></div>
+  <div class="sheet-card" id="gcard">
+    <div class="sheet-grab" id="g-grab" aria-label="Zum Schließen nach unten schieben"><div class="grip"></div></div>
+    <h3>Getränkekarte</h3>
+    <p class="sd" id="gk-sub">—</p>
+    <div id="gk-liste"></div>
+    <div class="sheet-actions">
+      <button class="btn btn-g" data-close="gsheet">Schließen</button>
+    </div>
+  </div>
+</div>
+
 <!-- Alle Stufen -->
 <div class="sheet" id="rsheet">
   <div class="sheet-bd" data-close="rsheet"></div>
@@ -7629,7 +7707,7 @@ function toast(msg, bleib){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-25-2358';
+const APP_STAND = '2026-12-25-2359';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -9867,7 +9945,7 @@ function go(id){
      nirgends stehenbleiben: es liegt fest ueber allem. */
   document.body.classList.toggle('nobar',
     id === 'v-onboard' || id === 'v-zugang' || id === 'v-lokal' || id === 'v-pkask' || id === 'v-erinask' || id === 'v-wait' || id === 'v-hours'
-    || id === 'v-firma' || (id === 'v-login' && CLOUD_ON));
+    || (id === 'v-login' && CLOUD_ON));
   if(id !== 'v-login'){
     try{ blattAllesZu(); }catch(e){}
     try{ msStop(); }catch(e){}
@@ -12225,6 +12303,11 @@ function zuletztArt(iso){
 }
 
 let TEAM = null, TEE_PAARE = {}, TEAM_FEHLER = '', TEE_OFFEN = {};
+/* Fuer wen das Team geholt ist, wann, und ob gerade eine Abfrage laeuft.
+   TEE_NR zaehlt die eigenen Sendungen: eine Antwort, die davor losging,
+   weiss davon noch nichts und darf den neuen Stand nicht ueberschreiben. */
+let TEAM_VON = null, TEAM_STAND = 0, TEAM_LAUF = null, TEE_NR = 0;
+const TEAM_FRISCH = 20e3, TEAM_ALT = 5 * 60e3, TEAM_GEDULD = 12e3;
 /* Wer mir zuletzt einen geschickt hat, ohne dass ich zurueckgegeben
    habe. Am Datum je Richtung abzulesen: liegt seins nach meinem, ist
    der Ball bei mir. */
@@ -12239,23 +12322,39 @@ function teeOffenAus(zeilen){
   });
   return offen;
 }
-/* Beim Start einmal nachsehen, damit der Punkt am Profilbild stimmt,
-   ohne dass jemand die Firmenansicht aufmachen muss. */
-/* Laeuft beim Betreten der App. Geholt wird dieselbe Tabelle wie in
-   der Firmenansicht — nur eine Spalte mehr, dafuer steht die Plakette
-   am Profilbild sofort richtig. Vorher kam die Zahl erst, wenn man
-   einmal "Meine Firma" geoeffnet oder selbst einen Becher geschickt
-   hatte: bis dahin war TEE_PAARE leer. */
-async function teeOffenLaden(){
+/* Laeuft beim Betreten der App, noch hinter dem Vorspann: Team, Bubble
+   Teas und die Bilder dazu. Wer "Meine Firma" antippt, findet alles schon
+   vor. Bis 25.12.2026 begann das Laden erst mit dem Tipp, in drei
+   Schritten hintereinander, und die Bilder kamen danach. */
+async function teamVorladen(){
   if(!CLOUD_ON || !UID) return;
   try{
-    const r = await sb.from('tee').select('a,b,punkte,letzt_a,letzt_b');
-    if(r.error) throw r.error;
-    TEE_OFFEN = teeOffenAus(r.data);
-    teePaareAus(r.data);
+    await teamHolen();
     malZaehler();
     malTeeBadge();
-  }catch(e){ console.warn('[MOJI] offene Tees', e); }
+    teamBilder();
+  }catch(e){ console.warn('[MOJI] Team vorladen', e); }
+}
+/* Beim Abmelden: die Namen der anderen gehoeren nicht zum naechsten Profil.
+   Auf dem Geraet lagen sie nie, nur hier im Arbeitsspeicher. */
+function teamVergessen(){
+  TEAM = null; TEE_PAARE = {}; TEE_OFFEN = {}; TEAM_FEHLER = '';
+  TEAM_VON = null; TEAM_STAND = 0; TEAM_LAUF = null;
+  const l = $('#fi-team'); if(l) l.innerHTML = '';
+}
+/* Die Bilder der Leute in den Speicher legen, wenn gerade nichts los ist.
+   Die Verweise bleiben stehen, sonst raeumt der Browser sie wieder weg. */
+const _teamBilder = {};
+function teamBilder(){
+  const sparen = navigator.connection && navigator.connection.saveData;
+  if(!TEAM || sparen || typeof Image !== 'function') return;
+  const los = () => {
+    const namen = (TEAM || []).map(m => avDatei(m.avatar || 1));
+    Object.keys(TEE_PAARE).forEach(k => namen.push('tee-' + Math.max(1, teeLevel(TEE_PAARE[k].punkte)) + '.webp'));
+    namen.forEach(n => { if(!_teamBilder[n]){ const b = new Image(); b.decoding = 'async'; b.src = n; _teamBilder[n] = b; } });
+  };
+  if(typeof requestIdleCallback === 'function') requestIdleCallback(los, { timeout:2500 });
+  else setTimeout(los, 900);
 }
 function teeOffenAnzahl(){ return Object.keys(TEE_OFFEN).length; }
 /* Lieblingsleute. Die Markierung ist meine eigene, sie steht im Profil
@@ -12271,28 +12370,32 @@ function bestieUm(id){
   save();
 }
 /* Die eigene Zeile: nur das, was Kollegen voneinander sehen duerfen. */
+function ichZeile(){
+  return {
+    user_id: UID,
+    vorname: (ME.vorname || '').trim(),
+    kuerzel: ((ME.nachname || '').trim()[0] || '').toUpperCase(),
+    avatar:  avNummer(),
+    filiale: (ME.filiale || '').trim(),
+    stufe:   stufe(),
+    zuletzt: new Date().toISOString()
+  };
+}
 async function teamIchSchreiben(){
   if(!CLOUD_ON || !UID || !ME) return;
   try{
-    const r = await sb.from('mitglieder').upsert({
-      user_id: UID,
-      vorname: (ME.vorname || '').trim(),
-      kuerzel: ((ME.nachname || '').trim()[0] || '').toUpperCase(),
-      avatar:  avNummer(),
-      filiale: (ME.filiale || '').trim(),
-      stufe:   stufe(),
-      zuletzt: new Date().toISOString()
-    });
+    const r = await sb.from('mitglieder').upsert(ichZeile());
     if(r.error) throw r.error;
   }catch(e){
     console.warn('[MOJI] Mitgliedszeile', e);
-    TEAM_FEHLER = 'Deine Zeile liess sich nicht anlegen: ' + fehlerKurz(e);
+    TEAM_FEHLER = 'Deine Zeile ließ sich nicht anlegen: ' + fehlerKurz(e);
   }
 }
 /* Aus einem Supabase-Fehler wird ein Satz, den man weitergeben kann. */
 function fehlerKurz(e){
   if(!e) return 'unbekannt';
-  return String(e.message || e.msg || e.code || e).slice(0, 120);
+  const s = String(e.message || e.msg || e.code || e);
+  return /failed to fetch|load failed|networkerror|zu lange/i.test(s) ? 'Gerade kein Netz.' : s.slice(0, 120);
 }
 /* Nur den Zeitstempel — beim Start, damit „zuletzt online" stimmt. */
 async function teamGesehen(){
@@ -12321,28 +12424,46 @@ function teePaareAus(zeilen){
     };
   });
 }
+/* Beide Tabellen zugleich, nicht nacheinander: so dauert es einen Weg zum
+   Server statt zwei. */
 async function teamLaden(){
   if(!CLOUD_ON || !UID) return null;
-  const r = await sb.from('mitglieder')
-    .select('user_id,vorname,kuerzel,avatar,filiale,stufe,zuletzt');
+  const fuer = UID, nr = TEE_NR;
+  const [r, t] = await Promise.all([
+    sb.from('mitglieder').select('user_id,vorname,kuerzel,avatar,filiale,stufe,zuletzt'),
+    sb.from('tee').select('a,b,punkte,letzt_a,letzt_b')
+  ]);
   if(r.error) throw r.error;
-  const t = await sb.from('tee').select('a,b,punkte,letzt_a,letzt_b');
-  teePaareAus(t.error ? [] : t.data);
-  TEE_OFFEN = teeOffenAus(t.error ? [] : t.data);
+  if(fuer !== UID) return null;                     /* inzwischen abgemeldet */
+  if(t.error) console.warn('[MOJI] Tees', t.error);  /* dann gilt der alte Stand */
+  else if(nr === TEE_NR){ teePaareAus(t.data); TEE_OFFEN = teeOffenAus(t.data); }
   TEAM = (r.data || []).sort(teamReihung);
+  TEAM_VON = fuer; TEAM_STAND = Date.now();
   return TEAM;
 }
+/* Nie zwei Abfragen zugleich: wer waehrend des Vorladens hereinkommt,
+   wartet auf dieselbe. Und nie ewig. */
+function teamHolen(){
+  if(TEAM_LAUF && TEAM_LAUF.fuer === UID) return TEAM_LAUF.p;
+  let uhr;
+  const lauf = { fuer:UID };
+  lauf.p = Promise.race([ teamLaden(),
+      new Promise((_, nein) => { uhr = setTimeout(() => nein(new Error('zu lange')), TEAM_GEDULD); }) ])
+    .finally(() => { clearTimeout(uhr); if(TEAM_LAUF === lauf) TEAM_LAUF = null; });
+  TEAM_LAUF = lauf;
+  return lauf.p;
+}
 /* Die Reihenfolge der Liste, von oben:
-     1 ich selbst — die eigene Zeile ist der Massstab fuer alles darunter
-     2 wer mir einen geschickt hat und auf Antwort wartet
-     3 markierte Lieblingsleute
-     4 alle uebrigen, alphabetisch
-   Sobald zurueckgeschickt ist, faellt 2 weg und die Zeile sortiert sich
-   wieder ein, wo sie hingehoert. */
+     0 wer mir einen geschickt hat und auf Antwort wartet
+     1 markierte Lieblingsleute
+     2 ich selbst, am Kopf des uebrigen Teams
+     3 alle uebrigen, alphabetisch
+   Sobald zurueckgeschickt ist, sortiert sich die Zeile wieder ein, wo sie
+   hingehoert — aber erst beim naechsten Oeffnen. */
 function teamRang(m){
-  if(m.user_id === UID) return 0;
-  if(TEE_OFFEN[m.user_id]) return 1;
-  if(istBestie(m.user_id)) return 2;
+  if(m.user_id === UID) return 2;
+  if(TEE_OFFEN[m.user_id]) return 0;
+  if(istBestie(m.user_id)) return 1;
   return 3;
 }
 function teamReihung(x, y){
@@ -12354,122 +12475,176 @@ function mitgliedName(m){
   const v = (m.vorname || '').trim() || 'Jemand';
   return v + (m.kuerzel ? ' ' + m.kuerzel + '.' : '');
 }
-function malTeam(){
+/* Was die Seite sich merkt: die Gruppen, wer aufgeklappt ist und ob schon
+   jemand hingegriffen hat. */
+const FI = { gruppen:null, ordnung:'', auf:new Set(), beruehrt:false, uhr:0 };
+const TG_NAME = { wartet:'Wartet auf dich', lieb:'Lieblinge', team:'Team' };
+function teamGruppen(){
+  const g = { wartet:[], lieb:[], team:[] };
+  TEAM.slice().sort(teamReihung).forEach(m => g[['wartet', 'lieb', 'team', 'team'][teamRang(m)]].push(m.user_id));
+  return Object.keys(g).filter(k => g[k].length).map(k => ({ art:k, ids:g[k] }));
+}
+/* halten: die Reihenfolge bleibt, wie sie ist. Unter dem Finger darf keine
+   Zeile wegspringen. */
+function malTeam(halten){
   const host = $('#fi-team'); if(!host) return;
-  if(TEAM === null){
-    host.innerHTML = '<p class="fileer">Team wird geladen …</p>';
-    $('#fi-anzahl').textContent = '';
-    return;
-  }
+  malFirmaKopf();
   /* Ein Fehler darf nicht wie eine leere Liste aussehen. Genau das hat
      am 15.09.2026 eine falsche Leseregel verdeckt: „Noch niemand sonst
      da" stand da, waehrend die Datenbank in Wahrheit abgelehnt hat. */
-  if(TEAM_FEHLER){
-    host.innerHTML = '<p class="fileer"><b>Das Team liess sich nicht laden.</b><br>'
-      + esc(TEAM_FEHLER) + '</p>';
-    $('#fi-anzahl').textContent = '';
+  if(TEAM_FEHLER && !(TEAM && TEAM.length)){
+    host.innerHTML = '<div class="fileer" role="status"><b>Das Team ließ sich nicht laden</b>'
+      + esc(TEAM_FEHLER) + '<br><button class="btn btn-g btn-sm" data-nochmal>Nochmal versuchen</button></div>';
     return;
   }
+  if(TEAM === null){ host.innerHTML = teamWartet(); return; }
   if(!TEAM.length){
-    host.innerHTML = '<p class="fileer">Noch niemand sonst da.<br>'
-      + 'Sobald Kolleginnen und Kollegen MOJI benutzen, stehen sie hier.</p>';
-    $('#fi-anzahl').textContent = '';
+    host.innerHTML = '<div class="fileer"><b>Noch niemand sonst da</b>'
+      + 'Sobald dein Team MOJI benutzt, steht es hier.</div>';
     return;
   }
-  $('#fi-anzahl').textContent = TEAM.length + (TEAM.length === 1 ? ' Mitglied' : ' Mitglieder');
-  host.innerHTML = TEAM.map(m => {
-    const ich = m.user_id === UID;
-    const paar = TEE_PAARE[m.user_id] || { punkte:0, heuteSchon:false };
-    const lvl = teeLevel(paar.punkte);
-    const tee = lvl > 0 ? TEE[lvl - 1] : TEE[0];
-    const rest = teeRest(paar.punkte);
-    const art = zuletztArt(m.zuletzt);
-    /* Ohne das Wort „Filiale": neben einem Ortsnamen sagt es nichts, und
-       auf einem 375er Schirm schnitt es den Rangnamen ab. */
-    const wo = [m.filiale ? esc(m.filiale) : '', 'Stufe ' + (m.stufe || 1)
-                + ' ' + esc((RAENGE[(m.stufe || 1) - 1] || RAENGE[0]).n)]
-               .filter(Boolean).join(' · ');
-    let unten;
-    if(ich){
-      unten = '';
-    } else if(lvl === 0){
-      unten = '<div class="tm-tee">'
-        + becherHtml(1, ' leer')
-        + '<span class="txt"><b style="color:var(--tx-3)">Noch kein Bubble Tea</b>'
-        + '<small>' + (paar.wartet && !paar.heuteSchon
-            ? esc((m.vorname || '').trim() || 'Sie') + ' ist am Zug'
-            : 'Der erste bringt euch sofort auf Level 1') + '</small></span>'
-        + teeKnopf(m, paar) + '</div>';
-    } else {
-      /* Solange der Gegenzug aussteht, steht das anstelle des
-         Fortschritts: es ist die Auskunft, die man in dem Moment
-         braucht. */
-      const wartetxt = paar.wartet && !paar.heuteSchon
-        ? esc((m.vorname || '').trim() || 'Sie') + ' ist am Zug — dann geht wieder einer'
-        : null;
-      unten = '<div class="tm-tee">'
-        + becherHtml(lvl, '')
-        + '<span class="txt"><b>' + esc(tee.n) + '</b>'
-        + '<small>' + (wartetxt ? wartetxt : (rest
-            ? rest.hat + ' von ' + rest.braucht + ' bis ' + esc(rest.name)
-            : 'Die höchste Stufe — mehr geht nicht.')) + '</small>'
-        + (rest ? '<span class="tm-balken"><i style="width:'
-            + Math.round(rest.hat / rest.braucht * 100) + '%"></i></span>' : '')
-        + '</span>' + teeKnopf(m, paar) + '</div>';
-    }
-    const offen = !ich && !!TEE_OFFEN[m.user_id];
-    const rang = RAENGE[(m.stufe || 1) - 1] || RAENGE[0];
-    const herz = istBestie(m.user_id);
-    return '<article class="tm' + (ich ? ' ich' : '') + (offen ? ' offen' : '')
-      + '" data-mit="' + esc(m.user_id) + '"'
-      + ' style="--tee:' + tee.f + ';--rang:' + rang.a + '">'
-      /* Der Kopf traegt die rechte Spalte, und zwar absolut: nur so
-         steht das Level in der Ecke und das Herz mittig zwischen ihm
-         und der Linie darunter — egal, ob der Vermerk dazwischen liegt
-         oder nicht. */
-      + '<div class="tm-kopf">'
-      +   '<div class="tm-oben">'
-      +     '<span class="tm-bild"><img src="' + avDatei(m.avatar || 1) + '" alt="" loading="lazy"></span>'
-      +     '<span class="tm-t"><b>' + esc(mitgliedName(m)) + (ich ? ' · du' : '') + '</b>'
-      +       '<span class="wo">' + wo + '</span>'
-      +       (ich ? '' : '<span class="seit ' + art + '"><i></i>' + esc(zuletztText(m.zuletzt)) + '</span>')
-      +     '</span>'
-      +   '</div>'
-      /* Der Vermerk steht unter der Zeile und nicht neben dem Namen:
-         „Hat dir einen Bubble Tea geschickt" ist zu lang fuer die
-         schmale Spalte und braeche dort in zwei Zeilen um. */
-      +   (offen ? '<span class="tm-neu">Hat dir einen Bubble Tea geschickt</span>' : '')
-      +   (ich ? '' : '<span class="tm-rechts">'
-      +     '<span class="tm-lvl' + (lvl ? ' an' : '') + '">Lvl ' + lvl + '</span>'
-      +     '<span class="tm-herzplatz">'
-      +     '<button class="tm-herz" data-herz="' + esc(m.user_id) + '"'
-      +       ' aria-pressed="' + (herz ? 'true' : 'false') + '"'
-      +       ' aria-label="' + (herz ? 'Markierung aufheben' : 'Als Liebling markieren') + '">'
-      +       '<svg viewBox="0 0 24 24" fill="' + (herz ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4 4.6 13a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 0 1 19.4 13z"/></svg>'
-      +     '</button></span></span>')
-      + '</div>'
-      + unten + '</article>';
-  }).join('');
+  const wer = {}; TEAM.forEach(m => { wer[m.user_id] = m; });
+  const alt = FI.gruppen ? [].concat(...FI.gruppen.map(g => g.ids)) : [];
+  if(!(halten && alt.length === TEAM.length && alt.every(id => wer[id]))) FI.gruppen = teamGruppen();
+  /* Steht die Liste in dieser Ordnung schon da, wird sie nur nachgezogen:
+     kein Flackern, und was offen ist, bleibt offen. */
+  const ordnung = FI.gruppen.map(g => g.art + ':' + g.ids.join(',')).join('|'), zeilen = $$('.tm', host);
+  if(zeilen.length && FI.ordnung === ordnung){
+    zeilen.forEach(z => tmNachziehen(z, wer[z.dataset.mit]));
+  } else {
+    /* Neu geordnet wird ohne zweiten Auftritt. */
+    if(zeilen.length) $('#v-firma').classList.remove('frisch');
+    FI.ordnung = ordnung;
+    let i = 0;
+    host.innerHTML = FI.gruppen.map(g => '<div class="tg ' + g.art + '"><h2 class="tg-h" style="--i:' + Math.min(i, 11) + '">' + TG_NAME[g.art] + '</h2><div class="tg-k">'
+      + g.ids.map(id => tmZeile(wer[id], Math.min(i++, 11))).join('') + '</div></div>').join('')
+      + '<p class="fi-stand" role="status" hidden></p>';
+    $$('.tm', host).forEach(z => tmNachziehen(z, wer[z.dataset.mit], true));
+  }
+  /* Die Liste steht, aber das Auffrischen ist gescheitert: das sagt eine
+     leise Zeile am Ende, nicht eine leere Seite. */
+  const st = $('.fi-stand', host);
+  if(st){ st.hidden = !TEAM_FEHLER; st.textContent = TEAM_FEHLER; }
 }
-/* Was es mit den Bubble Teas auf sich hat — in den Details der
-   Firmenkachel, nicht auf der Liste: wer sie schon kennt, soll nicht
-   jedes Mal daran vorbeilesen. */
-function teeKundeHtml(){
-  return '<div class="fiz fiz-tee"><u>Bubble Tea</u><b>Zehn Stufen zum Freischalten'
-    + '<small>Schick jemandem einen Tee, dann seid ihr auf Stufe 1. Jeder Tee ist ein Punkt '
-    + 'im gemeinsamen Topf — ihr zahlt beide ein, also höchstens zwei am Tag. Ab dann braucht '
-    + 'jede weitere Stufe zehn Getränke.</small></b></div>'
-    + teeGitterHtml();
+/* Graue Formen in der Hoehe der echten Zeilen. */
+function teamWartet(){
+  const b = [58, 44, 66, 50, 38, 60, 48];
+  return '<div class="tg" role="status" aria-label="Dein Team wird geladen"><h2 class="tg-h">Team</h2><div class="tg-k">'
+    + b.map((w, i) => '<div class="tw-z" style="--w:' + w + '%;--i:' + i + '"><i class="tw"></i><span><i class="tw"></i><i class="tw"></i></span><i class="tw"></i></div>').join('')
+    + '</div></div>';
 }
-/* Alle zehn Becher als Gitter. Steht in den Details der Firmenkachel und
+/* Alles, was sich an einer Zeile aendern kann, an einer Stelle gerechnet. */
+function tmTeile(m){
+  const ich = m.user_id === UID;
+  const paar = TEE_PAARE[m.user_id] || { punkte:0, heuteSchon:false };
+  const lvl = teeLevel(paar.punkte), tee = TEE[Math.max(1, lvl) - 1], rest = teeRest(paar.punkte);
+  const rang = RAENGE[(m.stufe || 1) - 1] || RAENGE[0];
+  const offen = !ich && !!TEE_OFFEN[m.user_id];
+  const name = (m.vorname || '').trim() || 'Die andere Seite';
+  /* Ohne das Wort „Filiale": neben einem Ortsnamen sagt es nichts. */
+  const wo = '<span class="wo">' + [m.filiale ? esc(m.filiale) : '', 'Stufe ' + (m.stufe || 1) + ' ' + esc(rang.n)].filter(Boolean).join(' · ') + '</span>';
+  /* Solange der Gegenzug aussteht, steht das anstelle des Fortschritts:
+     es ist die Auskunft, die man in dem Moment braucht. */
+  const stand = paar.wartet && !paar.heuteSchon ? esc(name) + ' ist am Zug'
+    : lvl === 0 ? 'Der erste bringt euch auf Level 1'
+    : rest ? rest.hat + ' von ' + rest.braucht + ' bis ' + esc(rest.name) : 'Die höchste Sorte';
+  return {
+    ich, offen, anteil:ich ? 100 : lvl === 0 ? 0 : rest ? Math.round(rest.hat / rest.braucht * 100) : 100,
+    stil:'--tee:' + tee.f + ';--rang:' + rang.a,
+    lvl:lvl ? '<img src="tee-' + lvl + '.webp" alt="">' + lvl : '',
+    text:'<b>' + esc(mitgliedName(m)) + (ich ? ' · du' : '') + '</b>'
+      + (ich ? wo : offen ? '<span class="tm-neu">Hat dir einen geschickt</span>'
+        : '<span class="seit ' + zuletztArt(m.zuletzt) + '"><i></i>' + esc(zuletztText(m.zuletzt)) + '</span>'),
+    knopf:ich ? '' : teeKnopf(m, paar),
+    mehr:ich ? '' : becherHtml(Math.max(1, lvl), lvl ? '' : ' leer')
+      + '<span class="txt"><b>' + (lvl ? esc(tee.n) + ' · Level ' + lvl : 'Noch kein Bubble Tea') + '</b><small>' + stand + '</small>'
+      + (lvl && rest ? '<span class="tm-balken"><i style="width:' + Math.round(rest.hat / rest.braucht * 100) + '%"></i></span>' : '')
+      + '<small>' + wo + '</small></span>' + herzHtml(m.user_id)
+  };
+}
+function herzHtml(id){
+  const an = istBestie(id);
+  return '<button class="tm-herz" data-herz="' + esc(id) + '" aria-pressed="' + an + '"'
+    + ' aria-label="' + (an ? 'Markierung aufheben' : 'Als Liebling markieren') + '">'
+    + '<svg viewBox="0 0 24 24" fill="' + (an ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.4 4.6 13a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 0 1 19.4 13z"/></svg></button>';
+}
+const TM_RING = 'M30 2H38A20 20 0 0 1 58 22V38A20 20 0 0 1 38 58H22A20 20 0 0 1 2 38V22A20 20 0 0 1 22 2Z';
+function tmZeile(m, i){
+  const x = tmTeile(m), auf = !x.ich && FI.auf.has(m.user_id), k = x.ich ? 'div' : 'button';
+  return '<article class="tm' + (x.ich ? ' ich' : '') + (x.offen ? ' offen' : '') + (auf ? ' auf' : '') + '"'
+    + ' data-mit="' + esc(m.user_id) + '" style="' + x.stil + ';--i:' + i + '"><div class="tm-z">'
+    + '<' + k + ' class="tm-kopf"' + (x.ich ? '' : ' aria-expanded="' + auf + '"') + '>'
+    +   '<span class="tm-bild"><svg class="tm-ring" viewBox="0 0 60 60" aria-hidden="true"><path d="' + TM_RING + '"/><path d="' + TM_RING + '" pathLength="100" style="' + tmStrich(x.anteil) + '"/></svg>'
+    +   '<img src="' + avDatei(m.avatar || 1) + '" alt="">'
+    +   (x.ich ? '' : '<span class="tm-lvl"' + (x.lvl ? '' : ' hidden') + '>' + x.lvl + '</span>') + '</span>'
+    +   '<span class="tm-t">' + x.text + '</span></' + k + '>'
+    + '<span class="tm-k">' + x.knopf + '</span></div>'
+    + (x.ich ? '' : '<div class="tm-mehr"><div class="tm-mi"><div class="tm-tee">' + x.mehr + '</div></div></div>')
+    + '</article>';
+}
+/* Ein runder Strich der Laenge null zeichnete sonst einen Punkt. */
+function tmStrich(n){ return 'stroke-dasharray:' + n + ' 100;opacity:' + (n ? 1 : 0); }
+/* Eine stehende Zeile auf den neuen Stand bringen. Der Ring bleibt dasselbe
+   Element, darum waechst er, statt zu springen. */
+/* merken: die Zeile ist frisch gezeichnet, nur festhalten, was darin steht.
+   Sonst wuerde beim ersten Auffrischen auch Unveraendertes ersetzt, und ein
+   Tipp auf Senden im selben Augenblick ginge verloren. */
+function tmNachziehen(z, m, merken){
+  const x = tmTeile(m), i = z.style.getPropertyValue('--i');
+  const setz = (wo, h) => { const e = $(wo, z); if(e && e._h !== h){ e._h = h; if(!merken) e.innerHTML = h; } };
+  z.setAttribute('style', x.stil + ';--i:' + i);
+  z.classList.toggle('offen', x.offen);
+  setz('.tm-t', x.text); setz('.tm-k', x.knopf); setz('.tm-tee', x.mehr);
+  const ring = $$('.tm-ring path', z)[1], l = $('.tm-lvl', z), b = $('.tm-bild > img', z), s = avDatei(m.avatar || 1);
+  if(ring) ring.setAttribute('style', tmStrich(x.anteil));
+  if(l){ setz('.tm-lvl', x.lvl); l.hidden = !x.lvl; }
+  if(b && b.getAttribute('src') !== s) b.src = s;
+}
+/* Die Firmenkarte: wie viele wir sind, wer in der letzten Stunde da war. */
+function malFirmaKopf(){
+  if(!$('#fi-sub')) return;
+  const da = TEAM && TEAM.length ? TEAM : null, andere = (da || []).filter(m => m.user_id !== UID);
+  const jetzt = andere.filter(m => zuletztArt(m.zuletzt) === 'frisch').length;
+  $('#fi-sub').innerHTML = da ? da.length + ' im Team' + (jetzt ? '<i></i>' + jetzt + ' kürzlich da' : '') : 'Dein Dienstgeber';
+  const vorn = andere.slice().sort((a, b) => String(b.zuletzt || '').localeCompare(String(a.zuletzt || ''))).slice(0, 4);
+  const mehr = andere.length - vorn.length;
+  const h = da ? vorn.map((m, i) => '<span style="--i:' + i + '"><img src="' + avDatei(m.avatar || 1) + '" alt=""></span>').join('')
+        + (mehr > 0 ? '<b style="--i:4">+' + mehr + '</b>' : '')
+    : TEAM_FEHLER ? '' : [0, 1, 2, 3].map(i => '<i class="tw" style="--i:' + i + '"></i>').join('');
+  const l = $('#fi-leute'); if(l._h !== h){ l._h = h; l.innerHTML = h; }
+  /* Die Pille oben: alle Bubble Teas zwischen mir und den anderen. */
+  let g = teeGesamt();
+  if(!g.summe && ME && ME.teeSum > 0) g = { summe:ME.teeSum, level:ME.teeLvl || 1 };
+  $('#fi-tee-n').hidden = !g.summe; $('#fi-tee-n').textContent = g.summe;
+  $('#fi-tee-t').textContent = g.summe > 1 ? 'Bubble Teas' : 'Bubble Tea';
+  const datei = 'tee-' + Math.max(1, g.level) + '.webp', bild = $('#fi-tee-b');
+  if(bild.getAttribute('src') !== datei) bild.src = datei;
+}
+/* Die Getraenkekarte. Bis 25.12.2026 steckte sie in den Angaben zur Firma;
+   jetzt liegt sie hinter der Pille mit der Zahl. */
+function gkAuf(){
+  if($('#gsheet').classList.contains('on')) return;
+  const g = teeGesamt();
+  $('#gk-sub').textContent = 'Schick deinem Team einen Tee, einmal am Tag. Jeder zählt für euch beide.';
+  $('#gk-liste').innerHTML = teeGitterHtml(g.level);
+  if(window.__gReset) window.__gReset();
+  $('#gcard').scrollTop = 0;
+  $('#gsheet').classList.add('on');
+  document.body.classList.add('locked');
+}
+function gkZu(){
+  $('#gsheet').classList.remove('on');
+  document.body.classList.remove('locked');
+}
+/* Alle zehn Becher als Gitter. Steht auf der Getraenkekarte und
    in der Nachricht, die das Ganze erklaert — darum eigens und nicht in
-   teeKundeHtml() eingebacken.
+   die Karte eingebacken. Mit erreicht bleiben die spaeteren Sorten blass.
 
    Jeder Becher laesst sich andruecken und funkelt dann in seiner eigenen
    Farbe, die als --tee an der Kachel haengt. */
-function teeGitterHtml(){
+function teeGitterHtml(erreicht){
   return '<div class="teekunde">'
-    + TEE.map((t, i) => '<button type="button" class="teek" style="--tee:' + t.f + '"'
+    + TEE.map((t, i) => '<button type="button" class="teek' + (erreicht != null && i >= erreicht ? ' zu' : '') + '" style="--tee:' + t.f + '"'
         + ' aria-label="' + esc(t.n) + ' antippen">'
         + '<span class="teekb"><img src="tee-' + (i + 1) + '.webp" alt="" loading="lazy">'
         + '<i></i><i></i><i></i></span>'
@@ -12506,15 +12681,28 @@ function teeKnopf(m, paar){
    und sonst passiert nichts. pointerdown statt click, damit es unter
    dem Finger sofort losgeht.
 
-   Zwei Orte, ein Weg: die Mitgliedskarten in #fi-team und die
-   Getraenkekunde in #fi-zeilen. Darum haengt der Horcher an der
-   Firmenansicht selbst und nicht an einer der beiden Listen. */
+   Zwei Orte, ein Weg: das Team in der Firmenansicht und die
+   Getraenkekarte in ihrem Blatt. */
 function becherTipp(e){
   const b = e.target.closest('.tm-becher, .teek'); if(!b) return;
   b.classList.remove('glitzer'); void b.offsetWidth; b.classList.add('glitzer');
   zaKlopf();
 }
 $('#v-firma').addEventListener('pointerdown', becherTipp);
+$('#gsheet').addEventListener('pointerdown', becherTipp);
+$('#gsheet').addEventListener('click', e => { if(e.target.dataset.close === 'gsheet') gkZu(); });
+$('#fi-tee').addEventListener('click', gkAuf);
+/* Ab der ersten Beruehrung bleibt die Reihenfolge, wie sie ist. */
+$('#v-firma').addEventListener('pointerdown', () => { FI.beruehrt = true; });
+$('#fi-team').addEventListener('click', e => {
+  if(e.target.closest('[data-nochmal]')){ TEAM = null; TEAM_FEHLER = ''; malTeam(); teamAuffrischen(); return; }
+  const k = e.target.closest('button.tm-kopf'); if(!k) return;
+  const z = k.closest('.tm'), auf = !z.classList.contains('auf');
+  z.classList.toggle('auf', auf);
+  k.setAttribute('aria-expanded', String(auf));
+  if(auf) FI.auf.add(z.dataset.mit); else FI.auf.delete(z.dataset.mit);
+  mjSchau($('#fi-mj'), auf ? z : null);
+});
 /* Und dieselbe Spielerei an den drei Feldern in der Karte: der Becher
    wackelt und funkelt wie in der Firmenansicht, die Krone wirft ihre
    Funken weiter hinaus, die Flamme loscht ohnehin von selbst und wird
@@ -12547,8 +12735,9 @@ $('#fi-team').addEventListener('click', e => {
 });
 $('#fi-team').addEventListener('click', async e => {
   const b = e.target.closest('[data-tee]'); if(!b) return;
-  const an = b.dataset.tee;
+  const an = b.dataset.tee, ort = b.getBoundingClientRect();
   b.disabled = true;
+  b.classList.add('laeuft');
   /* Der Stand VOR dem Schicken — nur daran laesst sich erkennen, ob eine
      Stufe dazugekommen ist. */
   const vorher = teeLevel((TEE_PAARE[an] || {}).punkte || 0);
@@ -12556,16 +12745,16 @@ $('#fi-team').addEventListener('click', async e => {
     const r = await sb.rpc('tee_senden', { an: an });
     if(r.error) throw r.error;
     const z = Array.isArray(r.data) ? r.data[0] : r.data;
+    TEE_NR++;
     TEE_PAARE[an] = { punkte:(z && z.punkte) || 0, heuteSchon:true, wartet:true };
     /* Zurueckgeschickt heisst: der Ball liegt wieder drueben. Die Karte
        verliert den violetten Rand, sortiert sich aber erst beim naechsten
        Oeffnen um — sonst spraenge sie unter dem Finger weg. */
     if(TEE_OFFEN[an]){ delete TEE_OFFEN[an]; malZaehler(); }
-    malTeam();
-    const karte = $('[data-mit="' + an + '"]');
-    const becher = karte && $('.becher', karte);
-    if(becher){ becher.classList.remove('weg'); void becher.offsetWidth; becher.classList.add('weg'); }
-    const jetzt = teeLevel(TEE_PAARE[an].punkte);
+    const jetzt = teeLevel(TEE_PAARE[an].punkte), gezaehlt = !(z && (z.schon_heute || z.wartet));
+    if(gezaehlt) teeFlug(ort, an, jetzt, jetzt > vorher);
+    malTeam(true);
+    malTeeBadge();
     /* schon_heute heisst: der Server hat nichts gezaehlt. Dann hat sich
        auch nichts freigeschaltet, egal was die Zahl sagt. */
     /* wartet heisst: die andere Seite ist am Zug, der Server hat nichts
@@ -12573,7 +12762,7 @@ $('#fi-team').addEventListener('click', async e => {
        dann muss die Zeile nachziehen. */
     if(z && z.wartet && !z.schon_heute){
       TEE_PAARE[an].heuteSchon = false;
-      malTeam();
+      malTeam(true);
       toast('Erst wenn du einen zurückbekommst');
     }
     else if(z && z.schon_heute) toast('Heute hast du schon einen geschickt');
@@ -12582,9 +12771,37 @@ $('#fi-team').addEventListener('click', async e => {
   }catch(err){
     console.warn('[MOJI] Tee senden', err);
     b.disabled = false;
+    b.classList.remove('laeuft');
     toast('Hat nicht geklappt — noch einmal versuchen');
   }
 });
+/* Der Becher fliegt vom Knopf zum Bild, dort springen ein paar Perlen auf.
+   Bei einer neuen Sorte mehr davon, und MOJI freut sich. */
+function teeFlug(ort, an, lvl, neu){
+  const z = $$('#fi-team .tm').find(x => x.dataset.mit === an), bild = z && $('.tm-bild', z);
+  if(!bild) return;
+  const ankunft = () => {
+    bild.classList.remove('klack'); void bild.offsetWidth; bild.classList.add('klack');
+    fnPerlen(bild, neu ? 18 : 6, [TEE[Math.max(1, lvl) - 1].f, '#3A2430', '#F6D9A8']);
+    zaKlopf();
+    if(neu) mjTut($('#fi-mj'), 'froh hopp');
+  };
+  const b = document.createElement('img');
+  if(zaRuhig() || typeof b.animate !== 'function'){ ankunft(); return; }
+  b.className = 'tee-flug'; b.alt = ''; b.src = 'tee-' + Math.max(1, lvl) + '.webp';
+  document.body.appendChild(b);
+  const r = bild.getBoundingClientRect();
+  const x1 = ort.left + ort.width / 2, y1 = ort.top + ort.height / 2, x2 = r.left + r.width / 2, y2 = r.top + r.height / 2;
+  const wo = (x, y, s, d) => 'translate(' + x + 'px,' + y + 'px) scale(' + s + ') rotate(' + d + 'deg)';
+  const f = b.animate([
+    { transform:wo(x1, y1, .5, 0), opacity:0 },
+    { transform:wo(x1 - 8, y1 - 26, 1.25, 10), opacity:1, offset:.24, easing:'cubic-bezier(.4,0,.6,1)' },
+    { transform:wo((x1 + x2) / 2, Math.min(y1, y2) - 46, 1.35, -14), opacity:1, offset:.6, easing:'cubic-bezier(.5,0,.9,.6)' },
+    { transform:wo(x2, y2, .6, -30), opacity:.9 }
+  ], { duration:680, easing:'cubic-bezier(.2,.8,.4,1)' });
+  f.onfinish = () => { b.remove(); ankunft(); };
+  f.oncancel = () => b.remove();
+}
 
 function malFirma(){
   if(!$('#v-firma') || !ME) return;
@@ -12610,19 +12827,13 @@ function malFirma(){
     '<div class="fiz"><u>' + label + '</u><b>' + esc(wert)
     + (hinweis ? '<small>' + esc(hinweis) + '</small>' : '') + '</b></div>';
 
-  $('#fi-sub').textContent = 'Dein Dienstgeber'
-    + (TEAM && TEAM.length ? ' · ' + TEAM.length
-        + (TEAM.length === 1 ? ' Mitglied' : ' Mitglieder') : '');
-  /* Dass der Dienstgeber feststeht, gehoert zum Dienstgeber — nicht in
-     einen eigenen Kasten mittendrin. Dort trennte er die Angaben von den
-     Getraenken und las sich, als gehoere er zu diesen. */
+  /* Dass der Dienstgeber feststeht, gehoert zum Dienstgeber, nicht in
+     einen eigenen Kasten. */
   $('#fi-zeilen').innerHTML =
-      zeile('Arbeitsort', EMPLOYER, 'Fest eingestellt, in der App nicht änderbar. '
-            + 'Steht so auf jedem Monats-PDF in der Zeile „Dienstgeber / Arbeitsort".')
-    + zeile('Dein Dienstplan', rhythmus, 'Ändern über „Dienstzeiten bearbeiten".')
+      zeile('Arbeitsort', EMPLOYER, 'Fest eingestellt, steht so auf jedem PDF.')
+    + zeile('Dein Dienstplan', rhythmus)
     + zeile('Dabei seit', seitText())
-    + zeile('Feiertage', 'Österreich', 'Werden inklusive Ostertermin selbst berechnet.')
-    + teeKundeHtml();
+    + zeile('Feiertage', 'Österreich');
   malTeam();
 }
 /* Die Kachel faengt zugeklappt an: die Firma steht fest, die liest man
@@ -12634,36 +12845,60 @@ $('#fi-auf').addEventListener('click', () => {
   k.classList.toggle('auf', auf);
   $('#fi-auf').setAttribute('aria-expanded', String(auf));
 });
-/* Ganze Seite statt Blatt — wie die Dienstzeiten. Der Zurück-Knopf unten
-   führt in das Menü zurück, das dabei wieder aufgeht. */
+/* Erst zeigen, dann auffrischen: die Liste steht vom Vorladen schon da.
+   Bis 25.12.2026 wurde sie hier jedes Mal verworfen und neu geholt. */
 function firmaAuf(){
-  TEAM = null;
+  const v = $('#v-firma');
+  if(TEAM_VON !== UID || !(TEAM && TEAM.length)) TEAM = null;
+  TEAM_FEHLER = '';
+  FI.auf.clear(); FI.beruehrt = false;
   $('#fi-karte').classList.remove('auf');
   $('#fi-zeilen').hidden = true;
   $('#fi-auf').setAttribute('aria-expanded','false');
+  mjWecken(v); mjSchau($('#fi-mj'), null);
   malFirma();
+  firmaAuftritt();
   go('v-firma');
-  /* Erst zeigen, dann nachladen — die eigene Zeile schreiben wir dabei
-     gleich mit, sonst fehlt man selbst in der eigenen Liste. */
-  TEAM_FEHLER = '';
-  (async () => {
-    try{
-      await teamIchSchreiben();
-      await teamLaden();
-      /* Man selbst muss dabei sein — sonst stimmt etwas mit den Rechten
-         nicht, und das soll man sehen statt es zu raten. */
-      if(TEAM && !TEAM.some(m => m.user_id === UID) && !TEAM_FEHLER){
-        TEAM_FEHLER = 'Deine eigene Zeile fehlt in der Liste.';
-      }
-      if($('#v-firma').classList.contains('on')){ malTeam(); malFirma(); }
-    }catch(e){
-      console.warn('[MOJI] Team laden', e);
-      TEAM = [];
-      if(!TEAM_FEHLER) TEAM_FEHLER = fehlerKurz(e);
-      if($('#v-firma').classList.contains('on')) malTeam();
-    }
-  })();
+  teamAuffrischen();
 }
+/* Die Zeilen steigen nacheinander auf, einmal. */
+function firmaAuftritt(){
+  const v = $('#v-firma');
+  v.classList.remove('frisch'); void v.offsetWidth; v.classList.add('frisch');
+  clearTimeout(FI.uhr);
+  FI.uhr = setTimeout(() => v.classList.remove('frisch'), 1300);
+}
+async function teamAuffrischen(){
+  if(!CLOUD_ON || !UID){ if(!TEAM) TEAM = []; malTeam(); return; }
+  const fuer = UID, hatte = !!TEAM, dabei = () => !!TEAM && TEAM.some(m => m.user_id === fuer);
+  /* Die eigene Zeile schreiben wir nebenher mit, sonst fehlt man selbst in
+     der Liste der anderen. Warten muss darauf nur, wer noch keine hat. */
+  const ich = teamIchSchreiben();
+  try{
+    if(!TEAM || Date.now() - TEAM_STAND > TEAM_FRISCH) await teamHolen();
+    if(fuer !== UID) return;
+    if(!dabei()){ await ich; await teamHolen(); }
+    if(fuer !== UID) return;
+    /* Man selbst muss dabei sein — sonst stimmt etwas mit den Rechten
+       nicht, und das soll man sehen statt es zu raten. */
+    if(!dabei()){ if(!TEAM_FEHLER) TEAM_FEHLER = 'Deine eigene Zeile fehlt in der Liste.'; }
+    else if(ME) TEAM = TEAM.map(m => m.user_id === fuer ? ichZeile() : m);
+  }catch(e){
+    console.warn('[MOJI] Team laden', e);
+    if(fuer !== UID) return;
+    if(!TEAM) TEAM = [];
+    TEAM_FEHLER = fehlerKurz(e);
+  }
+  if(!$('#v-firma').classList.contains('on')) return;
+  malTeam(hatte && FI.beruehrt);
+  if(!hatte) firmaAuftritt();
+  malZaehler(); malTeeBadge(); teamBilder();
+}
+/* Zurueck in der App: das Team leise nachziehen, wenn es alt ist. */
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState !== 'visible' || !ME || !UID || Date.now() - TEAM_STAND < TEAM_ALT) return;
+  if($('#v-firma').classList.contains('on')) teamAuffrischen(); else teamVorladen();
+});
 function firmaZu(){
   if(!$('#v-firma').classList.contains('on')) return;
   go('v-cal');
@@ -13902,7 +14137,7 @@ function jrTeeAus(y, zeilen, log, team){
 async function jrTeeLaden(y){
   if(!CLOUD_ON || !UID || typeof sb === 'undefined') return null;
   try{
-    const team = TEAM || await teamLaden();
+    const team = (TEAM_VON === UID && TEAM) || await teamHolen();
     const t = await sb.from('tee').select('a,b,punkte,letzt_a,letzt_b');
     const l = await sb.from('tee_log').select('von,an,am').gte('am', y + '-01-01').lte('am', y + '-12-31');
     return jrTeeAus(y, t.error ? [] : t.data, l.error ? [] : l.data, team);
@@ -14546,7 +14781,7 @@ const NACHRICHTEN = [
     text: 'Es gibt jetzt Bubble Tea in MOJI. Keinen echten — ich bin eine App, ich '
         + 'kann nicht liefern. Aber einen, den du deinen Kolleginnen und Kollegen '
         + 'schicken kannst.\n\n'
-        + '*Wo?* Im Menü unter Meine Firma. Dort steht dein Team, und neben jedem '
+        + '*Wo?* Unten in der Leiste am Becher. Dort steht dein Team, und neben jedem '
         + 'Namen ein Knopf. Ein Tipp, ein Tee.\n\n'
         + '*Und dann?* Jeder Tee ist ein Punkt, den ihr euch teilt. Ihr zahlt beide '
         + 'in denselben Topf ein — also höchstens zwei am Tag, einer von dir, einer '
@@ -14561,7 +14796,7 @@ const NACHRICHTEN = [
         + 'daran denkt, seid ihr in anderthalb Monaten dort. Wenn nicht, auch gut — '
         + 'der Becher läuft nicht weg.\n\n'
         + 'Zwei Kleinigkeiten noch:\n\n'
-        + '• *Das Herz* neben einem Namen markiert deine Lieblingsleute. Die stehen '
+        + '• *Das Herz*, das nach einem Tipp auf den Namen erscheint, markiert deine Lieblingsleute. Die stehen '
         + 'dann weiter oben. Sehen tust nur du das.\n'
         + '• *Hat dir jemand einen geschickt*, rückt er ganz nach oben und sein Bild '
         + 'schwebt ein bisschen, bis du zurückschickst. Subtil ist anders, ich weiß.\n\n'
@@ -16504,6 +16739,7 @@ window.__sheetReset = wireSheetDrag('sh-grab', 'sheet', closeSheet);
 window.__pfReset    = wireSheetDrag('pf-grab', 'pfsheet', pfZu, 'pf-liste');
 window.__rReset     = wireSheetDrag('r-grab',  'rsheet',  rangZu);
 window.__vReset     = wireSheetDrag('v-grab',  'vsheet',  verlaufZu);
+window.__gReset     = wireSheetDrag('g-grab',  'gsheet',  gkZu);
 /* Die zwei Blaetter der Anmeldung — gleiche Geste, anderes Gehaeuse. */
 window.__mailReset  = wireSheetDrag('mail-grab', 'lg-mailstep', () => blattZu('lg-mailstep', true),
                                     null, '.blatt-karte', '.blatt-grund');
@@ -18891,7 +19127,7 @@ async function abmeldenMitAbschied(){
     await sitzungBeenden();
     if(!offen) geraetLeeren(wer);
     _basis = null; _dirty = false; _lokal = null; _lokalWeg = null;
-    UID = null; MAIL = ''; PK_LISTE = null; paintPasskey();
+    UID = null; MAIL = ''; PK_LISTE = null; teamVergessen(); paintPasskey();
   } else {
     DB.activeId = null; save();
   }
@@ -19066,7 +19302,7 @@ async function loeschenJetzt(){
     basisSetzen(null);
     try{ localStorage.removeItem(pkHostSchluessel()); }catch(e){}
     await sitzungBeenden();
-    UID = null; MAIL = ''; ME = null; PK_LISTE = null;
+    UID = null; MAIL = ''; ME = null; PK_LISTE = null; teamVergessen();
     dlZu(false);
     menuZu();
     document.body.classList.remove('locked');
@@ -19792,9 +20028,10 @@ async function afterLogin(session, frisch){
      stehen — paintPasskey lief vorher nur im Funnel und beim Abmelden. */
   pkRefresh().catch(e => console.warn('[MOJI] Passkey-Stand offen:', e));
   /* „Zuletzt online" nachziehen — im Hintergrund, es haelt nichts auf.
-     Und nachsehen, ob ein Bubble Tea auf Antwort wartet. */
+     Und das Team holen, damit „Meine Firma" gleich dasteht und die Zahl
+     am Becher stimmt. */
   teamGesehen();
-  teeOffenLaden();
+  teamVorladen();
   /* Adresszeile aufräumen, damit der Anmeldelink nicht sichtbar bleibt */
   try{ history.replaceState({}, '', location.pathname); }catch(e){}
 
@@ -19886,7 +20123,7 @@ $('#erin-ask-no').addEventListener('click', () => erinAskFertig(false));
   sb.auth.onAuthStateChange((evt, session) => {
     if(evt === 'SIGNED_IN' && session && !UID) afterLogin(session, true);
     if(evt === 'SIGNED_OUT' && ME && !_meldetAb){
-      ME = null; UID = null; _basis = null; _dirty = false; clearTimeout(_saveT);
+      ME = null; UID = null; teamVergessen(); _basis = null; _dirty = false; clearTimeout(_saveT);
       resteLeeren(null); loginScreen();
     }
   });
