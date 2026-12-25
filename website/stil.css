@@ -23,10 +23,23 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 :focus-visible{outline:3px solid var(--marke);outline-offset:4px;border-radius:8px}
 .still{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* ─── Kopf ─── */
-.kopf{position:absolute;inset:0 0 auto;z-index:5;display:flex;align-items:center;justify-content:space-between;
-  padding:calc(env(safe-area-inset-top) + clamp(16px,2.4vw,32px)) var(--rand) 0}
-.kopf img{display:block;height:clamp(24px,2vw,32px);width:auto}
+/* ─── Kopf ───
+   Bleibt beim Scrollen stehen. Ganz oben liegt er frei auf dem Film, sobald
+   etwas darunter durchlaeuft, bekommt er Glas. Kennt der Browser
+   animation-timeline nicht, ist das Glas immer da. */
+.kopf{position:fixed;z-index:5;top:calc(env(safe-area-inset-top) + clamp(8px,1.4vw,20px));left:calc(var(--rand) - 12px);right:calc(var(--rand) - 12px);
+  display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 12px;border-radius:999px}
+.kopf::before{content:'';position:absolute;z-index:-1;inset:0;border-radius:inherit;background:rgba(255,255,255,.66);
+  -webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);
+  box-shadow:0 14px 34px -18px rgba(74,24,120,.42),inset 0 0 0 1px rgba(255,255,255,.7)}
+@supports(animation-timeline:scroll()){
+  .kopf::before{animation:glas linear both;animation-timeline:scroll();animation-range:0 110px}
+  @keyframes glas{from{opacity:0}}
+}
+.kopf a:first-child{display:flex;align-items:center;gap:9px;min-height:44px}
+.kopf img{display:block;height:36px;width:auto}
+.kopf .wortmarke{height:15px}
+.kopf .knopf{min-height:44px;padding:0 20px;font-size:15px}
 .knopf{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;
   background:var(--tx);color:#fff;font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap;
   transition:scale .35s var(--auf),background .3s}
@@ -53,20 +66,20 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 /* ─── Aufs Handy ─── */
 .holen{position:relative;overflow-x:clip;min-height:100svh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(32px,6vw,120px);
-  padding:clamp(72px,12vh,140px) var(--rand);
+  padding:calc(clamp(72px,12vh,140px) + 150px) var(--rand) clamp(72px,12vh,140px);   /* oben mehr: dort sitzt MOJI, und darueber steht der Kopf */
   background:radial-gradient(70% 80% at 92% 6%,#F0CCF8 0,transparent 70%),radial-gradient(60% 90% at 4% 0,#C9E1FF 0,transparent 72%),radial-gradient(52% 70% at 0 100%,#D3F4B6 0,transparent 70%),radial-gradient(80% 80% at 86% 100%,#D9BEFA 0,transparent 72%),var(--grund)}
 .holen h2{margin:0;font:700 clamp(44px,5.6vw,104px)/.98 var(--dis);letter-spacing:-.045em;text-wrap:balance}
 .holen p{margin:22px 0 0;max-width:34ch;font-size:clamp(17px,1.35vw,21px);color:var(--tx-2);text-wrap:pretty}
 .holen .knopf{margin-top:30px}
-.code{position:relative;justify-self:center;width:clamp(280px,min(27vw,56svh),600px)}
+.code{position:relative;justify-self:center;width:clamp(260px,min(27vw,44svh),600px)}
 .code svg{display:block;width:100%;height:auto;border-radius:40px;background:#fff;box-shadow:0 40px 90px -40px rgba(74,24,120,.45)}
-.code img{position:absolute;right:-17%;top:-41%;width:62%;height:auto;transform-origin:50% 88%;animation:atmen 2.6s ease-in-out infinite alternate}
+.code img{position:absolute;right:-13%;top:-33%;width:46%;height:auto;filter:drop-shadow(0 14px 20px rgba(74,24,120,.26));transform-origin:50% 88%;animation:atmen 2.6s ease-in-out infinite alternate}
 @keyframes atmen{from{transform:scale(1.025,.965)}to{transform:scale(.98,1.03)}}
 /* Finger statt Maus: niemand scannt sein eigenes Handy */
 .nurfinger{display:none}
 @media(hover:none) and (pointer:coarse){.nurfinger{display:inline-flex}p.nurfinger{display:block}.nurmaus{display:none!important}
-  .holen{grid-template-columns:1fr;align-content:center;min-height:86svh}
-  .code svg{display:none}.code{justify-self:start;width:210px;order:-1}.code img{position:static;width:100%}}
+  .holen{grid-template-columns:1fr;align-content:center;min-height:86svh;padding-block:104px 40px}
+  .code svg{display:none}.code{justify-self:start;width:clamp(140px,24svh,210px);order:-1}.code img{position:static;width:100%}}
 
 /* ─── Fuss ─── */
 .fuss{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;padding:22px var(--rand) calc(env(safe-area-inset-bottom) + 22px);font-size:15px;color:var(--tx-2)}
@@ -90,11 +103,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* ─── Hochformat: Wort oben, Telefon darunter ─── */
 @media(max-aspect-ratio:4/5){
   .buehne video,.buehne .standbild{object-position:50% 50%}
-  .wort{top:calc(env(safe-area-inset-top) + 76px);translate:none}
-  .wort b{font-size:clamp(50px,15.5vw,120px)}
+  /* Klein, mittig und mit Luft: links oben steht schon das Logo. */
+  .wort{left:0;right:0;top:calc(env(safe-area-inset-top) + 88px);translate:none;text-align:center}
+  .wort b{left:0;right:0;font-size:clamp(34px,10vw,84px);font-weight:600;letter-spacing:-.035em}
   .leiste{right:var(--rand)}.teil{flex:1;width:auto}
 }
-@media(max-width:820px) and (hover:hover){.holen{grid-template-columns:1fr;justify-items:start}.code{width:min(400px,78vw);margin-top:90px;justify-self:center}}
+@media(max-width:820px) and (hover:hover){.holen{grid-template-columns:1fr;justify-items:start}.code{width:min(400px,78vw);margin-top:90px;justify-self:center}.holen{padding-top:120px}}
 /* Der Film tritt beim Weiterwischen zurueck, wie die Karten in der App */
 @media(prefers-reduced-motion:no-preference){@supports(animation-timeline:scroll()){
   .buehne{animation:zurueck linear both;animation-timeline:scroll();animation-range:0 100svh}

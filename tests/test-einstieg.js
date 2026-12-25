@@ -804,6 +804,17 @@ const regel = (HTML.match(/Content-Security-Policy" content="([^"]+)"/) || [])[1
 roh('Und die App spricht mit niemandem, der dort fehlt',
     (regel.match(/https:\/\/[^\s;"]+/g) || ['?']).every(u => /\.supabase\.co$/.test(u)), (regel.match(/https:\/\/[^\s;"]+/g) || []).join(' '));
 roh('Und wo man sich beschweren kann', /dsb\.gv\.at|Datenschutzbeh/.test(seiten.datenschutz));
+/* Das Logo auf der Website ist das aus der App, Byte fuer Byte. Gerendert ist
+   MOJI nur im Film (Marco, 25.12.2026). */
+const webCss = lies('website/stil.css');
+const appMoji = (HTML.match(/LOGO_MOJI\s*=\s*["'`]data:image\/webp;base64,([A-Za-z0-9+/=]+)/) || [])[1] || '';
+roh('Das Logo der Website ist das Original aus der App',
+    appMoji.length > 3000 && Buffer.from(appMoji, 'base64').equals(fs.readFileSync(path.join(wurzelOrdner, 'website', 'moji.webp'))));
+roh('Und steht auf allen drei Seiten oben, neben dem Schriftzug',
+    Object.values(seiten).every(s => /<header class="kopf">\s*<a [^>]*><img src="[^"]*moji\.webp"[^>]*><img class="wortmarke"/.test(s)));
+roh('Die Kopfleiste geht beim Scrollen mit', /\.kopf\{position:fixed;/.test(webCss));
+roh('Ohne animation-timeline bleibt ihr Glas immer an',
+    /@supports\(animation-timeline:scroll\(\)\)\{\s*\.kopf::before\{animation:glas/.test(webCss) && !/\.kopf::before\{[^}]*opacity/.test(webCss));
 roh('Ruhige Geraete: der Film startet nicht von selbst', /will = !ruhig\.matches/.test(seiten.website));
 ['film-quer.mp4', 'film-hoch.mp4'].forEach(f => {
   const mb = fs.existsSync(path.join(wurzelOrdner, 'website', f)) ? fs.statSync(path.join(wurzelOrdner, 'website', f)).size / 1048576 : 0;

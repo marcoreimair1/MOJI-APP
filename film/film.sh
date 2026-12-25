@@ -16,14 +16,13 @@ bilder() {                         # 2 · 3D rechnen, je Format 582 Bilder; fert
   for F in quer hoch; do $BL -b --factory-startup -P szene.py -- $F 0 581 1 arbeit/$F 12 75 | grep -E "Error|Traceback" || true; done
   PORTRAET=1 $BL -b --factory-startup -P szene.py -- quer 0 0 1 arbeit/moji >/dev/null
 }
-schnitt() {                        # 3 · Hintergrund darunter, Film, Standbilder, MOJI
+schnitt() {                        # 3 · Hintergrund darunter, Film, Standbilder
   python3 setzen.py arbeit/quer arbeit/quer-fertig 1920 1080; python3 setzen.py arbeit/hoch arbeit/hoch-fertig 1080 1920
   for F in quer hoch; do
     ffmpeg -v error -y -framerate 30 -i arbeit/$F-fertig/%04d.jpg -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" \
       -c:v libx264 -preset slow -crf 21 -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart ../website/film-$F.mp4
     python3 -c "from PIL import Image; Image.open('arbeit/$F-fertig/0000.jpg').save('../website/film-$F.webp',quality=82,method=6)"
   done
-  python3 -c "from PIL import Image; Image.open('arbeit/moji/moji.png').resize((800,700),Image.LANCZOS).save('../website/moji-3d.webp',quality=90,method=6)"
   python3 teilen.py
 }
 case "$1" in aufnahme) aufnahme;; bilder) bilder;; schnitt) schnitt;; alles) aufnahme; bilder; schnitt;; *) sed -n 2p "$0";; esac

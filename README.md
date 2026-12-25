@@ -80,6 +80,12 @@ Fenster: wer die App am Rechner sehen will, hängt `?desktop=1` an.
 `website/index.html`); ein Tipp auf einen Balken springt dorthin, daneben sitzt die Pause. Darunter
 der QR-Code, am Handy stattdessen *MOJI öffnen*. Am Handy läuft die hohe Fassung des Films.
 
+- **Die Kopfleiste** steht auf allen drei Seiten fest und geht beim Scrollen mit. Ganz oben liegt sie
+  frei auf dem Film, danach bekommt sie Glas (`animation-timeline:scroll()`); Browser, die das nicht
+  kennen, etwa Safari unter iOS 18, zeigen das Glas immer. Am Handy steht das Wort zum Film klein und
+  mittig darunter: groß und linksbündig stieß es sich mit dem Schriftzug (Marco, 25.12.2026).
+- **Das Logo ist das 2D-Original**, `website/moji.webp`, Byte für Byte `LOGO_MOJI` aus der App.
+  Gerendert ist MOJI nur im Film.
 - **Nur hell**, mit Absicht: der Film ist auf hellem Grund gerendert.
 - **Kein fremder Dienst, keine Cookies, keine Messung.** Dieselbe Sicherheitsregel wie in der App.
 - Mit *prefers-reduced-motion* startet der Film nicht von selbst, das Standbild bleibt.
@@ -3402,7 +3408,7 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 
 | Datei | Wofür |
 |---|---|
-| `website/` | die Website: `index.html`, `stil.css` (auch für Impressum und Datenschutz), der Film quer und hoch samt Standbildern, MOJI in 3D, Vorschaubild für geteilte Links |
+| `website/` | die Website: `index.html`, `stil.css` (auch für Impressum und Datenschutz), der Film quer und hoch samt Standbildern, das Logo (`moji.webp`), Vorschaubild für geteilte Links |
 | `impressum/`, `datenschutz/` | die zwei Rechtsseiten |
 | `film/` | womit der Film gebaut wird, mit eigener Anleitung. `film/arbeit/` ist Zwischenablage und nicht im Repo |
 | `bibliothek/` | supabase-js, jsPDF und pdf.js in fester Fassung, mit ihren Lizenzen (Abschnitt 7) |
