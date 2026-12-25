@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MOJI: Arbeitszeit am Handy</title>
+<meta name="description" content="Tippen, signieren, fertig. MOJI ist die Arbeitszeitaufzeichnung fürs Handy, von Studio MARU aus Innsbruck.">
+<meta name="theme-color" content="#CFE0FC">
+<link rel="canonical" href="https://moji-app.at/website/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Studio MARU 丸">
+<meta property="og:title" content="MOJI: Arbeitszeit am Handy">
+<meta property="og:description" content="Tippen, signieren, fertig.">
+<meta property="og:url" content="https://moji-app.at/website/">
+<meta property="og:image" content="https://moji-app.at/website/teilen.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="de_AT">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon-180.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preload" as="font" type="font/woff2" href="../moji-bricolage.woff2" crossorigin>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header class="kopf">
+  <a href="./" aria-label="MOJI, Startseite"><img src="moji-wort.png" width="756" height="200" alt="MOJI"></a>
+  <a class="knopf nurmaus" href="#holen">MOJI holen</a>
+  <a class="knopf nurfinger" href="../">Zur App</a>
+</header>
+<main>
+  <section class="buehne" id="film">
+    <h1 class="still">MOJI, die Arbeitszeitaufzeichnung fürs Handy</h1>
+    <p class="still">Der Film zeigt drei Schritte: einen Tag antippen und Urlaub eintragen, den Monat signieren, fertiges PDF bekommen.</p>
+    <picture><source media="(max-aspect-ratio:4/5)" srcset="film-hoch.webp"><img class="standbild" src="film-quer.webp" alt="" fetchpriority="high"></picture>
+    <video id="v" muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
+    <p class="wort" id="wort" aria-hidden="true"></p>
+    <div class="leiste" id="leiste">
+      <button class="teil" aria-label="Schritt 1, Tippen"><span><i></i></span></button>
+      <button class="teil" aria-label="Schritt 2, Signieren"><span><i></i></span></button>
+      <button class="teil" aria-label="Schritt 3, Fertig"><span><i></i></span></button>
+      <button class="halt" id="halt" aria-label="Film anhalten" aria-pressed="false">
+        <svg class="aus" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.6"/><rect x="14" y="4" width="5" height="16" rx="1.6"/></svg>
+        <svg class="an" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8c0 .9 1 1.5 1.8 1l11.6-7.4c.7-.5.7-1.5 0-2L8.8 3.6C8 3.1 7 3.700 7 4.600Z"/></svg>
+      </button>
+    </div>
+  </section>
+  <section class="holen" id="holen">
+    <div>
+      <h2><span class="nurmaus">Scannen und loslegen.</span><span class="nurfinger">Bereit?</span></h2>
+      <p class="nurmaus">MOJI läuft am Handy, ohne App Store und ohne Passwort. Beim ersten Mal brauchst du den Einladungscode von deinem Team.</p>
+      <p class="nurfinger">Ohne App Store, ohne Passwort. Beim ersten Mal brauchst du den Einladungscode von deinem Team.</p>
+      <a class="knopf nurfinger" href="../">MOJI öffnen</a>
+    </div>
+    <div class="code">
+      <svg viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="QR-Code zu moji-app.at"><rect width="29" height="29" fill="#fff"/><path d="M2 2h7v1h-7zM10 2h4v1h-4zM18 2h1v1h-1zM20 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM12 3h1v1h-1zM17 3h1v1h-1zM20 3h1v1h-1zM26 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM12 4h3v1h-3zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h3v1h-3zM26 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM13 5h4v1h-4zM20 5h1v1h-1zM22 5h3v1h-3zM26 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h3v1h-3zM16 6h1v1h-1zM20 6h1v1h-1zM22 6h3v1h-3zM26 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM16 7h2v1h-2zM20 7h1v1h-1zM26 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h7v1h-7zM17 9h1v1h-1zM3 10h7v1h-7zM11 10h1v1h-1zM13 10h1v1h-1zM17 10h2v1h-2zM21 10h2v1h-2zM26 10h1v1h-1zM2 11h1v1h-1zM4 11h4v1h-4zM10 11h1v1h-1zM15 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM25 11h1v1h-1zM2 12h2v1h-2zM7 12h3v1h-3zM12 12h1v1h-1zM14 12h4v1h-4zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h2v1h-2zM3 13h1v1h-1zM10 13h1v1h-1zM15 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM21 13h2v1h-2zM26 13h1v1h-1zM4 14h1v1h-1zM7 14h6v1h-6zM14 14h1v1h-1zM16 14h5v1h-5zM22 14h1v1h-1zM24 14h3v1h-3zM2 15h2v1h-2zM5 15h1v1h-1zM7 15h1v1h-1zM12 15h2v1h-2zM18 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM2 16h1v1h-1zM6 16h3v1h-3zM10 16h1v1h-1zM12 16h2v1h-2zM15 16h1v1h-1zM17 16h2v1h-2zM21 16h3v1h-3zM25 16h2v1h-2zM2 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM11 17h1v1h-1zM13 17h3v1h-3zM17 17h1v1h-1zM21 17h2v1h-2zM26 17h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM8 18h3v1h-3zM16 18h7v1h-7zM24 18h1v1h-1zM10 19h2v1h-2zM14 19h5v1h-5zM22 19h2v1h-2zM2 20h7v1h-7zM10 20h1v1h-1zM13 20h1v1h-1zM15 20h2v1h-2zM18 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM24 20h3v1h-3zM2 21h1v1h-1zM8 21h1v1h-1zM10 21h4v1h-4zM16 21h1v1h-1zM18 21h1v1h-1zM22 21h2v1h-2zM25 21h1v1h-1zM2 22h1v1h-1zM4 22h3v1h-3zM8 22h1v1h-1zM10 22h6v1h-6zM17 22h6v1h-6zM24 22h1v1h-1zM26 22h1v1h-1zM2 23h1v1h-1zM4 23h3v1h-3zM8 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM15 23h2v1h-2zM19 23h2v1h-2zM22 23h5v1h-5zM2 24h1v1h-1zM4 24h3v1h-3zM8 24h1v1h-1zM10 24h3v1h-3zM15 24h1v1h-1zM18 24h1v1h-1zM23 24h2v1h-2zM26 24h1v1h-1zM2 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM12 25h3v1h-3zM17 25h2v1h-2zM21 25h3v1h-3zM26 25h1v1h-1zM2 26h7v1h-7zM11 26h2v1h-2zM14 26h1v1h-1zM17 26h1v1h-1zM19 26h8v1h-8z" fill="#140B20"/></svg>
+      <img src="moji-3d.webp" width="800" height="700" alt="" loading="lazy">
+    </div>
+  </section>
+</main>
+<footer class="fuss">
+  <span>© Studio MARU 丸</span>
+  <a href="mailto:info@studiomaru.at?subject=MOJI%20f%C3%BCr%20unser%20Team">MOJI für dein Team</a>
+  <a href="../impressum/">Impressum</a>
+  <a href="../datenschutz/">Datenschutz</a>
+</footer>
+<script>
+(function(){
+  /* Der Film laeuft in einem Stueck, 30 Bilder je Sekunde. Die drei Woerter und
+     Balken folgen seiner Uhr. Die Zeiten stehen in film/szene.py (K2, K3, ENDE). */
+  var B = 30, KAP = [{ab:0, w:'Tippen.'}, {ab:215/B, w:'Signieren.'}, {ab:402/B, w:'Fertig.'}], ENDE = 582/B;
+  var v = document.getElementById('v'), wort = document.getElementById('wort'), halt = document.getElementById('halt');
+  var teile = [].slice.call(document.querySelectorAll('.teil')), balken = teile.map(function(t){ return t.querySelector('i'); });
+  var hoch = matchMedia('(max-aspect-ratio:4/5)'), ruhig = matchMedia('(prefers-reduced-motion:reduce)');
+  var jetzt = -1, will = !ruhig.matches, sicht = true;
+
+  function setzeWort(n){
+    if(n === jetzt) return; jetzt = n;
+    var alt = wort.querySelector('b:not(.weg)');
+    if(alt){ alt.className = 'weg'; alt.style.position = 'absolute'; setTimeout(function(){ alt.remove(); }, 340); }
+    var b = document.createElement('b');
+    KAP[n].w.split('').forEach(function(z, i){ var e = document.createElement('i'); e.textContent = z; e.style.setProperty('--n', i); b.appendChild(e); });
+    wort.appendChild(b);
+    teile.forEach(function(t, i){ i === n ? t.setAttribute('aria-current', 'step') : t.removeAttribute('aria-current'); });
+  }
+  function mal(){
+    var t = v.currentTime || 0, n = t >= KAP[2].ab ? 2 : t >= KAP[1].ab ? 1 : 0;
+    setzeWort(n);
+    balken.forEach(function(b, i){
+      var a = KAP[i].ab, e = i < 2 ? KAP[i+1].ab : ENDE;
+      b.style.transform = 'scaleX(' + Math.max(0, Math.min(1, (t-a)/(e-a))).toFixed(4) + ')';
+    });
+  }
+  function takt(){ mal(); if(!v.paused) requestAnimationFrame(takt); }
+  function knopf(){
+    var steht = v.paused;
+    halt.setAttribute('aria-pressed', steht); halt.setAttribute('aria-label', steht ? 'Film abspielen' : 'Film anhalten');
+  }
+  function los(){
+    if(!will || !sicht) return;
+    var p = v.play(); if(p && p.catch) p.catch(function(){ knopf(); });   /* Stromsparmodus: der Knopf bleibt */
+  }
+  function lade(){
+    var t = v.currentTime || 0;
+    v.src = hoch.matches ? 'film-hoch.mp4' : 'film-quer.mp4';
+    if(t) v.addEventListener('loadedmetadata', function(){ v.currentTime = t; }, {once:true});
+    los();
+  }
+  v.addEventListener('play', function(){ knopf(); requestAnimationFrame(takt); });
+  v.addEventListener('pause', knopf);
+  v.addEventListener('seeked', mal);
+  halt.addEventListener('click', function(){ will = v.paused; will ? los() : v.pause(); });
+  teile.forEach(function(t, i){ t.addEventListener('click', function(){ v.currentTime = KAP[i].ab + .02; will = true; los(); }); });
+  hoch.addEventListener('change', lade);
+  new IntersectionObserver(function(e){ sicht = e[0].isIntersecting; sicht ? los() : v.pause(); }, {threshold:.15}).observe(document.getElementById('film'));
+  knopf(); mal(); lade();
+})();
+</script>
+</body>
+</html>

@@ -54,43 +54,37 @@ Datei, ohne Bauschritt. Wer die Datei hochlädt, hat veröffentlicht.
 Die App läuft auch ohne Internet weiter — die Daten liegen zusätzlich im Browser. Ohne
 Zugangsdaten im Block `CLOUD` arbeitet MOJI rein lokal, ganz ohne Konto.
 
-Bewusst nur für Hochformat am Handy gebaut. Am Rechner erscheint ein Hinweis; `?desktop=1`
-umgeht ihn für Tests.
+Bewusst nur für Hochformat am Handy gebaut. Am Rechner erscheint immer die Website;
+`?desktop=1` umgeht das für Tests.
 
-### Die Seite am Rechner *(neu gezeichnet am 27. November 2026)*
+### Website und Weiche *(25. Dezember 2026)*
 
-Ist die kurze Fensterseite größer als 620 px und das Gerät kein Telefon oder Tablet
-(`darfRein()`), startet die App gar nicht — es steht nur `#deskgate` da. Diese Seite war
-beim Umbranden vergessen worden (Marco: *„am PC ist noch alles kaputt"*):
+Marcos Vorgabe: am Rechner immer die Website, am Handy immer die normale Anmeldung mit einem
+Knopf oben links zur Website. Wenig Text, dafür ein 3D-Film, der zeigt, wie leicht es geht.
 
-| Was kaputt war | Woran es lag |
+| Adresse | Was |
 |---|---|
-| Nachtblauer Grund in beiden Fassungen | fest `#070B1E` aus der Zeit vor dem Umbranden |
-| Überschrift und Erklärung unsichtbar | die Textfarben kamen aus der hellen Fassung — dunkel auf Nachtblau |
-| Der QR-Code war ein leeres weißes Feld | er zeichnete in `--f-1`, und das ist in der hellen Fassung Weiß |
+| `moji-app.at` | am Handy die App, am Rechner Weiterleitung zu `website/` |
+| `moji-app.at/website/` | die Website: Film, QR-Code, Fußzeile |
+| `moji-app.at/impressum/`, `/datenschutz/` | Rechtliches, von jeder Seite aus erreichbar |
 
-Jetzt spricht sie dieselbe Sprache wie der Einstieg am Handy:
+**Die Weiche** (`MOJI_GERAET`) ist das erste Skript in `index.html`, noch vor dem Stil. Telefone
+und Tablets bekommen immer die App, ein Gerät mit Maus immer die Website, ganz gleich wie groß das
+Fenster ist (`darfRein()`). Weiter geht es mit `location.replace('website/')`, von der App ist dabei
+nichts zu sehen. Aus der Adresse geht nichts mit, denn ein Anmeldelink trägt dort sein Zeichen. Die
+frühere Hinweisseite mit QR-Code (`#deskgate`) ist damit entfallen, ebenso die Ausnahme für schmale
+Fenster: wer die App am Rechner sehen will, hängt `?desktop=1` an.
 
-- **Grund:** die Farbwolken der App (`.bg`, `.grain`), Hell und Dunkel folgen der Fassung.
-  Unter der Seite wird alles andere ausgeblendet (`body.nurhandy > :not(#deskgate)…`) — wird
-  eine laufende App am Rechner größer gezogen, schauten sonst Leiste und Menü durch.
-- **Oben rechts** derselbe Schalter für Hell und Dunkel (`#dg-fassung`), er läuft über
-  `erscheinungUmschalten()` wie am Einstieg.
-- **In der Mitte der Schriftzug, der sich selbst schreibt** — dieselbe Schleife wie am
-  Einstieg (MOJI ↔ 文字, Männchen wackelt). `msStart()` nimmt dafür seit diesem Tag eine
-  **Bühne** (`#lg-start` oder `#deskgate`) und sucht darin nach Klassen statt IDs; jeder
-  Start bekommt eine Nummer (`_msLauf`), eine ältere Schleife tritt daran ab.
-- **Darunter eine Karte** wie die Schale am Einstieg, nur quer: links der Code auf weißer
-  Kachel (fest in Fast-Schwarz `#140B20` — ein Code braucht Kontrast, nicht die Farbe der
-  Fassung), über den langsam eine Lichtlinie in der Markenfarbe fährt wie ein Scanner;
-  rechts *MOJI ist fürs Handy gemacht*, zwei nummerierte Schritte (scannen, zum
-  Home-Bildschirm) und die Adresse. Unter 760 px Breite stellt sich die Karte hoch.
-- **Bewegung:** Zeile und Slogan steigen auf wie am Einstieg (`einRein`), die Karte steigt
-  herauf und wird voll (`dgKarte`), die Schritte folgen nacheinander, die Kachel schwebt
-  leise (`translate`). Mit *prefers-reduced-motion* steht alles still, die Scannerlinie fällt
-  weg.
+**Die Website** besteht aus zwei Bildschirmen. Oben läuft der Film im Vollbild, dazu je ein Wort:
+*Tippen. Signieren. Fertig.* Wort und Balken folgen der Uhr des Films (`KAP`, `ENDE` in
+`website/index.html`); ein Tipp auf einen Balken springt dorthin, daneben sitzt die Pause. Darunter
+der QR-Code, am Handy stattdessen *MOJI öffnen*. Am Handy läuft die hohe Fassung des Films.
 
-Die Wortmarke `#dg-word` ist entfallen; der Schriftzug ersetzt sie.
+- **Nur hell**, mit Absicht: der Film ist auf hellem Grund gerendert.
+- **Kein fremder Dienst, keine Cookies, keine Messung.** Dieselbe Sicherheitsregel wie in der App.
+- Mit *prefers-reduced-motion* startet der Film nicht von selbst, das Standbild bleibt.
+- **Der Film** entsteht aus der echten App, siehe [`film/LIESMICH.md`](film/LIESMICH.md). Person und
+  Firma darin sind erfunden. Ändert sich die Oberfläche sichtbar, gehört er neu gerechnet.
 
 ---
 
@@ -107,6 +101,7 @@ Nach dem Vorspann steht ein Bildschirm mit **einer Zeile und zwei Knöpfen**:
 
 | Wo | Was |
 |---|---|
+| oben links | **Website** — führt zur Website, dort führt *Zur App* zurück |
 | oben rechts | **Sonne oder Mond** — die Fassung, die gerade läuft. Ein Tipp legt sie um |
 | Mitte | der Schriftzug, der sich selbst schreibt (siehe unten) |
 | unten, in einer Schale | **Mit Face ID anmelden** (nur wenn das Gerät Passkeys kann) und **Anmelden oder registrieren** |
@@ -382,8 +377,8 @@ sich auflöst.
 
 **Was ersatzlos entfallen ist:** die Seite *Arbeitsort* (er steht fest und war eine Seite zum
 Wegklicken), die Schlussseite mit A4-Vorschau und Kartenkarussell, und damit auch die Karte
-*Aufs Handy legen*. Wer MOJI auf den Home-Bildschirm legen will, findet den Weg noch auf der
-Desktop-Sperrseite; in der App am Handy steht er derzeit nirgends.
+*Aufs Handy legen*. Der Weg auf den Home-Bildschirm steht damit derzeit nirgends mehr
+(→ Abschnitt 18, Punkt 4).
 
 Die einmaligen Nachfragen `#v-pkask` und `#v-erinask` gibt es weiterhin — sie gelten
 **bestehenden** Profilen, die den Funnel nie gesehen haben (→ Abschnitt 15.7). Neue Profile
@@ -1159,7 +1154,7 @@ offen hat, bekommt den Wechsel beim nächsten Zurückkommen mit (`visibilitychan
 - **Weniger Bewegung** (*prefers-reduced-motion*): Mütze und Kette stehen still da, die
   Birnen leuchten ohne Funkeln, Schnee gibt es keinen.
 
-Nicht dabei, bewusst: der Einstieg, die Seite am Rechner und der Gruß — Marco wollte die Mütze
+Nicht dabei, bewusst: der Einstieg, die Website und der Gruß — Marco wollte die Mütze
 am Ladebildschirm.
 
 ### Vorspann, Gruß und Abschied neu gezeichnet *(11. November 2026)*
@@ -2851,16 +2846,23 @@ ist **Enforce HTTPS** aktiv. Bei Supabase müssen **Site URL** (`https://moji-ap
 ## 10 · Datenschutz
 
 Arbeitszeiten und besonders Krankenstände sind personenbezogene, teils Gesundheitsdaten. Sie
-liegen in der EU, jede Person kommt ausschließlich an ihre eigenen. Erinnerungsmails gehen nur
-an Leute, die im Funnel oder im Profilmenü ausdrücklich zugestimmt haben, und lassen sich
-jederzeit abschalten — die Einwilligung steht als `mailOk` im Profil, Voreinstellung **aus**.
+liegen in der EU, jede Person kommt ausschließlich an ihre eigenen.
 
-*Profil löschen* im Menü ruft die Funktion `konto_loeschen()` auf und entfernt Datenzeile und
-Anmeldekonto in einem Schritt.
+**Die Datenschutzerklärung** steht seit 25.12.2026 unter `datenschutz/`, das Impressum unter
+`impressum/`. Sie beschreibt, was die App wirklich tut. Ändert sich eines davon, ändert sich der Text mit:
 
-Das ist keine Rechtsberatung: für Miller Optik als Dienstgeber gehört das voraussichtlich ins
-Verzeichnis der Verarbeitungstätigkeiten, und ein Auftragsverarbeitungsvertrag mit Supabase wäre
-zu prüfen. Kurz mit der Datenschutzberatung abklopfen.
+| Im Text | Im Code |
+|---|---|
+| wer Daten bekommt (Supabase, Resend, GitHub) | `Content-Security-Policy` in `index.html`; eine neue Adresse dort lässt `tests/test-einstieg.js` scheitern |
+| was das Team sieht | Tabelle `mitglieder` und ihre Regeln |
+| Kopie am Gerät, weg beim Abmelden | `geraetLeeren()`, `allesSicher()` |
+| Profil löschen, Sicherungen rund zwölf Wochen | `konto_loeschen()`, `BEHALTEN` in `sicherung.sh` |
+| Erinnerung am Monatsersten, von Anfang an eingeschaltet | `mailOk`, seit 27.09.2026 |
+
+Das ist keine Rechtsberatung. **Noch zu klären:** Vertrag zur Auftragsverarbeitung zwischen Miller
+Optik und Studio Maru OG (der Text setzt ihn voraus), ebenso mit Supabase und Resend; der Eintrag
+ins Verzeichnis der Verarbeitungstätigkeiten bei Miller Optik; ob die Mails ohne vorherige
+Zustimmung so bleiben können.
 
 ---
 
@@ -3370,6 +3372,9 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 
 | Datei | Wofür |
 |---|---|
+| `website/` | die Website: `index.html`, `stil.css` (auch für Impressum und Datenschutz), der Film quer und hoch samt Standbildern, MOJI in 3D, Vorschaubild für geteilte Links |
+| `impressum/`, `datenschutz/` | die zwei Rechtsseiten |
+| `film/` | womit der Film gebaut wird, mit eigener Anleitung. `film/arbeit/` ist Zwischenablage und nicht im Repo |
 | `bibliothek/` | supabase-js, jsPDF und pdf.js in fester Fassung, mit ihren Lizenzen (Abschnitt 7) |
 | `CNAME` | `moji-app.at` für GitHub Pages |
 | `.nojekyll` | leer, schaltet die Jekyll-Verarbeitung bei Pages ab |
@@ -3399,7 +3404,7 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 | `tests/test-rhythmus.js` | Wochenrhythmus über Jahre mit 53 Kalenderwochen |
 | `tests/test-dienstzeiten.js` | Dienstzeiten mit Datum, `schedAlt` und `schedFuer()` |
 | `tests/test-erinnerung.js` | die einmalige Frage nach der Monats-Erinnerung |
-| `tests/test-einstieg.js` | Einstieg, die zwei Blätter, die 60-Sekunden-Sperre und der Funnel |
+| `tests/test-einstieg.js` | Einstieg, die zwei Blätter, die 60-Sekunden-Sperre, der Funnel, dazu die Weiche je Gerät und die Website |
 | `tests/test-serie.js` | Serien erkennen, fragen, wegfliegen lassen |
 | `tests/test-export.js` | Exportseite — und die PDF-Seite selbst, mit echtem jsPDF |
 | `tests/test-vorspann.js` | Vorspann, Übergabe an den Gruß, Anlauf der Kopfleiste |
@@ -3460,8 +3465,8 @@ Der Schlüssel **„simply"** (Full access) wird ebenfalls nicht gebraucht.
 
 **4 · Der Weg auf den Home-Bildschirm fehlt am Handy.** Er stand in der Karte *Aufs Handy
 legen* auf der Schlussseite des Funnels, und die ist mit dem Umbau vom 14. September entfallen
-(→ Abschnitt 2). Auf der Desktop-Sperrseite steht die Anleitung weiterhin, in der App am Handy
-nirgends. Eine Zeile im Profilmenü wäre der naheliegende Platz — `beforeinstallprompt` und
+(→ Abschnitt 2). Seit die Website die Desktop-Sperrseite ersetzt, steht die Anleitung nirgends
+mehr. Eine Zeile im Profilmenü wäre der naheliegende Platz — `beforeinstallprompt` und
 `istStandalone()` sind mit entfernt worden und müssten dafür zurückkommen.
 
 **5 · Die alte GitHub-Rückkehradresse** in Supabase entfernen. Der Umzug ist über einen Monat

@@ -19,3 +19,6 @@ node_modules/
 
 # Sicherungen gehoeren nie ins Projekt, auch nicht verschluesselt.
 *.json.gz.enc
+# Zwischenbilder des Website-Films, siehe film/LIESMICH.md
+film/arbeit/
+film/__pycache__/

@@ -520,38 +520,27 @@ ok('Geklopft wird nur am Anfang', MS_KLOPF_RUNDEN === 2, MS_KLOPF_RUNDEN);
 ok('Das Maennchen wackelt',     (msWackeln(), document.getElementById('ms-logo').classList.contains('wackelt')));
 ok('Ohne Einstieg keine Schleife', (msStop(), _msAus === true));
 
-/* ── 15b · Die Seite am Rechner spricht dieselbe Sprache (27.11.2026) ──
-   Bis dahin Nachtblau mit unsichtbarer Schrift und leerem Code. Jetzt
-   dieselbe Zeile wie am Einstieg, auf eigener Buehne. */
-ok('Die Seite am Rechner hat den Schriftzug',
-   !!document.querySelector('#deskgate .dg-h .ms-wort') && !!document.querySelector('#deskgate .dg-h .ms-logo img'));
-ok('Und traegt einen Namen fuer Vorleseprogramme',
-   document.querySelector('#deskgate .dg-h').getAttribute('aria-label') === 'MOJI');
+/* ── 15b · Am Rechner die Website, am Handy die App (25.12.2026) ──
+   jsdom meldet 1024 x 768 ohne Finger, also einen Rechner. Die einzelnen
+   Geraete prueft Abschnitt 19 mit der Weiche allein. */
+ok('Am Rechner startet die App nicht', AM_HANDY === false && darfRein() === false);
+ok('Und ist schon unterwegs zur Website', document.documentElement.classList.contains('zur-website'));
+ok('Dabei ist von ihr nichts zu sehen', getComputedStyle(document.body).display === 'none');
+ok('Die alte Seite mit dem Code ist weg', !el('deskgate') && !el('dg-fassung') && typeof zeigeSperre === 'undefined');
+ok('Oben links geht es zur Website', !!el('lg-website') && el('lg-website').getAttribute('href') === 'website/');
+ok('Der Knopf sagt, wohin', el('lg-website').textContent.trim() === 'Website');
+ok('Er steht am Einstieg vor dem Fassungsschalter',
+   el('lg-website').parentNode === el('lg-start') && el('lg-website').nextElementSibling === el('lg-fassung'));
+ok('Nur dort, nicht in der App selbst', document.querySelectorAll('.zurweb').length === 1);
 ok('Keine ID doppelt', document.querySelectorAll('#ms-wort').length === 1
    && document.querySelectorAll('#ms-logo').length === 1 && document.querySelectorAll('#lg-fassung').length === 1);
-ok('Derselbe Schalter fuer Hell und Dunkel',
-   !!document.querySelector('#dg-fassung .fa-sonne') && !!document.querySelector('#dg-fassung .fa-mond'));
-ok('Die alte Wortmarke ist weg', !document.getElementById('dg-word'));
-ok('Der Code liegt auf weisser Kachel, mit Scannerlinie',
-   !!document.querySelector('#deskgate .dg-qr svg') && !!document.querySelector('#deskgate .dg-qr .dg-scan'));
-ok('Zwei Schritte stehen dabei', document.querySelectorAll('#deskgate .dg-schritte li').length === 2);
-zeigeSperre(true);
-ok('Die Sperre stellt den Schriftzug auf ihre Buehne', msBuehne().id === 'deskgate');
+ok('Der Schriftzug steht auf dem Einstieg', msBuehne().id === 'lg-start');
+el('lg-start').classList.add('on');
 ok('Dort ist er zu sehen', msSichtbar() === true);
-ok('Das Maennchen steht darin',
-   (document.querySelector('#deskgate .ms-logo img').getAttribute('src') || '').indexOf('data:image/webp') === 0);
-var dgK = msBau('MOJI');
-ok('Gebaut wird auf der Seite am Rechner',
-   dgK.length === 4 && dgK[0].parentNode === document.querySelector('#deskgate .ms-wort'));
-ok('Und nicht am Einstieg', document.getElementById('ms-wort') !== dgK[0].parentNode);
-msWackeln();
-ok('Das Maennchen dort wackelt', document.querySelector('#deskgate .ms-logo').classList.contains('wackelt'));
-zeigeSperre(false);
-ok('Zurueck aufs Handymass: die Seite geht', !document.body.classList.contains('nurhandy'));
-ok('Und die Schleife dort ruht oder zieht an den Einstieg',
-   _msAus === true || msBuehne().id === 'lg-start');
-msStart(document.getElementById('lg-start')); msStop();
-ok('Der Einstieg bekommt seine Buehne zurueck', msBuehne().id === 'lg-start');
+el('lg-start').classList.remove('on');
+ok('Ohne Einstieg nicht', msSichtbar() === false);
+msStart(el('lg-start')); msStop();
+ok('Und die Schleife ruht', _msAus === true && msBuehne().id === 'lg-start');
 
 /* ── 16 · Hinunterschieben zum Schliessen ── */
 ok('Griff im Adressblatt', !!document.querySelector('#lg-mailstep .sheet-grab .grip'));
@@ -756,25 +745,70 @@ roh('Das Maennchen zieht sich bei der Uebergabe rasch zusammen',
 roh('Ruhige Geraete bekommen nichts davon',
     /#za-inhalt > \.za-wahl > button, #za-inhalt > \.za-tage > button,\s*\n\s*#v-zeitassi\.on \.za-moji\{ animation:none \}/.test(HTML));
 
-/* ─── 27.11.2026: die Seite am Rechner ─── */
-roh('Kein festes Nachtblau mehr', !/#deskgate\{[^}]*#070B1E/.test(HTML));
-roh('Der Code zeichnet fest in Fast-Schwarz — nicht in --f-1, das im Hellen weiss ist',
-    (function(){
-      var a = HTML.indexOf('<div class="dg-qr">'), b = HTML.indexOf('</svg>', a);
-      var qr = HTML.slice(a, b);
-      return a > -1 && qr.indexOf('fill="#140B20"') > -1 && qr.indexOf('var(--f-1)') === -1;
-    })());
-roh('Unter der Seite bleiben nur Wolken, Korn und der Deckel',
-    /body\.nurhandy > :not\(#deskgate\):not\(\.bg\):not\(\.grain\):not\(\.fassungsdeckel\):not\(script\)\{display:none!important\}/.test(HTML));
-roh('Die Karte steigt herauf wie alles, was in MOJI oeffnet',
-    /@keyframes dgKarte\{from\{opacity:0;transform:translateY\(30px\) scale\(\.96\)\}\}/.test(HTML));
-roh('Der Code schwebt ueber translate', /@keyframes dgSchweben\{to\{translate:0 -5px\}\}/.test(HTML));
-roh('Ruhige Geraete: keine Bewegung, keine Scannerlinie',
-    /\.dg-h,\.dg-slogan,\.dg-karte,\.dg-schritte li,\.dg-by,\.dg-qr\{animation:none\}\s*\n\s*\.dg-scan\{display:none\}/.test(HTML));
+/* ── 19 · Die Weiche und die Website (25.12.2026) ──
+   Die Weiche steht ganz oben im Kopf und laeuft hier allein, einmal je
+   Geraet. */
+const weicheAb = HTML.indexOf('<script>'), weiche = HTML.slice(weicheAb + 8, HTML.indexOf('</script>', weicheAb));
+roh('Die Weiche ist das erste Skript, vor jedem Stil', /window\.MOJI_GERAET = /.test(weiche) && weicheAb < HTML.indexOf('<style>'));
+const amGeraet = g => {
+  const d = new JSDOM('<!DOCTYPE html><html><head></head><body></body></html>',
+    { url: 'https://moji-app.at/' + (g.such || ''), runScripts: 'outside-only', virtualConsole: vc });
+  const w = d.window, setz = (o, k, v) => Object.defineProperty(o, k, { get: () => v, configurable: true });
+  setz(w, 'innerWidth', g.b); setz(w, 'innerHeight', g.h);
+  setz(w.navigator, 'userAgent', g.ua || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
+  setz(w.navigator, 'platform', g.platz || 'Win32'); setz(w.navigator, 'maxTouchPoints', g.finger || 0);
+  w.matchMedia = q => ({ matches: g.maus === false ? /coarse/.test(q) : /fine|hover:hover/.test(q) });
+  w.eval(weiche);
+  const weg = w.document.documentElement.classList.contains('zur-website');
+  d.window.close();
+  return weg ? 'Website' : 'App';
+};
+[['iPhone', { b:390, h:797, ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X)', finger:5, maus:false }, 'App'],
+ ['iPhone quer', { b:844, h:390, ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X)', finger:5, maus:false }, 'App'],
+ ['Android', { b:412, h:915, ua:'Mozilla/5.0 (Linux; Android 16; Pixel 10)', finger:5, maus:false }, 'App'],
+ ['iPad, das sich als Mac ausgibt', { b:1032, h:1376, platz:'MacIntel', finger:5, maus:false }, 'App'],
+ ['Surface ohne Maus', { b:912, h:1368, finger:10, maus:false }, 'App'],
+ ['Mac', { b:1440, h:820, platz:'MacIntel' }, 'Website'],
+ ['Windows', { b:1920, h:950 }, 'Website'],
+ ['Laptop mit Touchscreen und Maus', { b:1536, h:730, finger:10 }, 'Website'],
+ ['Rechner, schmales Fenster', { b:420, h:900 }, 'Website'],
+ ['Kleiner Laptop, niedriges Fenster', { b:1366, h:600 }, 'Website'],
+ ['Handy, das sich als Rechner ausgibt', { b:412, h:780, ua:'Mozilla/5.0 (X11; Linux x86_64)', platz:'Linux', finger:5, maus:false }, 'App'],
+ ['Rechner mit ?desktop=1', { b:1440, h:820, such:'?desktop=1' }, 'App']
+].forEach(([name, g, soll]) => { const ist = amGeraet(g); roh(name + ': ' + soll, ist === soll, ist); });
+roh('Aus der Adresse geht nichts mit zur Website', /location\.replace\('website\/'\);/.test(weiche) && !/location\.hash|location\.href/.test(weiche));
+roh('Der Knopf haelt beim Andruecken', /\.zurweb:active\{ scale:\.94 \}/.test(HTML) && /\.zurweb\{[^}]*height:46px/.test(HTML));
 roh('Eine aeltere Schleife tritt ab, wenn die Buehne wechselt',
     /const meine = \+\+_msLauf;/.test(HTML) && /meine !== _msLauf/.test(HTML));
-roh('Der Schalter am Rechner schaltet wie der am Einstieg',
-    /\$\('#dg-fassung'\)\.addEventListener\('click', \(\) => \{\s*try\{ erscheinungUmschalten\(\); \}/.test(HTML));
+
+const wurzelOrdner = path.join(__dirname, '..');
+const lies = d => fs.readFileSync(path.join(wurzelOrdner, d), 'utf8');
+const seiten = { website: lies('website/index.html'), impressum: lies('impressum/index.html'), datenschutz: lies('datenschutz/index.html') };
+Object.entries(seiten).forEach(([name, s]) => {
+  const fehlt = [...s.matchAll(/(?:src|href|srcset)="([^"#]+)"/g)].map(m => m[1])
+    .concat([...s.matchAll(/'([a-z-]+\.mp4)'/g)].map(m => m[1]))
+    .filter(u => !/^(https?:|mailto:|data:)/.test(u))
+    .filter(u => { const z = path.join(wurzelOrdner, name, u); return !fs.existsSync(z) || (u.endsWith('/') && !fs.existsSync(path.join(z, 'index.html'))); });
+  roh('Seite ' + name + ': alle Verweise und Dateien gibt es', fehlt.length === 0, fehlt.join(' '));
+  roh('Seite ' + name + ': laedt nichts von fremden Rechnern', !/<(?:script|img|iframe|video|source|link rel="(?:stylesheet|preload|icon)")[^>]*(?:src|href)="https?:/.test(s));
+  roh('Seite ' + name + ': dieselbe Sicherheitsregel, nur eigene Dateien', /Content-Security-Policy" content="default-src 'self';/.test(s) && !/Content-Security-Policy"[^>]*https:/.test(s));
+  roh('Seite ' + name + ': Impressum und Datenschutz sind verlinkt', /href="[^"]*impressum\/"/.test(s) && /href="[^"]*datenschutz\/"/.test(s));
+});
+roh('Im Impressum stehen Firma, Sitz und Firmenbuch',
+    /Studio Maru OG/.test(seiten.impressum) && /6020 Innsbruck/.test(seiten.impressum) && /FN 675244 g/.test(seiten.impressum));
+roh('Der Datenschutz nennt jeden, der Daten bekommt',
+    ['Supabase', 'Resend', 'GitHub'].every(n => seiten.datenschutz.includes(n)));
+/* Die Sicherheitsregel der App sagt, wohin sie spricht. Kommt dort eine Adresse
+   dazu, muss sie auch in die Datenschutzerklaerung. */
+const regel = (HTML.match(/Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
+roh('Und die App spricht mit niemandem, der dort fehlt',
+    (regel.match(/https:\/\/[^\s;"]+/g) || ['?']).every(u => /\.supabase\.co$/.test(u)), (regel.match(/https:\/\/[^\s;"]+/g) || []).join(' '));
+roh('Und wo man sich beschweren kann', /dsb\.gv\.at|Datenschutzbeh/.test(seiten.datenschutz));
+roh('Ruhige Geraete: der Film startet nicht von selbst', /will = !ruhig\.matches/.test(seiten.website));
+['film-quer.mp4', 'film-hoch.mp4'].forEach(f => {
+  const mb = fs.existsSync(path.join(wurzelOrdner, 'website', f)) ? fs.statSync(path.join(wurzelOrdner, 'website', f)).size / 1048576 : 0;
+  roh(f + ' ist da und unter 12 MB', mb > .2 && mb < 12, mb.toFixed(1) + ' MB');
+});
 
 /* ── Einladungscode in der Datenbank (seit 25.12.2026) ──
    Das Schloss sitzt in der Migration, nicht in der App. */
