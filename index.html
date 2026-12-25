@@ -163,6 +163,26 @@
 /* ============================================================
    SIMPLY — Design Tokens
    ============================================================ */
+/* Der Abstand nach oben, fuer alles, was am oberen Rand steht.
+
+   Er ist fast immer 0: Safari und jedes neu angelegte Symbol geben der
+   Statusleiste ihre eigene Flaeche. Groesser als 0 ist er nur bei
+   Symbolen, die vor dem 26. September 2026 auf den Homebildschirm
+   gelegt wurden. iOS speichert die damalige Einstellung
+   (black-translucent) IM SYMBOL und fragt die Seite nie wieder danach
+   (nachgemessen am 25.12.2026 unter iOS 27.3). Die Seite laeuft dort
+   weiter unter die Statusleiste, und iOS legt einen Weichzeichner
+   darueber, der nach unten auslaeuft, am echten iPhone bis in den
+   Schriftzug hinein.
+
+   Den Weichzeichner kann die Seite nicht abschalten, sie kann ihm nur
+   ausweichen: Ist der Abstand groesser als 0, kommen 20px dazu. Die
+   Rechnung min(Abstand * 10, 20px) bleibt bei 0, wenn er 0 ist, und
+   braucht kein Skript. Das zaehlt, weil iOS den Abstand erst kurz nach
+   dem Laden meldet. */
+:root{
+  --oben:calc(env(safe-area-inset-top, 0px) + min(env(safe-area-inset-top, 0px) * 10, 20px));
+}
 :root{
   /* ─── MOJI · Violett ───────────────────────────────────────────
      Farben aus dem App-Symbol gezogen, nicht geschätzt:
@@ -798,7 +818,7 @@ body.weihnacht .mark-muetze{display:block}
    fuenf Farben. Sie gehen beim Start von links nach rechts an und
    funkeln danach jede in ihrem eigenen Takt. Gebaut wird sie in
    lichterkette(), passend zur Breite. */
-.sp-lichter{position:absolute;left:0;right:0;top:env(safe-area-inset-top);height:72px;
+.sp-lichter{position:absolute;left:0;right:0;top:var(--oben);height:72px;
   z-index:3;pointer-events:none;display:none;
   animation:lkKommt .7s .1s var(--ease-out) both}
 body.weihnacht .sp-lichter{display:block}
@@ -950,9 +970,9 @@ body.hrmodus #v-hours{padding-bottom:0}
    App. Sie beruhte auf der Annahme, das Milchglas mache den Kopf
    unscharf. Das war es nicht: iOS 27 zeichnet alles unter der
    Statusleiste weich, auch Ueberschriften ohne jeden Filter. Die
-   Abhilfe steht jetzt im Kopf der Seite (status-bar-style), und das
-   Milchglas darf bleiben. */
-.topbar{padding-top:env(safe-area-inset-top)}
+   Abhilfe steht im Kopf der Seite (status-bar-style) und, fuer alte
+   Symbole, in --oben. Das Milchglas darf bleiben. */
+.topbar{padding-top:var(--oben)}
 .brand{display:flex;align-items:baseline;gap:9px;text-decoration:none;color:inherit}
 .brand{align-items:flex-end;gap:12px}
 .brand .bword{height:23px;width:auto;display:block;flex:none}
@@ -2612,7 +2632,7 @@ body.locked #tabbar{
    Eine Vorschaukachel zum Aufklappen, darunter das Team. Vorher stand
    hier eine Seite mit Augenbraue, Fliesstext und fuenf gleich schweren
    Zeilen — die Firma steht fest, die liest man einmal und nie wieder. */
-#v-firma{ padding-top:calc(env(safe-area-inset-top) + 6px) }
+#v-firma{ padding-top:calc(var(--oben) + 6px) }
 /* Alles ueber #v-firma: .msek bringt aus dem Menue margin:26px 20px mit
    und gewann als spaetere Regel — die Zeile stand damit 40 px breiter
    als der Rest, und die Seite liess sich nach rechts ziehen. */
@@ -3376,20 +3396,20 @@ body.halloflug .tabbar .avatar, body.halloflug #av-zaehler{opacity:0;transition:
 /* Das Korn liegt ueber allem, kaum sichtbar — Papier statt Bildschirm. */
 .jr::after{content:"";position:absolute;inset:0;z-index:30;pointer-events:none;opacity:.14;
   mix-blend-mode:overlay;background-image:var(--jr-korn)}
-.jr-fort{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;right:58px;z-index:40;display:flex;gap:5px}
+.jr-fort{position:absolute;top:calc(14px + var(--oben));left:16px;right:58px;z-index:40;display:flex;gap:5px}
 .jr-fort i{flex:1;height:3px;border-radius:9px;background:rgba(255,255,255,.28);overflow:hidden}
 .jr-fort i b{display:block;height:100%;width:0;background:#fff;border-radius:inherit}
 .jr-fort i.durch b{width:100%}
 .jr-fort i.jetzt b{animation:jrFort var(--dauer,6.5s) linear forwards}
 .jr.pause .jr-fort i.jetzt b{animation-play-state:paused}
 @keyframes jrFort{to{width:100%}}
-.jr-zu{position:absolute;top:calc(4px + env(safe-area-inset-top));right:10px;z-index:41;width:42px;height:42px;border:0;border-radius:50%;
+.jr-zu{position:absolute;top:calc(4px + var(--oben));right:10px;z-index:41;width:42px;height:42px;border:0;border-radius:50%;
   cursor:pointer;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;transition:scale .2s var(--ease-out)}
 .jr-zu:active{scale:.9}
 .jr-zu svg{width:16px;height:16px}
 
 .jr-kin{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
-  padding:calc(70px + env(safe-area-inset-top)) 26px calc(56px + env(safe-area-inset-bottom));gap:14px;
+  padding:calc(70px + var(--oben)) 26px calc(56px + env(safe-area-inset-bottom));gap:14px;
   max-width:520px;margin:0 auto}
 .jr-kick{font-family:var(--font-dis);font-weight:500;font-size:22px;letter-spacing:-.01em;line-height:1.15;margin:0;opacity:.94}
 .jr-klein{font-size:13.5px;line-height:1.5;opacity:.82;margin:0;max-width:32ch}
@@ -4316,7 +4336,7 @@ body.halloflug .tabbar .avatar, body.halloflug #av-zaehler{opacity:0;transition:
   /* Oben die Aussparung des Geraets mitrechnen — sonst sitzt der Griff
      unter der Uhr des Telefons. An den Seiten dieselben 20 px wie im
      Menue und im uebrigen App-Raster, nicht 18. */
-  padding:calc(8px + env(safe-area-inset-top)) 0 0;
+  padding:calc(8px + var(--oben)) 0 0;
   display:flex;flex-direction:column;
   overflow:hidden}
 .pf-kopf{display:flex;align-items:center;gap:13px;flex:none;
@@ -4431,7 +4451,7 @@ body.halloflug .tabbar .avatar, body.halloflug #av-zaehler{opacity:0;transition:
 .pdfv.weg{animation:pdfvZu .3s var(--ease-blend) forwards}
 @keyframes pdfvAuf{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 @keyframes pdfvZu{to{opacity:0;transform:scale(.96)}}
-.pdfv-kopf{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+.pdfv-kopf{display:flex;align-items:center;gap:12px;padding:calc(10px + var(--oben)) 14px 10px;
   border-bottom:1px solid var(--line-2)}
 .pdfv-name{flex:1;min-width:0;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 .pdfv-rund{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;cursor:pointer;
@@ -4881,11 +4901,11 @@ section#v-onboard.on > #ob-nav{margin-top:auto}
    Abschnitte darunter ohnehin sagen — das Menü soll ruhig anfangen.
    Bleibt: Luft und der Schließen-Knopf. */
 .mkopf{
-  position:relative; height:calc(30px + env(safe-area-inset-top));
+  position:relative; height:calc(30px + var(--oben));
   padding:0 20px; display:block;
 }
 .mzurueck{
-  position:absolute; top:calc(12px + env(safe-area-inset-top)); right:20px;
+  position:absolute; top:calc(12px + var(--oben)); right:20px;
   width:38px; height:38px; border-radius:13px; display:grid; place-items:center;
   border:1px solid var(--karte-rand); background:var(--karte); color:var(--tx-2);
   box-shadow:var(--karte-schatten); transition:.2s var(--ease);
@@ -5230,7 +5250,7 @@ section#v-onboard.on > #ob-nav{margin-top:auto}
      und was darunter geriet, war nicht mehr zu treffen — in der
      Bildauswahl die letzte Reihe, in den persoenlichen Daten der
      Speichern-Knopf. */
-  padding:calc(58px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));
+  padding:calc(58px + var(--oben)) 14px calc(96px + env(safe-area-inset-bottom));
   overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;
   justify-content:flex-start; align-content:start; gap:12px;
@@ -5262,7 +5282,7 @@ section#v-onboard.on > #ob-nav{margin-top:auto}
    führt und nicht hinaus. Gleiche Grösse, gleiche Form. */
 .avgrid .zurueckbtn, .konten .zurueckbtn, .datenbox .zurueckbtn, .uabox .zurueckbtn,
 .rangbox .zurueckbtn, .dlbox .zurueckbtn{
-  position:fixed; left:14px; top:calc(12px + env(safe-area-inset-top));
+  position:fixed; left:14px; top:calc(12px + var(--oben));
   width:38px; height:38px; border-radius:13px; z-index:8;
   border:1px solid var(--karte-rand); background:var(--karte); color:var(--tx-2);
   box-shadow:var(--karte-schatten);
@@ -5569,7 +5589,7 @@ section#v-onboard.on > #ob-nav{margin-top:auto}
 .ein{
   display:none; position:relative; flex-direction:column;
   min-height:100vh; min-height:100svh;
-  padding:calc(env(safe-area-inset-top) + 16px) 4px calc(env(safe-area-inset-bottom) + 14px);
+  padding:calc(var(--oben) + 16px) 4px calc(env(safe-area-inset-bottom) + 14px);
 }
 .ein.on{ display:flex }
 
@@ -5579,7 +5599,7 @@ section#v-onboard.on > #ob-nav{margin-top:auto}
    andere herein. Die Seite laedt danach neu, siehe erscheinungUmschalten();
    die halbe Sekunde davor sieht man die Bewegung. */
 .fassung{
-  position:absolute; top:calc(env(safe-area-inset-top) + 12px); right:6px;
+  position:absolute; top:calc(var(--oben) + 12px); right:6px;
   width:46px; height:46px; border-radius:50%; z-index:2;
   display:grid; place-items:center; color:var(--tx-2);
   background:rgba(var(--tx-rgb),.06); border:1px solid var(--line-2);
@@ -5658,7 +5678,7 @@ section#v-onboard.on > #ob-nav{margin-top:auto}
 #v-pkask, #v-zugang, #v-lokal{ padding-top:0 }
 .fid{ display:flex; flex-direction:column;
   min-height:100vh; min-height:100svh;
-  padding:calc(env(safe-area-inset-top) + 16px) 4px calc(env(safe-area-inset-bottom) + 14px);
+  padding:calc(var(--oben) + 16px) 4px calc(env(safe-area-inset-bottom) + 14px);
 }
 .fid-mitte{ margin:auto 0; display:grid; justify-items:center; text-align:center; gap:15px;
   padding:0 12px 26px; animation:einRein .66s var(--ease-out) both }
@@ -5684,7 +5704,7 @@ section#v-onboard.on > #ob-nav{margin-top:auto}
 @keyframes blattGrund{ from{ opacity:0 } }
 .blatt-karte{
   position:absolute; left:0; right:0; bottom:0;
-  top:calc(env(safe-area-inset-top) + 30px);
+  top:calc(var(--oben) + 30px);
   background:var(--ink-1); border-radius:30px 30px 0 0;
   padding:0 20px calc(env(safe-area-inset-bottom) + 24px);
   overflow-y:auto; -webkit-overflow-scrolling:touch;
@@ -5761,7 +5781,7 @@ body.blattoffen #lg-start{ transform:scale(.93); opacity:.5 }
 
 /* ─── Funnel ─────────────────────────────────────────────────────
    Oben die Zaehlung und ein Balken, darunter die Frage. Sonst nichts. */
-#v-onboard{ padding-top:calc(env(safe-area-inset-top) + 18px) }
+#v-onboard{ padding-top:calc(var(--oben) + 18px) }
 .obkopf{ display:flex; align-items:center; gap:10px; max-width:430px; margin:0 auto; width:100% }
 .obzurueck{ width:34px; height:34px; margin-left:-8px; border-radius:50%;
   display:grid; place-items:center; color:var(--tx-2); flex:none }
@@ -5876,7 +5896,7 @@ body.blattoffen #lg-start{ transform:scale(.93); opacity:.5 }
    zum Antippen oder am Rad. Kein Tastaturfeld: eine Uhrzeit tippt
    niemand gern, und die Tastatur schiebt am Handy das halbe Bild weg.
    =============================================================== */
-#v-zeitassi{ padding-top:calc(env(safe-area-inset-top) + 18px);
+#v-zeitassi{ padding-top:calc(var(--oben) + 18px);
   padding-bottom:calc(env(safe-area-inset-bottom) + 20px) }
 .za-kopf{ display:flex; align-items:center; gap:10px; max-width:430px; margin:0 auto; width:100% }
 /* Oben steht nur noch, wo es zurueckgeht. "Woche 1 von 2" und
@@ -5904,7 +5924,7 @@ body.blattoffen #lg-start{ transform:scale(.93); opacity:.5 }
 
 #v-zeitassi{ position:relative }
 /* Aussteigen: dort, wo ein Schliesskreuz hingehoert. */
-.za-zu{ position:absolute; top:calc(env(safe-area-inset-top) + 10px); right:2px; z-index:3;
+.za-zu{ position:absolute; top:calc(var(--oben) + 10px); right:2px; z-index:3;
   width:40px; height:40px; border-radius:50%; display:grid; place-items:center;
   color:var(--tx-3); background:rgba(var(--tx-rgb),.06); transition:.2s var(--ease) }
 .za-zu:active{ transform:scale(.92) }
@@ -6249,7 +6269,7 @@ body.blattoffen #lg-start{ transform:scale(.93); opacity:.5 }
    Die Seite faengt verschlossen an: lesen ja, aendern erst nach einem
    bewussten Tipp. Das Schloss traegt dieselbe Zeile wie die Schalter
    im Funnel — es ist ja auch ein Schalter. */
-#v-hours{ padding-top:calc(env(safe-area-inset-top) + 6px) }
+#v-hours{ padding-top:calc(var(--oben) + 6px) }
 #v-hours > .za-kopf, #v-hours .hr-h, #v-hours .hr-schloss, #v-hours .hr-sperre{
   max-width:430px; width:100%; margin-left:auto; margin-right:auto }
 .hr-h{ margin:14px auto 18px; font-size:clamp(26px,7.2vw,34px) }
@@ -7685,7 +7705,7 @@ function toast(msg, bleib){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-25-2000';
+const APP_STAND = '2026-12-25-2130';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;

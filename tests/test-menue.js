@@ -1074,7 +1074,7 @@ setTimeout(() => {
     /* Die Leiste liegt ueber diesen Flaechen. Was darunter geriet, war
        nicht mehr zu treffen: die letzte Bilderreihe, der Speichern-Knopf. */
     ['Und lassen unten Platz fuer die Leiste',
-     /padding:calc\(58px \+ env\(safe-area-inset-top\)\) 14px calc\(96px \+ env\(safe-area-inset-bottom\)\)/],
+     /padding:calc\(58px \+ var\(--oben\)\) 14px calc\(96px \+ env\(safe-area-inset-bottom\)\)/],
     ['mbody hebt sich ueber die Fusszeile', /\.menu-card\.dlauf \.mbody\{ z-index:6 \}/],
     ['Zurueck-Pfeil sitzt fest', /\.rangbox \.zurueckbtn, \.dlbox \.zurueckbtn\{\s*\n\s*position:fixed/],
     ['Profilbild ohne Fuge zwischen Rahmen und Bild', /\.avbig::after\{content:'';position:absolute;inset:0/],
@@ -1241,6 +1241,16 @@ setTimeout(() => {
    ['Ihre Farbe folgt der Fassung, schon vor dem ersten Anstrich',
     roh.includes("if (sb) sb.content = d ? 'black' : 'default';")
     && roh.indexOf('apple-mobile-web-app-status-bar-style') < roh.indexOf("if (sb) sb.content")],
+   /* Symbole von vor dem 26. September 2026 tragen die alte
+      Einstellung fuer immer in sich, iOS fragt die Seite nicht wieder.
+      Dort weicht der Inhalt dem Weichzeichner aus: 20px mehr Luft,
+      aber nur, wenn die Seite wirklich unter der Statusleiste liegt. */
+   ['Alte Symbole: der Inhalt rueckt aus dem weichen Bereich',
+    roh.includes('--oben:calc(env(safe-area-inset-top, 0px) + min(env(safe-area-inset-top, 0px) * 10, 20px));')],
+   ['Jede Stelle am oberen Rand rechnet mit --oben, keine am Rand vorbei',
+    roh.split('env(safe-area-inset-top').length - 1 === 2
+    && roh.split('var(--oben)').length - 1 >= 20
+    && roh.includes('.topbar{padding-top:var(--oben)}')],
    ['Das Milchglas der Kopfleiste bleibt',
     !roh.includes('html.als-app .topbar')],
    ['Die Wortmarke wird nicht mehr per Filter umgedreht',

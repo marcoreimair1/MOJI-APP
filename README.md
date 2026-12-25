@@ -1821,9 +1821,27 @@ Datei für die Wortmarke bleibt: sie ist ohnehin sauberer als ein Filter. Und da
 noch die dunkelblauen Farben aus der Zeit vor dem Umbranden (`#0A1129`, `#080D22`); iOS kann sie
 für die Statusleiste heranziehen, sie stehen jetzt auf der hellen Fassung (`#F4F1FA`).
 
-**Einen Haken hat es:** iOS liest die Statusleisten-Einstellung womöglich nur, wenn das Lesezeichen
-angelegt wird. Hilft das Neustarten der App nicht, muss es einmal vom Homebildschirm entfernt und
-neu hinzugefügt werden.
+**Einen Haken hat es: iOS speichert die Einstellung im Symbol** und fragt die Seite nie wieder
+danach. Am 25. Dezember 2026 meldete Marco den weichen Streifen noch immer, und im Simulator
+(iOS 27.3, iPhone 18 Pro und iPhone 17e) ließ es sich mit einem Streifenbild nachmessen:
+
+| Symbol angelegt | gespeicherte Einstellung | oben |
+|---|---|---|
+| vor dem 26.09.2026 | `LegacyBlackTranslucent` | weich, auch mit der heutigen Seite |
+| danach, helle Fassung | `Default` | scharf, eigene Fläche |
+| danach, dunkle Fassung | `LegacyBlack` | scharf, eigene Fläche |
+
+Den Weichzeichner kann die Seite nicht abschalten, sie kann ihm nur ausweichen. Seither rechnet
+alles, was am oberen Rand steht, mit **`--oben`** statt direkt mit `env(safe-area-inset-top)`:
+Liegt die Seite unter der Statusleiste, kommen 20 px dazu, sonst bleibt es bei 0. Der Schriftzug
+beginnt damit bei alten Symbolen 31 statt 11 px unter der Kante, bei neuen ändert sich nichts.
+Neue Regeln am oberen Rand müssen ebenfalls `var(--oben)` nehmen; `tests/test-menue.js` zählt mit.
+
+**Was der Simulator nicht zeigt:** Dort endet die Unschärfe genau an der Kante der Statusleiste, am
+echten iPhone reichte sie im September bis in die Buchstaben darunter. Die 20 px sind nach jenem
+Bildschirmfoto bemessen, nicht am Gerät nachgeprüft. Wer den Streifen ganz loswerden will, entfernt
+das Symbol und legt es in Safari neu an; danach ist einmal neu anzumelden, weil iOS der App vom
+Homebildschirm einen eigenen Speicher gibt.
 
 ### Die Leiste unten
 
@@ -3016,7 +3034,8 @@ nur einmal" und dass Fragen an info@studiomaru.at gehen — die Absenderadresse 
 **Seit 25.12.2026 ohne Vornamen in der Registrierung:** Wer sich registriert, bestimmt den
 Vornamen im Aufruf selbst und konnte so eigenen Text über unsere Adresse an Fremde verschicken.
 `mail/registrierung.html` beginnt jetzt mit „Hi, schön, dass …". In der Anmeldung bleibt der Name,
-dort gehört er zu einem bestehenden Konto. *Muss im Dashboard noch eingetragen werden (→ Abschnitt 18).*
+dort gehört er zu einem bestehenden Konto. Am selben Tag im Dashboard eingetragen und danach
+nachgelesen: gleich der Datei. Die übrigen benutzten Vorlagen enthalten keine Angaben aus dem Aufruf.
 
 Von Hand geht es auch: Dashboard → **Authentication** → **Emails** → **Templates** → Vorlage
 wählen → **Source** → den ganzen Inhalt der Datei einfügen → **Save**. Die Hülle muss in allen drei gleich
@@ -3425,10 +3444,9 @@ Supabase-Schlüssel (`anon`, `service_role`) hat Marco am 25.12.2026 abgeschalte
 *Legacy JWT secret* widerrufen. Nicht wieder einschalten: MOJI läuft vollständig mit den neuen
 (→ Abschnitt 15.4).
 
-**2b · Zwei Handgriffe von Marco aus der Sicherheitsprüfung.** (1) Die neue Registrierungsmail im
-Dashboard eintragen: *Authentication → Emails → Templates → Confirm signup → Source*, ganzen Inhalt
-von `mail/registrierung.html` einfügen, *Save*. (2) Das Kennwort der Sicherung (Schlüsselbund,
-Eintrag *MOJI Sicherung*) in den Passwortmanager kopieren.
+**2b · Handgriffe aus der Sicherheitsprüfung** *(erledigt am 25.12.2026)*. Die neue
+Registrierungsmail ist eingetragen (→ Abschnitt 13). Das Kennwort der Sicherung liegt im
+Schlüsselbund und in Marcos App *Passwörter*, beide Male als *MOJI Sicherung*.
 
 **2c · Git-Geschichte umschreiben** (Marcos Entscheidung vom 25.12.2026): private Mailadressen aus
 einer alten Migration entfernen. Aus der aktuellen Fassung sind sie heraus. Erst machen, wenn kein
