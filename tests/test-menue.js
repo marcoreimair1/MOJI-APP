@@ -152,6 +152,15 @@ wisch(900, 40);
 ok('Wisch nach links loest nicht aus', kontenOffen());
 kontenAuf(false);
 
+/* Diese Seite fehlte in der Liste des Wischs: er schloss das ganze Menue. */
+dtAuf(true);
+ok('Persoenliche Daten offen', dtOffen());
+wisch(40, 900, document.getElementById('dt-vn'));
+ok('Im Eingabefeld wischt es nicht', dtOffen());
+wisch(40, 900);
+ok('Wisch nach rechts schliesst Persoenliche Daten', !dtOffen());
+ok('Und nur die: das Menue bleibt offen', m.classList.contains('on') && !m.classList.contains('zu'));
+
 dlAuf();
 ok('Loeschen offen', dlOffen());
 var griff = document.querySelector('#dlbox .dlz');
@@ -1127,6 +1136,7 @@ setTimeout(() => {
      in der Datei stehen; die Masse selbst sind im Browser nachgemessen. */
   const css = [
     ['Karte laesst sich nicht seitlich schieben', /overflow-y:auto;\s*overflow-x:hidden/],
+    ['Seitlich zieht der Finger, nicht der Browser', /#menu, \.menu-card, \.avgrid, \.konten, \.datenbox, \.uabox, \.dlbox\{ touch-action:pan-y \}/],
     ['Zeilen fahren nicht mehr von der Seite herein', /@keyframes miInVoll\{\s*from\{\s*opacity:0\s*\}\s*\}/],
     ['Karte skaliert beim Oeffnen nicht mehr', /@keyframes menuBlende\{\s*from\{\s*opacity:0\s*\}\s*\}/],
     ['Untermenues sind fest am Fenster', /\.avgrid, \.konten, \.datenbox, \.uabox, \.rangbox, \.dlbox, #konten, #uabox\{\s*\n\s*position:fixed; inset:0/],
@@ -1700,6 +1710,16 @@ setTimeout(() => {
    ['Und es gibt keine Sonderfaelle mehr',
     !roh.includes('.zaehler.tee{') && !roh.includes('.zaehler.beides{')]
   ];
+  /* Der Zurueck-Pfeil und der Wisch fuehren je eine Liste der Flaechen.
+     Laufen sie auseinander, schliesst der Wisch das Falsche. */
+  {
+    const namen = (von, bis) => { const a = roh.indexOf(von), t = roh.slice(a, roh.indexOf(bis, a));
+      return a < 0 ? '' : (t.match(/[a-z]+Offen(?=[(])/g) || []).join(' '); };
+    const pfeil = namen("closest('[data-zurueck]'); if(!b) return;", '}, true);');
+    const wischt = namen('function lage(){', 'menuZu }');
+    E.push({ n: 'Pfeil und Wisch kennen dieselben Flaechen in derselben Reihenfolge',
+             ok: pfeil.split(' ').length >= 6 && pfeil === wischt, z: pfeil + ' | ' + wischt });
+  }
   /* Jedes Motiv braucht seine Datei — ohne diese Pruefung faende man
      eine vergessene erst als leeren Rahmen auf dem Telefon. */
   {

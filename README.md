@@ -1323,6 +1323,13 @@ dieselbe, die das Betriebssystem für *zurück* benutzt. Die Fläche hängt am F
 der Breite oder ein schneller Stups lösen aus, alles darunter federt zurück. Senkrecht bleibt
 dem Rollen überlassen. Dasselbe Muster wie beim Monatsblättern im Kalender.
 
+> **Zwei Fehler, behoben am 25. Dezember 2026.** In *Persönliche Daten* schloss der Wisch gleich
+> das ganze Menü: die Seite fehlte in `lage()`, der Liste der offenen Flächen. Der Pfeil führt
+> dieselbe Liste noch einmal; eine Prüfung vergleicht jetzt beide. Und in Chrome mit
+> Fingerbedienung brach der Wisch auf **jeder** Menüseite ab (`pointercancel`), weil den Flächen
+> `touch-action:pan-y` fehlte. In jsdom fällt das nicht auf, dort gibt es keinen Browser, der den
+> Zug für sich nimmt: solche Gesten mit echten Fingerereignissen nachstellen.
+
 Ausgenommen ist der **Löschen-Griff** (`.dlz`) — der wird selbst nach rechts gezogen. Startet
 der Wisch dort, passiert nichts; startet er daneben, geht das Löschen-Fenster zu. Das ist die
 sichere Richtung: ein danebengegriffener Zug bricht die Löschung ab, statt sie auszulösen.
