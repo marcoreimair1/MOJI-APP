@@ -88,6 +88,11 @@ if(!MOJI_GERAET.darfRein()) MOJI_GERAET.zurWebsite();
      die sichere Wahl fuer Dunkel, falls ein Geraet sie nicht liest. */
   var sb = document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');
   if (sb) sb.content = d ? 'black' : 'default';
+}catch(e){}
+/* Vom Homebildschirm gestartet? Dann gilt die Hoehenregel html.heim. */
+try{
+  if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches)
+    document.documentElement.classList.add('heim');
 }catch(e){}})();
 </script>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -649,6 +654,19 @@ html.zur-website body{display:none}
    Beim Ueberscrollen zog er die festgesetzte Leiste unten mit — genau
    das Huepfen, das man sonst nirgends erklaeren kann. */
 html,body{margin:0;padding:0;min-height:100%;overscroll-behavior-y:none}
+/* Als App vom Homebildschirm reicht die Seite immer ueber den ganzen
+   Schirm. Bei Symbolen von vor dem 26.09.2026 liegt sie unter der
+   Statusleiste, und dort macht iOS das Fenster nur so hoch wie die Seite
+   lang ist: 100% sind 812 von 874 px. Auf einer kurzen Seite stand die
+   Leiste unten deshalb bis zu 47 px zu hoch, und nach jedem Wechsel
+   zwischen Kalender und Export anders (25.12.2026, Marco). 100vh ist dort
+   der ganze Schirm.
+
+   Nur dort: Bei neuen Symbolen hat die Statusleiste ihre eigene Flaeche,
+   100vh zaehlt sie trotzdem mit, und jede Seite liesse sich um 62 px
+   schieben. Unterscheiden laesst es sich am Abstand oben — bei neuen
+   Symbolen ist er 0, und damit bleibt es bei 100%. */
+html.heim, html.heim body{min-height:max(100%, min(100vh, env(safe-area-inset-top, 0px) * 100))}
 body{
   background:var(--ink);
   color:var(--tx);
@@ -4553,6 +4571,13 @@ body.halloflug .tabbar .avatar, body.halloflug #av-zaehler{opacity:0;transition:
 .exwahl .btn:active{transform:scale(.965)}
 .exwahl .btn.breit{grid-column:1/-1}
 .exwahl .btn[hidden] + .btn{grid-column:1/-1}
+/* Bis zum Senden: die Kugel rollt den Balken voll. */
+.exfrist{grid-column:1/-1;position:relative;height:16px;margin:-10px 0 18px}
+.exfrist::before,.exfrist i{content:'';position:absolute;left:0;right:0;top:5px;height:6px;border-radius:9px;background:rgba(var(--marke-rgb),.16)}
+.exfrist i{background:var(--butter);transform:scaleX(0);transform-origin:0 50%}
+.exfrist u{position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;box-sizing:border-box;border:2.5px solid #fff;
+  background:linear-gradient(180deg,#B0F01B,#62F58A 50%,#1BF7C4) padding-box,#fff border-box;
+  box-shadow:0 3px 8px -3px rgba(var(--s-schatten),.7)}
 
 /* ─── Der Brief ans Buero ─── */
 .exbrief{position:absolute;z-index:3;left:50%;top:50%;width:min(84vw,322px);translate:-50% -50%;box-sizing:border-box;
@@ -7504,7 +7529,7 @@ function toast(msg, bleib){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-25-2350';
+const APP_STAND = '2026-12-25-2355';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -9996,7 +10021,11 @@ function fitScreen(el){
   if(!el || !el.classList.contains('on')) return;
   if(el.classList.contains('fn')){ el.style.minHeight = ''; return; }
   el.style.minHeight = '0px';
-  const oben = el.getBoundingClientRect().top + window.scrollY;
+  /* Ueber offsetTop, nicht getBoundingClientRect: die Ansicht gleitet beim
+     Wechsel 14 px herein, und mitten darin gemessen fehlte dieses Stueck
+     unten. */
+  let oben = 0;
+  for(let e = el; e; e = e.offsetParent) oben += e.offsetTop;
   el.style.minHeight = Math.max(0, Math.round(window.innerHeight - oben)) + 'px';
 }
 function fitAll(){ $$('.view.on').forEach(fitScreen); }
@@ -17593,6 +17622,8 @@ function ruhigGestellt(){
 const EX_ZEILEN = [[15,42,11],[15,36,11],[15,44,11],[15,28,9],[15,42,11],[15,38,11]];
 const EX_PUNKT = .36, EX_STIFT = .3;                      /* Kugel als Punkt und als Stift, 1 ist das Siegel */
 const EX_AB = 960, EX_FALL = 95;
+/* So lange laesst sich das Senden noch abbrechen. */
+let EX_FRIST = 5000;
 const EX_ROLLT = 'cubic-bezier(.4,.05,.5,1)', EX_FEDER = 'cubic-bezier(.3,1.32,.5,1)', EX_SPRUNG = 'cubic-bezier(.3,1.7,.5,1)';
 function exRoll(i){ return Math.max(140, 222 - i * 12); }
 /* So lange schreibt sie. Schneller ist das PDF nie auf dem Schirm. */
@@ -17683,8 +17714,8 @@ function exOverlay(list, von){
     +     '<button class="btn btn-out" id="ex-fertig" type="button">Fertig</button>'
     +   '</div>'
     +   '<div class="exwahl" data-w="brief" hidden>'
-    +     '<button class="btn btn-out" id="ex-zurueck" type="button">Zurück</button>'
-    +     '<button class="btn btn-p" id="ex-ab" type="button">' + EX_FLIEGER + 'Abschicken</button>'
+    +     '<span class="exfrist" aria-hidden="true"><i></i><u></u></span>'
+    +     '<button class="btn btn-out breit" id="ex-halt" type="button">Abbrechen</button>'
     +   '</div>'
     +   '<div class="exwahl" data-w="da" hidden>'
     +     '<button class="btn btn-p breit" id="ex-zu" type="button">Fertig</button>'
@@ -17798,10 +17829,10 @@ function exOverlay(list, von){
         else if(sichern){ $('span', kT).textContent = 'Speichern'; kT.onclick = () => sichern(); }
         else kT.hidden = true;
 
-        /* Das Blatt selbst fuehrt zum Dokument: in Safari als neuer Tab
-           (ansehen), sonst ueber das Teilen-Blatt mit seiner Vorschau.
-           ansehen() laeuft ohne vorheriges Warten, sonst haelt Safari den
-           Tab fuer ein Popup und blockt ihn. */
+        /* Das Blatt selbst fuehrt zum Dokument, siehe pdfAnsehen(): in
+           Safari als neuer Tab, sonst in MOJIs eigener Ansicht. ansehen()
+           laeuft ohne vorheriges Warten, sonst haelt Safari den Tab fuer
+           ein Popup und blockt ihn. */
         stapel.onclick = e => {
           if(!ov.classList.contains('tippbar')) return;
           if(!(ansehen && ansehen(e))) los();
@@ -17824,7 +17855,7 @@ function exOverlay(list, von){
         let bleibt = [];                        /* Animationen, die stehen bleiben, bis alles zurueckgesetzt wird */
         const halt = a => { if(a) bleibt.push(a); return a; };
         const mojiAuf = y => { mojiHalt.style.transform = y ? 'translateY(' + y.toFixed(1) + 'px)' : ''; };
-        const titelFertig = $('#ex-ov-t').textContent, unterFertig = $('#ex-ov-s').textContent;
+        const titelFertig = $('#ex-ov-t').textContent;
         const siegelWeg = weg => {
           const e = ecke(), k = Object.assign({}, e, { s:0 });
           kugel.style.transform = exKugelBei(weg ? k : e);
@@ -17840,14 +17871,53 @@ function exOverlay(list, von){
           siegelWeg(false);
           satz(t1, t2); zeig('fertig'); tippbar(true);
         };
+        /* Der Brief geht von selbst (25.12.2026, Marco: „ich brauche ja
+           nichts bestaetigen, weil ich kann ja den Text sowieso nicht
+           aendern"). Darunter rollt die Kugel den Balken voll; bis sie
+           ankommt, haelt „Abbrechen" alles auf. Vorher geht nichts an den
+           Server.
+
+           Gezaehlt wird in Bildern, nicht mit einem Wecker: legt jemand
+           MOJI weg, steht der Balken und laeuft danach weiter — gesendet
+           wird nur, was man auch sieht. */
+        let frist = 0, fristDa = 0;
+        const fristAus = () => { cancelAnimationFrame(frist); frist = 0; };
+        const fristAn = dann => {
+          const bahnB = $('.exfrist', ov), voll = $('i', bahnB), ball = $('u', bahnB);
+          const weit = Math.max(0, bahnB.offsetWidth - ball.offsetWidth);
+          let vor = performance.now();
+          fristDa = 0;
+          const mal = () => {
+            const u = Math.min(1, fristDa / EX_FRIST);
+            voll.style.transform = 'scaleX(' + u.toFixed(4) + ')';
+            ball.style.transform = 'translateX(' + (weit * u).toFixed(1) + 'px)';
+          };
+          const schritt = jetzt => {
+            if(!frist || !ov.isConnected) return;
+            fristDa += Math.min(100, Math.max(0, jetzt - vor)); vor = jetzt;
+            mal();
+            if(fristDa >= EX_FRIST){ frist = 0; dann(); return; }
+            frist = requestAnimationFrame(schritt);
+          };
+          mal();
+          frist = requestAnimationFrame(schritt);
+        };
         const briefAuf = () => {
-          if(laeuft) return;
+          if(laeuft || frist) return;
           tippbar(false);
           $('.exbr-in', ov).innerHTML = '<div class="exbr-kopf"><b></b><small></small></div>'
             + post.text.map(() => '<p></p>').join('') + '<div class="exbr-pdf">' + EX_BLATT + '<span></span></div>';
           $('.exbr-kopf b', ov).textContent = 'An ' + post.name;
           $('.exbr-kopf small', ov).textContent = post.betreff;
-          $$('.exbr-in p', ov).forEach((p, i) => { p.textContent = post.text[i]; });
+          /* Wort fuer Wort, als schriebe MOJI gerade. */
+          let w = 0;
+          $$('.exbr-in p', ov).forEach((p, i) => post.text[i].split(/(\s+)/).forEach(s => {
+            if(!s.trim()){ p.appendChild(document.createTextNode(s)); return; }
+            const e = document.createElement('span');
+            e.textContent = s; p.appendChild(e);
+            an(e, [{ opacity:0 }, { opacity:1 }], 240, { delay:380 + 36 * w++ });
+          }));
+          an($('.exbr-pdf', ov), [{ opacity:0, transform:'translateY(8px)' }, { opacity:1, transform:'none' }], 420, { delay:460 + 36 * w, easing:EX_FEDER });
           $('.exbr-pdf span', ov).textContent = post.datei;
           brief.hidden = false;
           ov.classList.add('brief');
@@ -17859,13 +17929,20 @@ function exOverlay(list, von){
           an($('.exbr-in', ov), [{ opacity:0 }, { opacity:0, offset:.3 }, { opacity:1 }], 460);
           mojiAuf(-(bh - m.H) / 2 - hebt);
           mjSchau(moji, brief);
-          satz('Passt das so?', 'Antworten kommen direkt an deine Mail.');
+          satz('Geht gleich an ' + post.name, '');
           zeig('brief');
+          fristAn(abschicken);
         };
-        $('#ex-zurueck', ov).onclick = () => { if(!laeuft) zurueck(titelFertig, unterFertig); };
+        /* Wer „An … senden" doppelt antippt, trifft beim zweiten Mal diesen
+           Knopf — das ist kein Abbrechen. */
+        $('#ex-halt', ov).onclick = () => {
+          if(!frist || fristDa < 300) return;
+          fristAus();
+          zurueck(titelFertig, 'Es wurde nichts gesendet.');
+        };
 
         /* ── Einpacken, siegeln, fliegen ──
-           Gesendet wird sofort, waehrend der Brief in den Umschlag geht.
+           Gesendet wird jetzt, waehrend der Brief in den Umschlag geht.
            Fliegen darf er erst, wenn der Server ihn angenommen hat. */
         const einpacken = async () => {
           const m = mass(), UY = ruhig ? 0 : 10;                                  /* Mitte des Umschlags unter der Mitte */
@@ -17906,7 +17983,7 @@ function exOverlay(list, von){
           halt(an(flug, B, 900, { fill:'both' }));
           await wait(ruhig ? 0 : 760);
         };
-        $('#ex-ab', ov).onclick = async () => {
+        const abschicken = async () => {
           if(laeuft) return;
           laeuft = true;
           zeig(null);
@@ -18060,7 +18137,9 @@ async function buildPdf(list, von = null){
       if(rest > 0) await wait(rest);
       const android = istAndroid();
       ov.finish(total === 1 ? 'Dein ' + MONTHS[list[0].m] + ' ist fertig' : 'Deine ' + total + ' Monate sind fertig',
-                android ? 'Tipp aufs Blatt zum Öffnen' : 'Tipp aufs Blatt zum Ansehen');
+                'Tipp aufs Blatt zum Ansehen');
+      /* Bis jemand tippt, ist der Zeichner da — dann geht es ohne Warten auf. */
+      if(pdfSelbst()) pdfjsHolen().catch(() => {});
       /* Wo das Geraet Dateien teilen kann — das iPhone —, verlaesst das
          PDF die App nicht mehr. Vorher wurde es als blob-Adresse im
          selben Tab geoeffnet. Die lebt nur so lange wie die Seite, die
@@ -18080,14 +18159,15 @@ async function buildPdf(list, von = null){
         /* Erst jetzt zählt der Monat: die Datei ist geschrieben. */
         merkeExporte(list);
         const inhalt = datei || new Blob([doc.output('blob')], { type:'application/pdf' });
-        const adresse = pdfAdresse(inhalt), sendung = post ? bueroKennung() : '';
+        const sendung = post ? bueroKennung() : '';
+        pdfAdresse(inhalt);
         await wait(ruhigGestellt() ? 200 : 1000);
         await ov.wahl(datei ? () => navigator.share({ files:[datei], title:name }) : null,
-                      e => android ? pdfZeigen(inhalt, name, datei, e) : pdfImTab(adresse),
+                      e => pdfAnsehen(inhalt, name, datei, e),
                       post ? { name:BUERO, betreff:'Arbeitszeit ' + bueroMonate(list), datei:name,
                                text:bueroText(BUERO, list, ME.vorname + ' ' + ME.nachname),
                                senden:() => bueroSenden(inhalt, list, sendung).then(() => bueroVermerken(list)) } : null,
-                      android ? null : () => pdfSpeichern(adresse, name));
+                      android ? null : () => pdfSpeichern(_pdfAdresse, name));
       } else {
         await wait(1250);
         pdfVermerken();
@@ -18114,8 +18194,10 @@ async function buildPdf(list, von = null){
    bei jsPDF, sondern erst beim naechsten Export.
 
    Als App vom Homebildschirm gibt es keine Tabs, und ein neues Fenster
-   laeuft dort ausserhalb der App und erreicht die Datei nicht. Dann
-   bleibt es beim Teilen-Blatt, dessen Vorschau zum Dokument fuehrt. */
+   laeuft dort ausserhalb der App und erreicht die Datei nicht. Bis zum
+   25.12.2026 kam dann das Teilen-Blatt: zweimal dasselbe, denn dafuer
+   gibt es den Knopf. Seither zeigt MOJI das PDF dort selbst (pdfZeigen),
+   wie auf Android. */
 let _pdfAdresse = null;
 function pdfAdresse(datei){
   try{
@@ -18129,7 +18211,7 @@ function alsHomeApp(){
     return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   }catch(e){ return false; }
 }
-/* true, wenn der Tab aufgegangen ist — sonst uebernimmt das Teilen-Blatt. */
+/* true, wenn der Tab aufgegangen ist — sonst uebernimmt pdfZeigen(). */
 function pdfImTab(adresse){
   if(!adresse || alsHomeApp()) return false;
   try{ return !!window.open(adresse, '_blank'); }catch(e){ return false; }
@@ -18138,9 +18220,14 @@ function pdfImTab(adresse){
    zuverlaessig an — der Tab blieb leer oder meldete einen Fehler
    (Nutzerin mit Android-Handy, 14.10.2026). Dort zeigt MOJI das PDF in
    einer eigenen Ansicht (pdfZeigen, unten); pdfSpeichern ist darin der
-   Knopf „Speichern". Am iPhone bleibt es beim neuen Tab. */
+   Knopf „Speichern". In Safari am iPhone bleibt es beim neuen Tab. */
 function istAndroid(){
   try{ return /Android/i.test(navigator.userAgent || ''); }catch(e){ return false; }
+}
+/* Zeigt MOJI das PDF selbst, oder kann es der Browser in einem Tab? */
+function pdfSelbst(){ return istAndroid() || alsHomeApp(); }
+function pdfAnsehen(inhalt, name, datei, e){
+  return (!pdfSelbst() && pdfImTab(_pdfAdresse)) || pdfZeigen(inhalt, name, datei, e);
 }
 function pdfSpeichern(adresse, name){
   if(!adresse) return false;
@@ -18154,12 +18241,19 @@ function pdfSpeichern(adresse, name){
     return true;
   }catch(e){ return false; }
 }
-/* ─── Die PDF-Ansicht in MOJI (Android) ────────────────────────────
+/* ─── Die PDF-Ansicht in MOJI ──────────────────────────────────────
+   Auf Android, in der App vom Homebildschirm und ueberall, wo der
+   Browser den neuen Tab blockt.
+
    Auch das Speichern half nicht ueberall: je nach Browser — etwa wenn
    MOJI aus WhatsApp oder Facebook heraus offen ist — schluckt Android
    den Download stumm (14.10.2026). Darum zeigt MOJI das PDF dort selbst:
    pdf.js zeichnet die Seiten, darunter Teilen und Speichern. pdf.js wird
-   erst beim ersten Ansehen geladen. Zurueck am Handy schliesst die Ansicht. */
+   erst geladen, wenn ein PDF fertig ist. Zurueck am Handy schliesst die
+   Ansicht.
+
+   Am iPhone gibt es darin nur Teilen: ein Download verlaesst dort die
+   App, und „In Dateien sichern" steht ohnehin im Teilen-Blatt. */
 const PDFJS_URL = 'bibliothek/pdf-3.11.174.js';
 const PDFJS_WORKER = 'bibliothek/pdf-worker-3.11.174.js';
 let _pdfjsLaden = null;
@@ -18187,6 +18281,7 @@ let _pdfv = null;
 function pdfZeigen(inhalt, name, datei, e){
   if(!inhalt) return false;
   if(_pdfv) pdfvZu(true);
+  const sichern = istAndroid() || !datei;
   const el = document.createElement('div');
   el.className = 'pdfv';
   el.setAttribute('role', 'dialog');
@@ -18199,7 +18294,7 @@ function pdfZeigen(inhalt, name, datei, e){
     + '</div>'
     + '<div class="pdfv-seiten"><p class="pdfv-laedt">PDF wird geöffnet …</p></div>'
     + '<div class="pdfv-fuss">'
-    +   '<button class="btn btn-out" data-pdfv="speichern">' + PDFV_SICHERN + 'Speichern</button>'
+    +   (sichern ? '<button class="btn btn-out" data-pdfv="speichern">' + PDFV_SICHERN + 'Speichern</button>' : '')
     +   (datei ? '<button class="btn btn-p" data-pdfv="teilen">' + EX_TEILEN + 'Teilen</button>' : '')
     + '</div>';
   $('.pdfv-name', el).textContent = name || 'PDF';
@@ -18221,15 +18316,30 @@ function pdfZeigen(inhalt, name, datei, e){
         if(!err || err.name !== 'AbortError') toast('Teilen hat nicht geklappt');
       });
     }
-    if(was === 'zoom'){
-      const gross = !el.classList.contains('gross');
-      el.classList.toggle('gross', gross);
-      b.setAttribute('aria-pressed', String(gross));
-      b.setAttribute('aria-label', gross ? 'Verkleinern' : 'Vergrößern');
-    }
+    if(was === 'zoom') pdfvLupe(el);
+  });
+  /* Ein Tipp auf die Seite vergroessert genau dort, der naechste geht
+     zurueck — am Handy sucht niemand zuerst nach der Lupe. */
+  $('.pdfv-seiten', el).addEventListener('click', ev => {
+    if(ev.target.classList.contains('pdfv-seite')) pdfvLupe(el, ev);
   });
   pdfvZeichnen(inhalt, el);
   return true;
+}
+/* Auf doppelte Groesse und zurueck. Die Stelle unter dem Finger bleibt
+   unter dem Finger, bei der Lupe ist es die Mitte. */
+function pdfvLupe(el, ev){
+  const b = $('[data-pdfv="zoom"]', el), host = $('.pdfv-seiten', el), r = host.getBoundingClientRect();
+  const seite = ev ? ev.target : $('.pdfv-seite', host);
+  const x = ev ? ev.clientX : r.left + r.width / 2, y = ev ? ev.clientY : r.top + r.height / 2;
+  const v = seite && seite.getBoundingClientRect();
+  const gross = el.classList.toggle('gross');
+  b.setAttribute('aria-pressed', String(gross));
+  b.setAttribute('aria-label', gross ? 'Verkleinern' : 'Vergrößern');
+  if(!v || !v.width) return;
+  const n = seite.getBoundingClientRect();
+  host.scrollLeft += n.left + (x - v.left) / v.width * n.width - x;
+  host.scrollTop += n.top + (y - v.top) / v.height * n.height - y;
 }
 async function pdfvZeichnen(inhalt, el){
   const host = $('.pdfv-seiten', el);
@@ -18259,7 +18369,7 @@ async function pdfvZeichnen(inhalt, el){
     console.warn('[MOJI] PDF-Ansicht', err);
     if(!el.isConnected) return;
     host.innerHTML = '<p class="pdfv-laedt">Die Vorschau lässt sich gerade nicht zeigen (keine Verbindung?). '
-      + 'Mit „Speichern" liegt das PDF in deinen Downloads.</p>';
+      + ($('[data-pdfv="speichern"]', el) ? 'Mit „Speichern" liegt das PDF in deinen Downloads.' : 'Über „Teilen" kommst du trotzdem an das PDF.') + '</p>';
   }
 }
 function pdfvZu(sofort){

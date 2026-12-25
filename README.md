@@ -706,9 +706,17 @@ Bühne weg ist — sie lag auf kleinen Handys über den Knöpfen.
 ### Post ans Büro *(25. Dezember 2026)*
 
 Nach dem Export steht groß **An … senden**: MOJI schickt die Aufzeichnung direkt an die Assistenz im
-Büro. Vorher zeigt es den Brief (*Passt das so?*). Nach *Abschicken* geht er in einen Umschlag, die
-Kugel siegelt ihn, und er fliegt davon — aber erst, wenn der Server ihn angenommen hat. Klappt es
-nicht, liegt das Blatt wieder da, mit dem Grund und mit *Teilen* als Ausweg.
+Büro. MOJI schreibt den Brief Wort für Wort, darunter rollt die Kugel einen Balken voll
+(`EX_FRIST`, 5 s). Dann geht er in einen Umschlag, die Kugel siegelt ihn, und er fliegt davon — aber
+erst, wenn der Server ihn angenommen hat. Klappt es nicht, liegt das Blatt wieder da, mit dem Grund
+und mit *Teilen* als Ausweg.
+
+- **Ohne Bestätigen** (Marco, 25.12.2026): Am ersten Tag fragte MOJI *Passt das so?* und wartete auf
+  *Abschicken*. Am Text lässt sich aber nichts ändern, also gibt es nichts zu bestätigen. Dafür hält
+  **Abbrechen** alles auf, solange der Balken läuft; vorher geht nichts an den Server.
+- **Der Balken zählt in Bildern, nicht mit einem Wecker:** Liegt MOJI im Hintergrund, steht er und
+  läuft danach weiter. Gesendet wird nur, was man auch sieht. Die ersten 300 ms gilt *Abbrechen*
+  nicht, sonst bräche ein Doppeltipp auf *An … senden* gleich wieder ab.
 
 - **Wer die Post bekommt, steht nur in der Datenbank:** Tabelle `firmen`, Spalten `buero_name` und
   `buero_mail`. Dieses Repo ist öffentlich, deshalb steht hier keines von beiden. Sind sie leer, gibt
@@ -753,9 +761,14 @@ neben *Fertig* zurück (→ *Post ans Büro*).
 des Browsers. Der MOJI-Tab bleibt dahinter stehen, nichts lädt neu. Die blob-Adresse dafür
 (`pdfAdresse()`) wird erst beim nächsten Export freigegeben, nicht nach 40 s wie bei jsPDF.
 `window.open` steht dabei direkt im Tipp, ohne `await` davor — sonst hält Safari den Tab für
-ein Popup. Geht kein Tab auf (Popup geblockt), oder läuft MOJI als **App vom Homebildschirm**
-(`alsHomeApp()`: dort gibt es keine Tabs, und ein neues Fenster läuft außerhalb der App und
-erreicht die Datei nicht), übernimmt das Teilen-Blatt mit seiner Vorschau. Teilen oder „Fertig" schließt die Bühne; bricht man das Teilen-Blatt ab, bleibt sie stehen.
+ein Popup. Teilen oder „Fertig" schließt die Bühne; bricht man das Teilen-Blatt ab, bleibt sie stehen.
+
+**Als App vom Homebildschirm zeigt MOJI das PDF selbst** (seit 25. Dezember 2026, `pdfAnsehen()`).
+Dort gibt es keine Tabs, und ein neues Fenster läuft außerhalb der App und erreicht die Datei nicht
+(`alsHomeApp()`). Bis dahin kam deshalb das Teilen-Blatt, und der Tipp aufs Blatt machte dasselbe
+wie der Knopf darunter (Marco). Jetzt geht dieselbe Ansicht auf wie auf Android
+(`pdfZeigen()`, nächster Abschnitt), ebenso, wenn der Browser den Tab blockt. Am iPhone steht darin
+nur *Teilen*: ein Download verließe die App, und *In Dateien sichern* steht im Teilen-Blatt.
 Kann das Gerät keine Dateien teilen, bleibt es beim Öffnen mit `doc.save()` samt dem Vermerk
 darunter.
 
@@ -765,17 +778,18 @@ Eine Nutzerin mit Android-Handy konnte das PDF nach dem Export nicht ansehen. De
 fertige Blatt öffnet das PDF als blob-Adresse in einem neuen Tab — Safari am iPhone zeigt das,
 Chrome auf Android nicht zuverlässig (leerer Tab oder Fehler). Auf Android (`istAndroid()`) wird
 das PDF jetzt über einen Download-Link mit Dateinamen gespeichert (`pdfSpeichern()`); Android
-meldet „Heruntergeladen · Öffnen" und zeigt es im PDF-Programm des Geräts. Unter dem Blatt steht
-dort „Tipp aufs Blatt zum Öffnen", danach eine Meldung, wo die Datei liegt. *PDF teilen* (Mail, WhatsApp,
-Drive) war nicht betroffen. iPhone und Rechner bleiben beim neuen Tab (`pdfAnsehen()`).
+meldet „Heruntergeladen · Öffnen" und zeigt es im PDF-Programm des Geräts, danach eine Meldung, wo
+die Datei liegt. *PDF teilen* (Mail, WhatsApp,
+Drive) war nicht betroffen. Safari und der Rechner bleiben beim neuen Tab (`pdfImTab()`).
 
 **Zweiter Anlauf, am selben Tag:** Am Handy der Nutzerin ging auch das Speichern nicht (kein
 Hinweis auf eine neue Fassung, sie hatte also den Stand mit dem Speichern). Je nach Browser —
 etwa wenn MOJI aus WhatsApp oder Facebook heraus offen ist — schluckt Android einen Download
 stumm. Seitdem zeigt MOJI das PDF auf Android **selbst** (`pdfZeigen()`): eine eigene Ansicht,
 die von der Stelle des Tipps aufgeht, oben Schließen und eine Lupe (doppelte Breite zum
-Wischen), unten *Speichern* und — wo das Gerät teilen kann — *Teilen*. Die Seiten zeichnet
-pdf.js 3.11.174 aus `bibliothek/`, geladen erst beim ersten Ansehen (`pdfjsHolen()`); ohne Verbindung
+Wischen; seit 25.12.2026 auch per Tipp auf die Seite, `pdfvLupe()` hält die Stelle unter dem Finger),
+unten *Speichern* und — wo das Gerät teilen kann — *Teilen*. Die Seiten zeichnet
+pdf.js 3.11.174 aus `bibliothek/`, geladen, sobald ein PDF fertig ist (`pdfjsHolen()`); ohne Verbindung
 sagt die Ansicht das und verweist auf *Speichern*. Die Zurück-Taste am Handy schließt die
 Ansicht (`history.pushState` / `popstate`). Auf Android führt der Export immer über diese Wahl,
 auch wenn das Gerät keine Dateien teilen kann; dann fällt *PDF teilen* weg.
@@ -784,7 +798,7 @@ Dazu steht im Profilmenü unter „Eine App von Studio MARU" die laufende Fassun
 („Version 14.10.2026 · 15:00", aus `APP_STAND`) — damit sich „hatte sie schon die neue?" sofort
 klären lässt.
 
-Geprüft in `tests/test-export.js` (Android-Kennung, gespieltes pdf.js) und im Browser mit
+Geprüft in `tests/test-export.js` (Android-Kennung, Homebildschirm, gespieltes pdf.js) und im Browser mit
 nachgestelltem Android und echtem pdf.js. Am 25.12.2026 hat Marco bestätigt, dass es auf Android
 wieder geht — diesen Weg (`pdfZeigen()`, `pdfSpeichern()`) nicht ohne Not anfassen.
 
@@ -1947,6 +1961,22 @@ Weichzeichner ergibt Schlieren, das war bei der Kopfleiste schon einmal zu sehen
 Safari fährt die Adressleiste beim Scrollen ein und aus, und eine festgesetzte Leiste wandert dabei
 mit. Am Rand klebend fällt dasselbe Mitwandern nicht auf, weil sie dort ohnehin anliegt. Den
 Sicherheitsabstand des Telefons trägt sie in ihrem eigenen Polster.
+
+**Als App vom Homebildschirm wanderte sie nach oben** (Marco, 25.12.2026, behoben): nach jedem
+Wechsel zwischen Kalender und Export stand sie woanders. Betroffen sind Symbole von vor dem
+26.09.2026, bei denen die Seite unter der Statusleiste liegt. iOS macht das Fenster dort nur so hoch
+wie die Seite lang ist, und `fitScreen()` maß die Seite wiederum am Fenster, noch dazu mitten im
+Hereingleiten der Ansicht. Nachgemessen im Simulator (iOS 27.3, iPhone 18 Pro, 874 px hoch):
+
+| | Leiste endet bei |
+|---|---|
+| vorher, Kalender · Export ohne Banner | 839 · 828 px |
+| nachher, altes Symbol, jeder Wechsel | 874 px |
+| neues Symbol, vorher wie nachher | ganz unten (812 px Fenster, darüber die Statusleiste) |
+
+Seither gilt vom Homebildschirm (`html.heim`, gesetzt im Kopfskript) eine Mindesthöhe von `100vh` —
+aber nur, wenn oben ein Sicherheitsabstand da ist. Bei neuen Symbolen zählt `100vh` die Statusleiste
+mit, und jede Seite ließe sich um 62 px schieben. `fitScreen()` misst jetzt über `offsetTop`.
 
 **Und die Größen hatten kein Verhältnis zueinander:** 23 px Symbole in einer 57 px hohen Leiste,
 daneben ein 38 px großes Bild, das unverändert aus der alten Kopfleiste übernommen war. Jetzt sind
@@ -3898,6 +3928,11 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **PDF direkt ansehen, Senden ohne Bestätigen, Leiste bleibt unten** (25. Dezember 2026): Vom
+  Homebildschirm öffnet der Tipp aufs Blatt das PDF in MOJI statt des Teilen-Blatts. *An … senden*
+  fragt nicht mehr nach, ein Balken lässt fünf Sekunden zum Abbrechen. Die Leiste unten wandert bei
+  alten Symbolen nicht mehr. Einzelheiten in [Abschnitt 4](#4--pdf-export) und unter *Die Leiste
+  unten*. 2352 Prüfungen in 17 Reihen
 - **Neues Arbeitszeitblatt** (25. Dezember 2026): der Monat groß oben, MOJI an der Karte mit der
   Gesamtsumme, ein Balken mit den Anteilen, ein Zeitstrahl für jeden Tag, Wochen am Rand, eine
   Summenzeile und das Siegel neben der Unterschrift; MOJIs Schriften statt Helvetica. Einzelheiten

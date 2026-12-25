@@ -1317,10 +1317,22 @@ setTimeout(() => {
    ['Alte Symbole: der Inhalt rueckt aus dem weichen Bereich',
     roh.includes('--oben:calc(env(safe-area-inset-top, 0px) + min(env(safe-area-inset-top, 0px) * 10, 20px));')],
    ['Jede Stelle am oberen Rand rechnet mit --oben, keine am Rand vorbei',
-    roh.split('env(safe-area-inset-top').length - 1 === 2
+    /* Zwei stecken in --oben selbst, die dritte entscheidet ueber die
+       Seitenhoehe (naechste Regel) und ist kein Polster. */
+    roh.split('env(safe-area-inset-top').length - 1 === 3
     /* 18 seit dem neuen Weg: sechs Einzelseiten teilen sich eine Buehne. */
     && roh.split('var(--oben)').length - 1 >= 18
     && roh.includes('.topbar{padding-top:var(--oben)}')],
+   /* 25.12.2026: Bei alten Symbolen ist das Fenster nur so hoch wie die
+      Seite lang ist. Auf kurzen Seiten stand die Leiste unten zu hoch und
+      nach jedem Wechsel woanders. */
+   ['Als App reicht die Seite ueber den ganzen Schirm, die Leiste sitzt am Rand',
+    roh.includes('html.heim, html.heim body{min-height:max(100%, min(100vh, env(safe-area-inset-top, 0px) * 100))}')],
+   ['Das gilt nur vom Homebildschirm, und schon vor dem ersten Anstrich',
+    roh.indexOf("document.documentElement.classList.add('heim')") > 0
+    && roh.indexOf("document.documentElement.classList.add('heim')") < roh.indexOf('<style>')],
+   ['Gemessen wird ohne das Hereingleiten der Ansicht', (() => { const i = roh.indexOf('function fitScreen(el){');
+     const f = roh.slice(i, roh.indexOf('\n}\n', i)); return i > 0 && f.includes('oben += e.offsetTop') && !/= el\.getBoundingClientRect/.test(f); })()],
    ['Das Milchglas der Kopfleiste bleibt',
     !roh.includes('html.als-app .topbar')],
    ['Die Wortmarke wird nicht mehr per Filter umgedreht',

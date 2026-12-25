@@ -425,6 +425,8 @@ ok('Dann ist Teilen der grosse Knopf', ov6.el.querySelector('#ex-teilen').classL
 const echtMM = window.matchMedia;
 window.matchMedia = q => ({ matches:/reduce/.test(q), addEventListener(){}, addListener(){} });
 window.__post = { rufe:0, ablehnen:null };
+const FRIST_ECHT = EX_FRIST;
+EX_FRIST = 1500;
 const brief9 = () => ({ name:'Ada', betreff:'Arbeitszeit Dezember 2026', datei:'x.pdf', text:bueroText('Ada', DEZ, 'Mia <b>Sommer</b>'),
   senden:() => { window.__post.rufe++; return window.__post.ablehnen ? Promise.reject(window.__post.ablehnen) : Promise.resolve(); } });
 const ov9 = exOverlay(DEZ);
@@ -436,27 +438,46 @@ ok('Mit Buero: an wen es geht, steht auf dem Knopf', q9('#ex-senden').textConten
 ok('Teilen bleibt, tritt aber zurueck', q9('#ex-teilen').textContent === 'Teilen' && q9('#ex-teilen').classList.contains('btn-out'));
 q9('#ex-senden').click();
 ok('Erst sieht man den Brief', !q9('.exbrief').hidden && sicht9('brief') && window.__post.rufe === 0);
+/* Seit 25.12.2026 (Marco): nichts mehr zu bestaetigen. Der Brief geht von
+   selbst, sobald der Balken voll ist — bis dahin gibt es nur Abbrechen. */
+ok('Bestaetigen muss man nichts mehr', !q9('#ex-ab') && !q9('#ex-zurueck')
+   && document.getElementById('ex-ov-t').textContent === 'Geht gleich an Ada');
+ok('Darunter der Balken und ein Knopf zum Abbrechen', !!q9('.exwahl[data-w="brief"] .exfrist i') && q9('.exwahl[data-w="brief"]').querySelectorAll('button').length === 1
+   && q9('#ex-halt').textContent === 'Abbrechen');
+ok('Der Balken faengt leer an', q9('.exfrist i').style.transform === 'scaleX(0.0000)', q9('.exfrist i').style.transform);
+ok('Es bleibt Zeit zum Lesen und Abbrechen', FRIST_ECHT >= 4000 && FRIST_ECHT <= 7000, FRIST_ECHT);
 ok('Mit Empfaenger, Betreff, Text und Anhang', q9('.exbr-kopf b').textContent === 'An Ada' && q9('.exbr-kopf small').textContent === 'Arbeitszeit Dezember 2026'
    && q9('.exbrief p').textContent === 'Hallo Ada,' && q9('.exbr-pdf span').textContent === 'x.pdf');
 ok('Der Name wird Text, nie HTML', !q9('.exbrief p b') && q9('.exbrief').textContent.includes('Mia <b>Sommer</b>'));
 ok('Das Blatt laesst sich dabei nicht antippen', !ov9.el.classList.contains('tippbar'));
-q9('#ex-zurueck').click();
-ok('Zurueck fuehrt zum fertigen Blatt', q9('.exbrief').hidden && sicht9('fertig') && ov9.el.classList.contains('tippbar')
-   && document.getElementById('ex-ov-t').textContent === 'Dein Dezember ist fertig' && window.__post.rufe === 0);
-window.__post.ablehnen = Object.assign(new Error('netz'), { satz:'Keine Verbindung.' });
-q9('#ex-senden').click(); q9('#ex-ab').click(); q9('#ex-ab').click();
-ok('Doppelt tippen schickt einmal', window.__post.rufe === 1, window.__post.rufe);
+q9('#ex-halt').click();
+ok('Der zweite Tipp eines Doppeltipps bricht nicht ab', sicht9('brief') && !q9('.exbrief').hidden);
 /* Auf das Ereignis warten, nicht auf die Uhr: unter Last laufen die
    Zeitgeber spaeter, und feste Pausen liessen die Pruefung wackeln. */
 const bisDahin = async wann => { for(let i = 0; i < 400 && !wann(); i++) await wait(10); };
 const titel9 = () => document.getElementById('ex-ov-t') && document.getElementById('ex-ov-t').textContent;
 (async () => {
+  await bisDahin(() => { const s = q9('.exfrist i').style.transform; return parseFloat(s.slice(7)) > .3; });
+  ok('Der Balken laeuft, gesendet ist noch nichts', parseFloat(q9('.exfrist i').style.transform.slice(7)) > .3 && window.__post.rufe === 0,
+     q9('.exfrist i').style.transform);
+  q9('#ex-halt').click();
+  ok('Abbrechen fuehrt zum fertigen Blatt', q9('.exbrief').hidden && sicht9('fertig') && ov9.el.classList.contains('tippbar')
+     && titel9() === 'Dein Dezember ist fertig' && document.getElementById('ex-ov-s').textContent === 'Es wurde nichts gesendet.');
+  const steht = q9('.exfrist i').style.transform;
+  await wait(120);
+  ok('Danach laeuft nichts weiter und es geht nichts hinaus', q9('.exfrist i').style.transform === steht && window.__post.rufe === 0);
+  EX_FRIST = 60;
+  window.__post.ablehnen = Object.assign(new Error('netz'), { satz:'Keine Verbindung.' });
+  q9('#ex-senden').click(); q9('#ex-senden').click();
+  await bisDahin(() => window.__post.rufe > 0);
+  ok('Ist der Balken voll, geht der Brief von selbst', window.__post.rufe === 1 && !sicht9('brief'), window.__post.rufe);
   await bisDahin(() => titel9() === 'Das hat nicht geklappt');
+  ok('Doppelt tippen schickt einmal', window.__post.rufe === 1, window.__post.rufe);
   ok('Scheitert es, sagt MOJI warum und das Blatt ist wieder da', titel9() === 'Das hat nicht geklappt'
      && document.getElementById('ex-ov-s').textContent === 'Keine Verbindung.' && sicht9('fertig') && !ov9.el.classList.contains('post'));
   ok('Ohne Siegelrest auf dem Blatt', q9('.petschaft').style.transform === '');
   window.__post.ablehnen = null;
-  q9('#ex-senden').click(); q9('#ex-ab').click();
+  q9('#ex-senden').click();
   await bisDahin(() => ov9.el.classList.contains('da'));
   ok('Dann geht es doch', window.__post.rufe === 2 && titel9() === 'Ada hat Post!');
   ok('Danach gibt es nur noch Fertig', sicht9('da') && !sicht9('fertig') && !sicht9('brief'));
@@ -465,6 +486,7 @@ const titel9 = () => document.getElementById('ex-ov-t') && document.getElementBy
   await bisDahin(() => window.__post.zu);
   ok('Fertig schliesst die Buehne', window.__post.zu === true);
   ov9.stop(); ov9.el.remove();
+  EX_FRIST = FRIST_ECHT;
   window.__postFertig = true;
 })();
 window.matchMedia = echtMM;
@@ -517,9 +539,28 @@ ok('Das PDF geht in einem neuen Tab auf', pdfImTab('blob:https://moji-app.at/x')
 ok('Ohne Adresse kein Tab', pdfImTab(null) === false && geoeffnet.length === 1);
 Object.defineProperty(navigator, 'standalone', { value:true, configurable:true });
 ok('Als App vom Homebildschirm kein Tab-Versuch', pdfImTab('blob:https://moji-app.at/x') === false && geoeffnet.length === 1);
+ok('Dort zeigt MOJI das PDF selbst', pdfSelbst() === true);
+/* Seit 25.12.2026 (Marco): der Tipp aufs Blatt und „Teilen" machten vom
+   Homebildschirm dasselbe. Jetzt geht dort MOJIs eigene Ansicht auf. */
+window.pdfjsLib = { GlobalWorkerOptions:{}, getDocument: function(){ return { promise: new Promise(function(){}) }; } };
+const dateiH = new Blob(['%PDF-1.4 x'], { type:'application/pdf' });
+_pdfAdresse = 'blob:https://moji-app.at/x';
+ok('Vom Homebildschirm geht die eigene Ansicht auf, kein Tab', pdfAnsehen(dateiH, 'H.pdf', dateiH, {}) === true
+   && !!document.querySelector('.pdfv') && geoeffnet.length === 1);
+ok('Am iPhone mit Teilen, ohne den Download, der die App verlaesst', !!document.querySelector('.pdfv [data-pdfv="teilen"]')
+   && !document.querySelector('.pdfv [data-pdfv="speichern"]'));
+pdfvZu(true);
+ok('Kann das Geraet nicht teilen, bleibt Speichern', pdfAnsehen(dateiH, 'H.pdf', null, {}) === true && !!document.querySelector('.pdfv [data-pdfv="speichern"]'));
+pdfvZu(true);
 delete navigator.standalone;
+_pdfAdresse = 'blob:https://moji-app.at/x';
+ok('In Safari bleibt es beim Tab', pdfSelbst() === false && pdfAnsehen(dateiH, 'S.pdf', dateiH, {}) === true
+   && geoeffnet.length === 2 && !document.querySelector('.pdfv'));
 window.open = function(){ return null; };
 ok('Blockt der Browser den Tab, meldet es das', pdfImTab('blob:https://moji-app.at/x') === false);
+ok('Und MOJI zeigt es selbst, statt das Teilen-Blatt zu oeffnen', pdfAnsehen(dateiH, 'B.pdf', dateiH, {}) === true && !!document.querySelector('.pdfv'));
+pdfvZu(true);
+delete window.pdfjsLib;
 window.open = echtOpen;
 /* Seit 14.10.2026: auf Android wird das PDF gespeichert statt im Tab
    geoeffnet — Chrome zeigte die blob-Adresse dort nicht an. */
@@ -560,10 +601,16 @@ ok('Sie geht von der Stelle des Tipps auf', pv.style.transformOrigin.indexOf('12
 ok('Zurueck am Handy ist vorbereitet', history.state && history.state.pdfv === 1);
 pv.querySelector('[data-pdfv="zoom"]').click();
 ok('Die Lupe vergroessert', pv.classList.contains('gross') && pv.querySelector('[data-pdfv="zoom"]').getAttribute('aria-pressed') === 'true');
-window.__pv = pv;
+ok('Auf Android gibt es Speichern, auch wenn Teilen geht', (() => { pdfZeigen(blobA, 'A.pdf', blobA, {}); const g = !!document.querySelector('.pdfv [data-pdfv="speichern"]') && !!document.querySelector('.pdfv [data-pdfv="teilen"]'); return g; })());
+pdfvZu(true);
+pdfZeigen(blobA, 'Arbeitsaufzeichnung_X_2026-09.pdf', null, { clientX: 120, clientY: 300 });
+window.__pv = document.querySelector('.pdfv');
 setTimeout(function(){
   ok('Zwei Seiten gezeichnet', window.__pv.querySelectorAll('canvas.pdfv-seite').length === 2,
      window.__pv.querySelectorAll('canvas.pdfv-seite').length);
+  { const s = window.__pv.querySelector('canvas.pdfv-seite'), an = () => window.__pv.classList.contains('gross');
+    s.click(); const auf = an(); s.click();
+    ok('Ein Tipp auf die Seite vergroessert, der naechste geht zurueck', auf && !an()); }
   window.dispatchEvent(new window.PopStateEvent('popstate', { state:null }));
   ok('Zurueck schliesst die Ansicht', !_pdfv && window.__pv.classList.contains('weg'));
   delete window.pdfjsLib;
@@ -696,7 +743,9 @@ setTimeout(function auswerten(){
    ['Prozentzahl, Lichtspur, Welle und Glanz sind weg', !/\.(exspur|exwelle|exlicht|exb-glanz|expro|exring)\{/.test(roh)],
    ['Auch das bewegte Bild wird nicht mehr geladen', !/moji-leben\.webp|lebenVorladen/.test(roh)],
    ['Nichts ist unscharf', (() => { const i = roh.indexOf('Beim Export: die Kugel schreibt das Blatt'), j = roh.indexOf('.toast{position:fixed'); return i > 0 && j > i && !/blur\([1-9]/.test(roh.slice(i, j)); })()],
-   ['Der Hauptfaden zeichnet nicht mit', (() => { const i = roh.indexOf('function exOverlay('); return !/requestAnimationFrame|setInterval/.test(roh.slice(i, roh.indexOf('async function bueroHolen', i))); })()],
+   ['Der Hauptfaden zeichnet nicht mit, solange das PDF entsteht', (() => { const i = roh.indexOf('function exOverlay('); const s = roh.slice(i, roh.indexOf('async function bueroHolen', i));
+     const a = s.indexOf('const fristAn = '), b = s.indexOf('const briefAuf = '); return a > 0 && b > a && !/requestAnimationFrame|setInterval/.test(s.slice(0, a) + s.slice(b)); })()],
+   ['Der Balken zaehlt in Bildern: im Hintergrund steht er', /fristDa \+= Math\.min\(100, Math\.max\(0, jetzt - vor\)\)/.test(roh)],
    ['Bewegt werden nur transform und opacity', (() => { const i = roh.indexOf('function exOverlay('); const s = roh.slice(i, roh.indexOf('async function bueroHolen', i));
      return !/\{ *(width|height|top|left|filter|clipPath|margin)\s*:/.test(s); })()],
    ['Das Unterschriftenblatt faltet sich in den Punkt', /sigFalten\(\)\.then\(von => \{ sigZu\(\); buildPdf\(exList\(\), von\); \}\);/.test(roh)],
@@ -705,12 +754,14 @@ setTimeout(function auswerten(){
     /stapel\.onclick = e => \{\s*if\(!ov\.classList\.contains\('tippbar'\)\) return;\s*if\(!\(ansehen && ansehen\(e\)\)\) los\(\);\s*\};/.test(roh)],
    ['Die Adresse lebt bis zum naechsten Export', /if\(_pdfAdresse\) URL\.revokeObjectURL\(_pdfAdresse\);/.test(roh)],
    ['buildPdf reicht Teilen und Ansehen weiter',
-    /await ov\.wahl\(datei \? \(\) => navigator\.share\(\{ files:\[datei\], title:name \}\) : null,\s*\n\s*e => android \? pdfZeigen\(inhalt, name, datei, e\) : pdfImTab\(adresse\),/.test(roh)],
+    /await ov\.wahl\(datei \? \(\) => navigator\.share\(\{ files:\[datei\], title:name \}\) : null,\s*\n\s*e => pdfAnsehen\(inhalt, name, datei, e\),/.test(roh)],
    ['Auf Android auch ohne Teilen ueber die Wahl', /const android = istAndroid\(\);[\s\S]{0,2200}if\(datei \|\| android \|\| post\)\{/.test(roh)],
-   ['Und der Satz unter dem Blatt passt dazu', /android \? 'Tipp aufs Blatt zum Öffnen' : 'Tipp aufs Blatt zum Ansehen'/.test(roh)],
+   ['Und der Satz unter dem Blatt passt dazu', /'Tipp aufs Blatt zum Ansehen'\);/.test(roh) && !/zum Öffnen'\)/.test(roh)],
+   ['Der Zeichner ist schon da, wenn jemand tippt', /if\(pdfSelbst\(\)\) pdfjsHolen\(\)\.catch/.test(roh)],
+   ['Speichern nimmt die Adresse, die gerade gilt', /android \? null : \(\) => pdfSpeichern\(_pdfAdresse, name\)\);/.test(roh)],
    ['Gesendet wird genau die Datei, die man sieht', /senden:\(\) => bueroSenden\(inhalt, list, sendung\)\.then\(\(\) => bueroVermerken\(list\)\)/.test(roh)],
    ['Der Versand glaubt navigator.onLine nicht', (() => { const i = roh.indexOf('async function bueroSenden('); return i > 0 && !/if\(navigator/.test(roh.slice(i, roh.indexOf('\n}\n', i))); })()],
-   ['Eine Kennung je Export, nicht je Tipp', /const adresse = pdfAdresse\(inhalt\), sendung = post \? bueroKennung\(\) : '';/.test(roh)],
+   ['Eine Kennung je Export, nicht je Tipp', /const sendung = post \? bueroKennung\(\) : '';\s*pdfAdresse\(inhalt\);/.test(roh)],
    ['Beim Druecken gibt es nach, solange der Finger liegt', /\.exdone\.tippbar \.exstapel:active\{scale:\.965\}/.test(roh)
     && /stapel\.addEventListener\('touchstart', \(\) => \{\}, \{ passive:true \}\);/.test(roh)],
    ['Hinter Brief und Umschlag liegt kein Blatt mehr', /\.exdone:is\(\.brief,\.post,\.da\) \.exblatt:is\(\.vorn,\.h1,\.h2\)\{opacity:0/.test(roh)],
