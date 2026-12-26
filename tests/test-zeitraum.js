@@ -35,8 +35,8 @@ enterApp();
 var kopf = document.querySelector('#qopen');
 ok('Die Kachel nennt Urlaub und Krankenstand',
    kopf.textContent.indexOf('Urlaub, Krankenstand') >= 0, kopf.textContent);
-ok('Und dass es um einen oder mehrere Tage geht',
-   kopf.textContent.indexOf('mehrere Tage') >= 0);
+ok('In einer einzigen Zeile', kopf.textContent.trim() === 'Urlaub, Krankenstand & mehr' && !kopf.querySelector('small'), kopf.textContent.trim());
+ok('Dass man Von und Bis antippt, steht in der Wahl', /Von und bis antippen/.test(document.querySelector('.zrk-wie').textContent));
 ok('Das abstrakte „Zeitraum eintragen" steht nicht mehr darauf',
    kopf.textContent.indexOf('Zeitraum') < 0);
 var zeichen = document.querySelectorAll('.zrk-arten [data-zi]');
@@ -100,8 +100,10 @@ zrkAuf(true);
 tipp(zeilen[0]);
 ok('Der Modus laeuft', zrModus());
 ok('Die Kachel faellt zusammen', zrk.classList.contains('weg'));
-ok('Im Kopf des Kalenders steht der erste Schritt',
-   klein().classList.contains('zr-schritt') && klein().textContent === 'Ersten Tag antippen', klein().textContent);
+ok('Unter dem Monat steht, was eingetragen wird, und der erste Schritt',
+   klein().classList.contains('zr-schritt') && klein().textContent === 'Urlaub: ersten Tag antippen', klein().textContent);
+ok('Der Heute-Knopf weicht so lange', document.querySelector('#cal-today').hidden);
+ok('Unten steht, was vom Urlaub offen ist', / (Tage?|h) Urlaub offen$/.test(document.querySelector('#zr-sum').textContent), document.querySelector('#zr-sum').textContent);
 ok('Von ist das gefragte Feld', document.querySelector('#zrs-von').classList.contains('dran'));
 ok('Bis noch nicht', !document.querySelector('#zrs-bis').classList.contains('dran'));
 ok('Eintragen bleibt aus, bis ein Tag gewaehlt ist', document.querySelector('#zr-ok').disabled);
@@ -123,7 +125,7 @@ ok('Im laufenden Jahr ohne Jahr', zrTag(new Date()).indexOf(String(new Date().ge
 ok('Jetzt ist Bis gefragt',
    document.querySelector('#zrs-bis').classList.contains('dran')
    && document.querySelector('#zrs-von').classList.contains('voll'));
-ok('Der Kopf sagt den zweiten Schritt', klein().textContent === 'Letzten Tag antippen', klein().textContent);
+ok('Der Kopf sagt den zweiten Schritt', klein().textContent === 'Urlaub: letzten Tag antippen', klein().textContent);
 ok('Ein einzelner Tag laesst sich schon eintragen',
    !document.querySelector('#zr-ok').disabled
    && document.querySelector('#zr-ok-t').textContent === '1 Tag eintragen',
@@ -137,7 +139,7 @@ ok('Der zweite Tipp setzt das Ende', Q.to && Q.to.getDate() === 21);
 ok('10. bis 21. Maerz sind 11 Arbeitstage', zrZaehlen().tage === 11, zrZaehlen().tage);
 ok('Der Knopf nennt sie', document.querySelector('#zr-ok-t').textContent === '11 Tage eintragen',
    document.querySelector('#zr-ok-t').textContent);
-ok('Der Kopf auch', klein().textContent === '11 Arbeitstage gewählt', klein().textContent);
+ok('Der Kopf auch', klein().textContent === 'Urlaub: 11 Arbeitstage', klein().textContent);
 ok('Die Tage dazwischen liegen auf dem Band',
    tag(12).classList.contains('zr-mid') && tag(21).classList.contains('zr-edge'));
 ok('Der Sonntag zaehlt nicht', tag(16).classList.contains('zr-off'));
@@ -197,7 +199,7 @@ ok('Drei Urlaubstage stehen im Profil',
    drei.every(function(k){ return ME.events[k] && ME.events[k].t === 'urlaub'; }));
 ok('Als eine Serie', ME.events['2025-03-10'].ser === '2025-03-10>2025-03-12', ME.events['2025-03-10'].ser);
 ok('Der Modus ist vorbei', !zrModus());
-ok('Der Kopf sagt wieder, wessen Kalender es ist', /^Kalender von/.test(klein().textContent));
+ok('Oben steht wieder nur der Monat', !klein() && document.querySelector('#cal-title').textContent === 'März 2025', document.querySelector('#cal-title').textContent);
 ok('Der Knopf ist fuer das naechste Mal wieder an', !document.querySelector('#zr-ok').disabled);
 ok('Kein Band bleibt liegen', !document.querySelector('#cal-grid .zr-band'));
 ok('Die Kachel ist zurueck', !zrk.classList.contains('weg'));
@@ -265,14 +267,31 @@ Object.keys(ME.events).forEach(function(k){ if(k >= '2025-03-17' && k <= '2025-0
 zrAn('krank');
 var sumK = (tipp(tag(10)), tipp(tag(11)), document.querySelector('#zr-sum').textContent);
 ok('Beim Krankenstand die Stunden, ohne Urlaubstage', /2 Arbeitstage · 16,00 h Krankenstand/.test(sumK) && !/Urlaubstag/.test(sumK), sumK);
-ok('Und kein Urlaubskonto oben', document.querySelector('#zrp-ist').hidden);
+ok('Und kein Urlaubskonto', !/offen/.test(sumK), sumK);
+ok('Oben steht Krankenstand', klein().textContent === 'Krankenstand: 2 Arbeitstage', klein().textContent);
 zrAus();
 zrAn('eigen');
 ok('Beim Vermerk steht das Textfeld da', document.querySelector('#q-textwrap').style.display === 'block');
-ok('Oben heisst es „Vermerk eintragen"', document.querySelector('#zrp-b').textContent === 'Vermerk eintragen');
+ok('Oben heisst es Vermerk', klein().textContent === 'Vermerk: ersten Tag antippen', klein().textContent);
 ok('Die Schriftfarbe ist gesetzt', !!document.body.style.getPropertyValue('--zrf-tx'));
 zrAus();
 ok('Und wieder weggeraeumt', !document.body.style.getPropertyValue('--zrf-tx'));
+
+/* ── 11 · Was vom Urlaub bleibt ──
+   Stand bis 26.12.2026 als Kaestchen in der Kopfleiste, seither unten bei
+   der Summe. Gerechnet wird im laufenden Jahr, dort zieht das Konto ab. */
+(function(){
+  var jetzt = new Date(); CAL.y = jetzt.getFullYear(); CAL.m = jetzt.getMonth(); renderCal();
+  ME.konten.startJahr = CAL.y; ME.konten.topfW = 5;
+  zrAn('urlaub');
+  var vor = zrStand(), t = null;
+  for(var d = 1; d < 28 && !t; d++){ var x = new Date(CAL.y, CAL.m, d); if(x.getDay() > 0 && x.getDay() < 6 && qTouched(x)) t = d; }
+  tipp(tag(t)); tipp(tag(t));
+  var nach = document.querySelector('#zr-sum').textContent;
+  ok('Vorher: was offen ist', /Urlaub offen$/.test(vor.replace(/<[^>]*>/g, '')), vor);
+  ok('Nachher: was dann noch bleibt', /Danach noch [\\d,]+ (Tage?|h) offen/.test(nach), nach);
+  zrAus();
+})();
 
 ME = null;
 window.__FERTIG = true;
@@ -283,18 +302,27 @@ s.textContent = pruef;
 dom.window.document.body.appendChild(s);
 
 const E = dom.window.__E || [];
-[['Die Kachel bleibt 52 px hoch, wie der Kopf im Export',
-  /\.zrk\{position:relative;height:52px;/],
+[['Die Leiste hat ihre Hoehe aus --zrk-h, mit dem auch gerechnet wird',
+  /\.zrk\{position:relative;height:var\(--zrk-h\);/],
+ /* Marco, 26.12.2026: „die Symbole, die so leicht animiert sind, mit
+    diesem leichten Farbverlauf — das hat sich besser angefuehlt". */
+ ['Sie traegt den Verlauf in der Marke', /\.zrk\{[^}]*linear-gradient\(105deg,rgba\(var\(--marke-rgb\),\.17\)/],
+ ['Die Sonne dreht sich', /\[data-zi=urlaub\] svg\{animation:zkSonne 9s/],
+ ['Das Kreuz pocht', /\[data-zi=krank\] svg\{animation:zkPuls 9s/],
+ ['Der Stift kritzelt', /\[data-zi=eigen\] svg\{animation:zkStift 9s/],
  ['Die Wahl legt sich ueber den Kalender, statt ihn zu schieben',
   /\.zrk-wahl\{position:absolute;/],
  ['Sie waechst aus der Kachel heraus', /\.zrk-wahl\{[\s\S]{0,700}transform-origin:50% -24px/],
  ['Das Band wischt mit clip-path, nicht mit scaleX', /@keyframes zrBand\{from\{clip-path:inset\(0 100% 0 0/],
- ['Die Tage im Band haben keinen eigenen Kasten',
-  /body\.zrmodus \.cell\.zr-mid\{background:transparent;border-color:transparent\}/],
+ ['Gefaerbt ist nur die Auswahl: was schon dasteht und das Feld von heute treten zurueck',
+  /body\.zrmodus \.cell\.zr-mid::before,body\.zrmodus \.cell\.zr-edge::before,body\.zrmodus \.cell\.today::after\{opacity:0\}/],
+ ['Erst das Feld, dann der Kalender: er misst, was es uebrig laesst', !/renderCal\(\);\s*zrMalen\(\);/.test(roh)],
+ ['Was nicht zaehlt, wird im Inhalt leiser, ohne Naht zwischen zwei Feldern', !/\.cell\.zr-off\{opacity/.test(roh) && /\.cell\.zr-off\[data-t\]\{--fd:calc\(var\(--kal-deck\) \* \.4\)\}/.test(roh)],
+ ['Das Band wird nach dem Messen gelegt', /fitAll\(\);\s*if\(zrModus\(\)\) zrBand\(\);/],
  ['Kein Umfang-Schalter mehr im Zeitraum', !roh.includes('id="q-scope"') && !roh.includes('#q-scope')],
  ['Andruecken ueber scale, nicht transform', /\.zrk:active\{scale:\.985\}/],
  ['Weniger Bewegung: Kachel und Wahl ruhig',
-  /prefers-reduced-motion:reduce\)\{\s*\n\s*\.zrk::before,\.zrk-arten i\{animation:none\}/],
+  /prefers-reduced-motion:reduce\)\{\s*\n\s*\.zrk::before,\.zrk-arten i svg\{animation:none\}/],
  ['Weniger Bewegung: Band, Nachfedern und Welle ruhig',
   /\.zr-band\.neu,body\.zrmodus \.cell\.zr-neu,#cal-grid\.zr-welle \.cell\{animation:none\}/],
  ['Die Welle fragt matchMedia in try/catch — jsdom kennt es nicht',

@@ -1679,7 +1679,9 @@ setTimeout(() => {
    ['Und die beiden alten Ansichtsknoepfe sind weg',
     !roh.includes('class="btn btn-p fb-n"') && !roh.includes('fb-n{display:none}')],
    ['Die drei Ziele lassen Platz fuer die Leiste',
-    roh.includes('#v-cal, #v-export, #v-firma{padding-bottom:calc(104px + env(safe-area-inset-bottom))}')],
+    roh.includes('#v-export, #v-firma{padding-bottom:calc(104px + env(safe-area-inset-bottom))}')
+    /* Der Kalender misst die Leiste selbst (kalPasst). */
+    && roh.includes('padding-bottom:var(--unten,calc(104px + env(safe-area-inset-bottom)))}')],
    /* Die unsichtbare Flaeche ueber der ganzen Karte ist weg — sie
       stand jedem Knopf im Weg, den die Karte sonst tragen soll. */
    ['Keine Druckflaeche mehr ueber der Karte',

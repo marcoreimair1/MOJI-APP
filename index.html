@@ -288,8 +288,6 @@ html.zur-website body{display:none}
   --c-feier:#78DFF4;
   --c-eigen:#81C08A;
   --c-zeit:#93B8FB;
-  --c-heute:#C861FA;    /* der aktuelle Tag trägt die Marke — "du bist hier" */
-  --c-heute-rgb:200,97,250;
   --za-plus:#70D983;
   --za-minus:#EE6570;
 
@@ -400,8 +398,6 @@ html.zur-website body{display:none}
   --c-feier:#00A7CB;
   --c-eigen:#4EB864;
   --c-zeit:#4163E4;
-  --c-heute:#9912CB;
-  --c-heute-rgb:153,18,203;
   --za-plus:#0A8234;
   --za-minus:#BA1A3A;
 
@@ -481,8 +477,6 @@ html.zur-website body{display:none}
   --c-feier:#00A7CB;
   --c-eigen:#4EB864;
   --c-zeit:#4163E4;
-  --c-heute:#9912CB;
-  --c-heute-rgb:153,18,203;
   --za-plus:#0A8234;
   --za-minus:#BA1A3A;
 
@@ -537,12 +531,6 @@ html.zur-website body{display:none}
 /* Der aktuelle Tag wird weiter unten behandelt — seine Regeln muessen
    NACH dem Original stehen, siehe SPAET. */
 
-/* Zeitausgleich teilte sich im Original die Farbe mit Arbeitszeit
-   (beide #BFD0F2) — jetzt hat er eine eigene und ist im Kalender
-   von einem normalen Arbeitstag zu unterscheiden. */
-.cell[data-t="zeit"]{ border-color:rgba(var(--c-zeit-rgb),.6)!important;
-  background:rgba(var(--c-zeit-rgb-f),.13)!important }
-
 /* Die grosse Urlaubszahl traegt ihre Kategoriefarbe als Schrift, in der
    tieferen Variante: leuchtend sieht sie an einem Rand gut aus, als
    Text auf Weiss nicht (2,0:1). */
@@ -550,19 +538,6 @@ html.zur-website body{display:none}
 .hzo[data-k=ur].minus .hzo-zahl b{ color:var(--za-minus) }
 .hzo.minus .kbar{ visibility:hidden }
 
-/* ─── Platz in der Tageskachel ────────────────────────────────────
-   Auf schmalen Geräten lief der Inhalt einer belegten Kachel um rund
-   8 px über und wurde unten abgeschnitten — "9,00" war halbiert.
-   Das steckt schon im Original und fällt jetzt nur stärker auf, weil
-   getönte Kacheln den Blick anziehen. Gemessen bei 375 px Breite:
-   Kachel 41,6 px, Inhalt plus Polster 45,5 px.
-
-   Geholt wird der Platz aus Polster, Abständen und Symbolgröße —
-   nicht aus der Schriftgröße, die soll lesbar bleiben. */
-.cell{ padding:4px 5px 3px!important; gap:0!important }
-.cell .ico{ width:12px!important; height:12px!important; margin-top:0!important }
-.cell .num{ line-height:1.05 }
-.cell .hrs{ line-height:1 }
 
 /* Der Passkey-Zustand ist eine Ampel, keine Marke: grün heißt aktiv,
    bernstein heißt offen, rot heißt Problem. Hing vorher an --butter
@@ -928,7 +903,7 @@ body.zrkoffen #schnee{opacity:0}
 #app.on{opacity:1}
 .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
 /* Platz für die Tab-Leiste nur dort, wo sie auch steht */
-#v-cal, #v-export, #v-firma{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+#v-export, #v-firma{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 #v-hours{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 
 /* Eine Flaeche, kein Verlauf. Vorher lief der Grund von 74 auf 34
@@ -1448,8 +1423,13 @@ h1.dis i{font-style:italic;color:var(--butter)}
 .mgrid .chip .exhaken.neu{animation:exSiegel .62s .3s var(--feder) backwards}
 @keyframes exSiegel{from{opacity:0;transform:scale(2.6) rotate(-24deg)}40%{opacity:1}}
 :root{--siegel-ring:#1b1428;--kachel:rgba(255,255,255,.065);--kachel-schatten:none}
-:root[data-theme="light"]{--siegel-ring:#fff;--kachel:rgba(255,255,255,.82);--kachel-schatten:0 1px 2px rgba(58,24,88,.05),0 4px 12px -6px rgba(58,24,88,.12)}
-@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--siegel-ring:#fff;--kachel:rgba(255,255,255,.82);--kachel-schatten:0 1px 2px rgba(58,24,88,.05),0 4px 12px -6px rgba(58,24,88,.12)}}
+/* Kalenderseite: die Karte, ihr deckender Ton unter den Feldern, wie
+   kraeftig ein Feld gefaerbt ist und wie kraeftig das der Arbeit. */
+:root{--kal-karte:rgba(34,28,44,.72);--kal-grund:#211b2b;--kal-deck:.26;--kal-arb:.17;--kal-schatten:none}
+:root[data-theme="light"]{--siegel-ring:#fff;--kachel:rgba(255,255,255,.82);--kachel-schatten:0 1px 2px rgba(58,24,88,.05),0 4px 12px -6px rgba(58,24,88,.12);
+  --kal-karte:rgba(255,255,255,.8);--kal-grund:#fdfcfe;--kal-deck:.17;--kal-arb:.075;--kal-schatten:0 20px 50px -34px rgba(58,24,88,.5)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--siegel-ring:#fff;--kachel:rgba(255,255,255,.82);--kachel-schatten:0 1px 2px rgba(58,24,88,.05),0 4px 12px -6px rgba(58,24,88,.12);
+  --kal-karte:rgba(255,255,255,.8);--kal-grund:#fdfcfe;--kal-deck:.17;--kal-arb:.075;--kal-schatten:0 20px 50px -34px rgba(58,24,88,.5)}}
 .yearnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
 .yearnav b{font-family:var(--font-dis);font-size:20px;font-weight:400;font-variant-numeric:tabular-nums}
 .yearnav .rnd{width:36px;height:36px;-webkit-tap-highlight-color:transparent}
@@ -1475,15 +1455,49 @@ body.nobar .topbar{display:none}
 /* ============================================================
    KALENDER
    ============================================================ */
-.calhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
-.calhead .ct{font-family:var(--font-dis);font-size:clamp(26px,5vw,38px);font-weight:400;letter-spacing:-.02em;line-height:1.1}
-/* Das Jahr in Butter — der Monat bleibt weiß, damit die Zeile nicht schreit */
-.calhead .ct i{font-style:normal;color:var(--butter)}
-/* Der Name gehört zur Beschriftung, nicht zur Überschrift — deshalb klein
-   und ruhig, damit Monat und Jahr die Zeile führen. */
-.calhead .ct small{display:block;font-family:var(--font-ui);font-size:9px;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--tx-3);margin-top:3px}
-.cal{margin-top:16px;overflow:hidden}
+/* Seit 26.12.2026 ruhig: oben nur der Monat, darunter die Leiste zum
+   Eintragen, die Karte mit den Tagen und der Monat in Zahlen. Kein Tag
+   hat mehr einen Kasten, Farbe traegt nur, was besonders ist (Marco:
+   „es gibt sehr wenig Leerraeume").
+
+   Die Seite passt immer auf den Schirm, ohne zu rollen. kalPasst() misst,
+   wie viel Hoehe bleibt, und gibt sie als --zh an die Tage; was darueber
+   hinausgeht, verteilt es als --luft zwischen den Teilen. */
+#v-cal{--zrk-h:54px;--zrk-m:14px;--kal-oben:14px}
+#v-cal.on{padding-top:calc(var(--kal-oben) + var(--luft,0px));
+  padding-bottom:var(--unten,calc(104px + env(safe-area-inset-bottom)))}
+#v-cal .card{padding:20px 14px 22px;border:0;border-radius:30px;background:var(--kal-karte);
+  box-shadow:var(--kal-schatten);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Der Kopf traegt nur den Monat, ohne Flaeche und Linie. Er steht nicht
+   fest: muss die Seite einmal rollen (Handy quer), geht er mit, statt
+   ohne Grund ueber dem Inhalt zu liegen. */
+body.kal .topbar{position:relative;background:none;border-bottom-color:transparent;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+/* Vom Homebildschirm haelt --oben schon Abstand zur Statusleiste (siehe
+   dort). Beides zusammen liess oben ein Loch, darum hier nur der Rest. */
+body.kal .topbar-in{--ko:18px;padding:calc(var(--ko) - min(var(--oben),var(--ko) - 4px)) 14px 0 24px}
+.exhead.kkopf{gap:2px;height:44px}
+.kk-t{flex:1;min-width:0;margin:0;font-family:var(--font-dis);font-size:min(28px,6.8vw);font-weight:400;line-height:1.05;
+  letter-spacing:-.03em;white-space:nowrap;color:var(--tx)}
+.kk-t i{font-style:normal;color:var(--tx-3)}
+/* Beim Blaettern gleitet der Monat in die Richtung, in die es geht. */
+.kk-t.vor{animation:kkVor .4s var(--ease-out)}
+.kk-t.zurueck{animation:kkZurueck .4s var(--ease-out)}
+@keyframes kkVor{from{opacity:0;transform:translateX(12px)}}
+@keyframes kkZurueck{from{opacity:0;transform:translateX(-12px)}}
+.kkopf button{flex:none;width:40px;height:44px;display:grid;place-items:center;color:var(--tx-2);
+  transition:scale .18s var(--ease),opacity .2s var(--ease);-webkit-tap-highlight-color:transparent}
+.kkopf button svg{width:19px;height:19px}
+.kkopf button:active{scale:.86}
+.kkopf button:disabled{opacity:.25;cursor:default}
+.kkopf button:focus-visible{outline:2px solid var(--butter);outline-offset:-4px;border-radius:14px}
+/* Zurueck auf den laufenden Monat: steht nur da, wenn man woanders ist. */
+.kkopf #cal-today{width:auto;padding:0 8px;font-size:14px;font-weight:600;color:var(--butter)}
+.kkopf #cal-today[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.kk-t.vor,.kk-t.zurueck{animation:none}}
+/* Der Schnittrahmen fuers Wischen, 4 px groesser als die Tage: sonst
+   schneidet er den Schein unter dem heutigen Tag ab. */
+.cal{margin:-4px;padding:4px;overflow:hidden}
 /* Auf der ganzen Kalenderseite darf waagrecht gewischt werden. */
 #v-cal{touch-action:pan-y}
 /* Blättern: das Blatt folgt dem Finger, fliegt zur Seite weg und das neue
@@ -1491,8 +1505,6 @@ body.nobar .topbar{display:none}
 .cal-grid,.cal-dow{will-change:transform,opacity}
 .cal-grid{transition:transform .34s var(--ease-out),opacity .26s var(--ease)}
 .cal.wischt .cal-grid{transition:none}
-#cal-title{transition:transform .34s var(--ease-out),opacity .26s var(--ease)}
-.cal.blaettert #cal-title{opacity:0;transform:translateY(-4px)}
 
 /* ─── Nochmal auf den Kalender tippen ─────────────────────────────
    Steht man schon darauf, kommt der laufende Monat zurueck und laedt
@@ -1503,9 +1515,8 @@ body.nobar .topbar{display:none}
    nicht so, als waere etwas aus dem Netz geholt worden — die Daten
    liegen ohnehin auf dem Geraet.
 
-   Die Klasse sitzt auf #v-cal und nicht auf .cal, weil Titel und
-   Gitter keine Geschwister sind: der Titel steht in .calhead, das
-   Gitter in .cal. Nur die Ansicht umfasst beide. */
+   Der Titel in der Kopfleiste gleitet von selbst, wenn sich der Monat
+   aendert (.kk-t.vor, .kk-t.zurueck). */
 /* --ease-blend, nicht --ease-out. Das ist hier zum zweiten Mal die
    Lehre: --ease-out ist Expo, nach einem Sechstel der Zeit ist fast
    alles vorbei. Nachgemessen war das Gitter nach 150 von 500 ms schon
@@ -1516,56 +1527,86 @@ body.nobar .topbar{display:none}
   0%{opacity:.15;transform:scale(.975) translateY(-6px)}
   100%{opacity:1;transform:none}
 }
-#v-cal.frisch #cal-title{animation:calFrischT .55s .04s var(--ease-blend) both}
-@keyframes calFrischT{from{opacity:0;transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){
-  #v-cal.frisch #cal-grid, #v-cal.frisch #cal-title{animation:none}
+  #v-cal.frisch #cal-grid{animation:none}
 }
-.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:7px}
-.cal-dow span{text-align:center;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--tx-3)}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.cell{position:relative;aspect-ratio:1/1.06;border-radius:14px;border:1px solid var(--line-2);
-  background:rgba(var(--s-tief),.26);padding:7px 6px 5px;display:flex;flex-direction:column;align-items:center;
-  gap:2px;transition:.2s var(--ease);overflow:hidden}
-.cell:hover{border-color:var(--butter-dim);transform:translateY(-2px)}
-.cell.pad{opacity:.2;pointer-events:none;border-color:transparent;background:transparent}
-.cell.sun{background:rgba(var(--s-tief),.14);border-style:dashed}
-.cell.today{border-color:rgba(var(--tx-rgb),.42);box-shadow:0 0 0 3px rgba(var(--tx-rgb),.07);
-  animation:heutePuls 6.5s ease-in-out infinite}
-@keyframes heutePuls{
-  0%,100%{box-shadow:0 0 0 3px rgba(var(--tx-rgb),.05);border-color:rgba(var(--tx-rgb),.34)}
-  50%    {box-shadow:0 0 0 5px rgba(var(--tx-rgb),.13);border-color:rgba(var(--tx-rgb),.6)}
-}
-.cell.today::after{animation:heutePunkt 6.5s ease-in-out infinite}
-@keyframes heutePunkt{0%,100%{opacity:.6}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){
-  .cell.today,.cell.today::after{animation:none}
-}
-.cell.today .num{color:var(--tx)}
-/* Der Punkt sagt „heute" — er sitzt oben in der Ecke, damit er weder die
-   Stunden noch ein Zeichen verdeckt. Die Farben bleiben den Einträgen. */
-.cell.today::after{content:"";position:absolute;top:5px;right:5px;width:4px;height:4px;
-  border-radius:50%;background:var(--tx);opacity:.8}
-/* Liegt an dem Tag etwas eingetragen, bleibt dessen Farbe führend. */
-.cell.today[data-t]{border-color:rgba(var(--tx-rgb),.5)}
-.cell .num{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
-.cell .hrs{font-size:9.5px;color:var(--tx-3);font-variant-numeric:tabular-nums;margin-top:auto;line-height:1}
-.cell .ico{width:16px;height:16px;margin-top:1px}
-.cell .half{position:absolute;inset:0;pointer-events:none;opacity:.2}
-.cell[data-t="urlaub"]{border-color:rgba(var(--c-urlaub-rgb),.6);background:rgba(var(--c-urlaub-rgb-f),.13)}
-.cell[data-t="krank"]{border-color:rgba(var(--c-krank-rgb),.6);background:rgba(var(--c-krank-rgb-f),.13)}
-.cell[data-t="feier"]{border-color:rgba(var(--c-feier-rgb),.6);background:rgba(var(--c-feier-rgb-f),.13)}
-.cell[data-t="eigen"]{border-color:rgba(var(--c-eigen-rgb),.6);background:rgba(var(--c-eigen-rgb-f),.13)}
-.cell[data-t="zeit"]{border-color:rgba(var(--c-arbeit-rgb),.6);background:rgba(var(--c-arbeit-rgb-f),.13)}
+/* minmax(0,…): sonst drueckt eine lange Stundenzahl auf schmalen Handys
+   die Sonntagsspalte aus der Karte. */
+.cal-dow,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-dow{margin-bottom:8px}
+.cal-dow span{text-align:center;font-size:11.5px;font-weight:500;color:var(--tx-3)}
+/* Ein Tag ist seine Zahl mit den Stunden darunter, ohne Kasten. */
+.cell{position:relative;isolation:isolate;min-width:0;height:var(--zh,46px);border-radius:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  transition:scale .18s var(--ease),opacity .2s var(--ease);-webkit-tap-highlight-color:transparent}
+.cell:active{scale:.93}
+.cell:focus-visible{outline:2px solid var(--butter);outline-offset:-2px}
+.cell.pad{pointer-events:none}
+.cell .num{font-size:16px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;color:var(--tx)}
+.cell .hrs{font-size:10.5px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;color:var(--tx-3);white-space:nowrap}
+/* Sonntag und dienstfrei treten zurueck. */
+.cell.ruht .num{color:var(--tx-3)}
+/* Besondere Tage liegen auf einem weichen Feld in ihrer Farbe. Dieselben
+   Toene tragen die Felder unter dem Kalender. Deckend auf dem Ton der
+   Karte, damit aneinanderstossende Felder keine Naht zeigen. */
+[data-t=urlaub],[data-a=urlaub]{--kf:var(--c-urlaub-rgb)}
+[data-t=krank],[data-a=krank]{--kf:var(--c-krank-rgb)}
+[data-t=feier],[data-a=feier]{--kf:var(--c-feier-rgb)}
+[data-t=eigen],[data-a=eigen]{--kf:var(--c-eigen-rgb)}
+[data-t=zeit],[data-a=zeit]{--kf:var(--c-zeit-rgb)}
+[data-a=arbeit]{--kf:var(--marke-rgb)}
+.cell[data-t]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:linear-gradient(rgba(var(--kf),var(--fd,var(--kal-deck))),rgba(var(--kf),var(--fd,var(--kal-deck)))),var(--kal-grund)}
+.cell[data-t] .num{font-weight:600}
 .cell[data-t] .hrs{color:var(--tx-2)}
-/* Freier Tag mitten in einem Zeitraum: dieselbe Farbe, leiser und mit
-   gestricheltem Rand — er gehoert dazu, zaehlt aber nicht. */
-.cell.frei[data-t]{border-style:dashed;background-image:linear-gradient(rgba(var(--s-tief),.28),rgba(var(--s-tief),.28))}
-.cell.frei[data-t] .ico{opacity:.55}
+/* Mehrere gleiche Tage hintereinander sind ein Stueck: links und rechts
+   gerade, und das Feld reicht ueber die Luecke bis zum naechsten. */
+.cell.vr{border-top-right-radius:0;border-bottom-right-radius:0}
+.cell.vl{border-top-left-radius:0;border-bottom-left-radius:0}
+.cell.vr::before{right:-5px}
+/* Freier Tag mitten in einem Zeitraum: dieselbe Farbe, leiser — er
+   gehoert dazu, zaehlt aber nicht. */
+.cell.frei[data-t]{--fd:calc(var(--kal-deck) * .5)}
+.cell.frei[data-t] .num{font-weight:500;color:var(--tx-3)}
+/* Heute: ein volles Feld in der Marke, dieselbe Form wie die anderen und
+   3 px kleiner. So bleibt die Farbe des Tages rundum zu sehen. */
+.cell.today{z-index:2}
+.cell.today::after{content:"";position:absolute;inset:3px;z-index:-1;border-radius:13px;
+  background:linear-gradient(140deg,#C643FE,#A716E8);box-shadow:0 8px 18px -8px rgba(var(--marke-rgb),.85)}
+.cell.today .num{font-weight:700;color:#fff}
+.cell.today .hrs{color:rgba(255,255,255,.88)}
 /* Ein Vermerk am Feiertag: der Feiertag bleibt, ein Punkt in der Farbe
    des Vermerks sagt, dass dort etwas steht (im PDF steht der Text). */
-.cell.vermerk::before{content:"";position:absolute;top:5px;left:5px;width:5px;height:5px;border-radius:50%;background:var(--c-eigen)}
-@media(max-width:520px){.cell{border-radius:11px;padding:5px 3px 4px}.cell .num{font-size:12px}.cell .hrs{font-size:8.5px}.cell .ico{width:13px;height:13px}}
+.cell.vermerk .num::after{content:"";position:absolute;top:6px;left:6px;width:5px;height:5px;border-radius:50%;background:var(--c-eigen)}
+.cell.today.vermerk .num::after{top:8px;left:8px;background:#fff}
+/* Niedrige Schirme: weniger Rand, damit den Tagen die Hoehe bleibt. */
+@media(max-height:700px){
+  #v-cal{--zrk-h:48px;--zrk-m:10px;--kal-oben:8px}
+  #v-cal .card{padding:14px 12px 16px;border-radius:26px}
+  body.kal .topbar-in{--ko:10px}
+  .exhead.kkopf{height:42px}
+  .cal-dow{margin-bottom:4px}
+}
+@media(max-height:600px){
+  #v-cal .card{padding:11px 12px 13px}
+  .cal-dow,.cal-grid{gap:2px}
+  /* Flacher werden die Felder eckiger, sonst saehe heute wie ein Kreis aus. */
+  .cell{gap:3px;border-radius:12px}
+  .cell.today::after{inset:2px;border-radius:10px}
+  .cell.vr::before{right:-3px}
+  .cell .hrs{font-size:9.5px}
+}
+@media(max-width:350px){
+  body.kal .topbar-in{padding-left:20px;padding-right:8px}
+  .kkopf button{width:34px}
+}
+@media(min-width:700px) and (min-height:701px){
+  #v-cal .card{padding:28px 24px}
+  .cal-dow span{font-size:13.5px}
+  .cell{gap:6px}
+  .cell .num{font-size:20px}
+  .cell .hrs{font-size:12.5px}
+}
 
 /* ─── Geschenk im Kalender ───
    Sitzt in der Ecke der Zelle und wippt leise, damit man es antippen mag.
@@ -1580,7 +1621,8 @@ body.nobar .topbar{display:none}
   82%{transform:rotate(9deg) scale(1.12)}
   88%{transform:rotate(-5deg) scale(1.05)}
 }
-@media(max-width:520px){.cell .gift{width:13px;height:13px;right:2px;top:2px}}
+@media(max-width:520px){.cell .gift{width:13px;height:13px;right:0;top:0}}
+.cell.today .gift{color:#fff;right:6px;top:6px}
 
 /* ─── Die Feier ───
    Neu am 26.12.2026: ein Bild, eine Zeile, ein Satz. Vorher standen sechs
@@ -1769,9 +1811,9 @@ body.sigmodus .sig-moji{display:block;animation:exSpaeht .55s .42s var(--feder) 
    und Krankenstand hier hineingehören. Jetzt trägt die Kachel die drei
    Arten schon als Zeichen und sagt in Worten, was sie tut. Ein Tipp klappt
    darunter die Wahl auf: jede Art mit einem Satz dazu, und unten steht,
-   wie es weitergeht. Die Kachel bleibt 52 px hoch, so hoch wie der Kopf im
-   Export — so beginnt die Karte in beiden Ansichten auf derselben Höhe. */
-.zrk-halt{position:relative;z-index:9;transition:z-index 0s .3s}
+   wie es weitergeht. Seit 26.12.2026 eine Pille mit nur einer Zeile; die
+   drei Zeichen bewegen sich nacheinander, jedes auf seine Art. */
+.zrk-halt{position:relative;z-index:9;padding-bottom:var(--luft,0px);transition:z-index 0s .3s}
 /* Solange die Wahl offen ist, liegt dahinter dieselbe Flaeche wie bei den
    Pop-ups. Sie faengt jeden Tipp daneben ab: der schliesst nur. Vorher
    ging die Wahl schon beim Aufsetzen des Fingers zu, und der Rest des
@@ -1786,16 +1828,15 @@ body.sigmodus .sig-moji{display:block;animation:exSpaeht .55s .42s var(--feder) 
   transition:opacity .3s var(--ease-blend)}
 body.zrkoffen .tabbar{pointer-events:none}
 body.zrkoffen .tabbar::after{opacity:1}
-.zrk{position:relative;height:52px;margin:0 0 11px;border-radius:16px;overflow:hidden;
-  border:1px solid rgba(var(--marke-rgb),.2);
-  background:linear-gradient(115deg,rgba(var(--marke-rgb),.11),rgba(var(--s-hoch),.5) 58%,rgba(var(--c-eigen-rgb),.07));
-  box-shadow:0 12px 30px -22px rgba(var(--marke-rgb),.6);
+.zrk{position:relative;height:var(--zrk-h);margin:0 0 var(--zrk-m);border-radius:27px;overflow:hidden;
+  background:linear-gradient(105deg,rgba(var(--marke-rgb),.17),rgba(var(--marke-rgb),.05) 46%,rgba(var(--c-eigen-rgb),.13)),var(--kal-karte);
+  box-shadow:var(--kal-schatten);
   transition:height .38s var(--ease),opacity .26s var(--ease),margin .38s var(--ease),
-             border-color .26s,background-color .26s,box-shadow .3s var(--ease),scale .2s var(--ease)}
+             background-color .26s,box-shadow .3s var(--ease),scale .2s var(--ease)}
 .zrk:active{scale:.985}
-.zrk.auf{border-color:transparent;background-color:rgb(var(--s-hoch))}
+.zrk.auf{background-color:rgb(var(--s-hoch))}
 /* Ist eine Art gewählt, fällt die Kachel zusammen und der Kalender rückt nach. */
-.zrk.weg{height:0;opacity:0;margin-bottom:0;border-width:0;pointer-events:none}
+.zrk.weg{height:0;opacity:0;margin-bottom:0;pointer-events:none}
 /* Ein Glanz wandert ab und zu darüber — er sagt „hier geht etwas". */
 .zrk::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
   background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.22) 48%,transparent 66%);
@@ -1803,37 +1844,45 @@ body.zrkoffen .tabbar::after{opacity:1}
 @keyframes zrkGlanz{0%{transform:translateX(-110%)}14%,100%{transform:translateX(110%)}}
 .zrk.auf::before,.zrk.weg::before{animation:none}
 .zrk-kopf{position:absolute;inset:0;z-index:2;display:flex;align-items:center;gap:11px;
-  padding:0 9px 0 10px;text-align:left}
+  padding:0 8px 0 10px;text-align:left}
 /* Die drei Arten als Zeichen, leicht übereinander — man sieht sofort,
    worum es geht, noch bevor man liest. */
-.zrk-arten{display:flex;flex:none;padding-left:2px}
-.zrk-arten i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
-  margin-left:-8px;box-shadow:0 0 0 2px rgb(var(--s-hoch));
-  animation:zrkWink 7s var(--ease) infinite}
+.zrk-arten{display:flex;flex:none}
+.zrk-arten i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  margin-left:-9px;box-shadow:0 0 0 2.5px rgba(var(--s-hoch),.95)}
 .zrk-arten i:first-child{margin-left:0}
-.zrk-arten i svg{width:14px;height:14px}
+.zrk-arten i svg{width:16px;height:16px}
 .zrk-arten [data-zi=urlaub]{color:var(--c-urlaub);
   background:linear-gradient(rgba(var(--c-urlaub-rgb-f),.24),rgba(var(--c-urlaub-rgb-f),.24)),rgb(var(--s-hoch))}
-.zrk-arten [data-zi=krank]{color:var(--c-krank);animation-delay:.12s;
+.zrk-arten [data-zi=krank]{color:var(--c-krank);
   background:linear-gradient(rgba(var(--c-krank-rgb-f),.24),rgba(var(--c-krank-rgb-f),.24)),rgb(var(--s-hoch))}
-.zrk-arten [data-zi=eigen]{color:var(--c-eigen);animation-delay:.24s;
+.zrk-arten [data-zi=eigen]{color:var(--c-eigen);
   background:linear-gradient(rgba(var(--c-eigen-rgb-f),.24),rgba(var(--c-eigen-rgb-f),.24)),rgb(var(--s-hoch))}
-@keyframes zrkWink{0%,82%,100%{transform:none}88%{transform:translateY(-3px)}94%{transform:none}}
-.zrk-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.zrk-txt b{font-size:13.5px;font-weight:650;letter-spacing:-.01em;color:var(--tx);
+/* Die Sonne dreht sich, das Kreuz pocht, der Stift kritzelt — kurz und
+   nacheinander, dann ist wieder Ruhe bis zur naechsten Runde. */
+.zrk-arten [data-zi=urlaub] svg{animation:zkSonne 9s 1s var(--ease) infinite}
+.zrk-arten [data-zi=krank] svg{animation:zkPuls 9s 1.35s var(--ease) infinite}
+.zrk-arten [data-zi=eigen] svg{animation:zkStift 9s 1.7s var(--ease) infinite;transform-origin:20% 85%}
+@keyframes zkSonne{0%{transform:none}16%,99.9%{transform:rotate(90deg)}100%{transform:none}}
+@keyframes zkPuls{0%,16%,100%{transform:none}5%{transform:scale(1.28)}9%{transform:scale(.94)}13%{transform:scale(1.1)}}
+@keyframes zkStift{0%,16%,100%{transform:none}4%{transform:rotate(-13deg)}8%{transform:rotate(9deg)}12%{transform:rotate(-6deg)}}
+.zrk-txt{flex:1;min-width:0;font-size:14.5px;font-weight:600;letter-spacing:-.02em;color:var(--tx);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zrk-txt small{font-size:11px;color:var(--tx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zrk-kopf .qi{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;
+.zrk-kopf .qi{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;
   background:linear-gradient(120deg,var(--butter-2),var(--butter));color:var(--on-primary);
   box-shadow:0 6px 16px -8px rgba(var(--marke-rgb),.9);
   transition:transform .44s var(--ease-out),scale .2s var(--ease)}
 .zrk-kopf .qi svg{width:14px;height:14px;stroke-width:2.6}
 .zrk-kopf:active .qi{scale:.9}
 .zrk.auf .zrk-kopf .qi{transform:rotate(135deg)}
+@media(max-height:700px){.zrk-kopf .qi{width:34px;height:34px}.zrk-arten i{width:30px;height:30px}}
+@media(max-width:385px){.zrk-kopf{gap:9px}.zrk-arten i{width:28px;height:28px}.zrk-txt{font-size:13.5px}}
+@media(max-width:350px){.zrk-kopf{gap:7px;padding:0 7px 0 8px}.zrk-kopf .qi{width:32px;height:32px}
+  .zrk-arten i{width:25px;height:25px}.zrk-arten i svg{width:13px;height:13px}.zrk-txt{font-size:12px}}
 
 /* Die Wahl klappt unter der Kachel auf und legt sich über den Kalender —
    es verschiebt sich nichts. Sie wächst aus der Kachel heraus. */
-.zrk-wahl{position:absolute;left:0;right:0;top:60px;padding:8px;border-radius:26px;background:rgb(var(--s-hoch));
+.zrk-wahl{position:absolute;left:0;right:0;top:calc(var(--zrk-h) + 8px);padding:8px;border-radius:26px;background:rgb(var(--s-hoch));
   box-shadow:0 34px 80px -34px rgba(var(--s-schatten),.75),inset 0 0 0 1px rgba(255,255,255,.05);
   transform-origin:50% -24px;opacity:0;visibility:hidden;pointer-events:none;
   transform:translateY(-12px) scale(.94);
@@ -1875,17 +1924,15 @@ body.zrkoffen .tabbar::after{opacity:1}
 .zrk-wie span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .zrk-wie em{font-style:normal;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;
   font-size:9.5px;font-weight:700;color:var(--butter);background:rgba(var(--marke-rgb),.13)}
-#v-cal .card{transition:border-color .4s var(--ease),box-shadow .4s var(--ease)}
 @media (prefers-reduced-motion:reduce){
-  .zrk::before,.zrk-arten i{animation:none}
+  .zrk::before,.zrk-arten i svg{animation:none}
   .zrk.auf + .zrk-wahl,.zrk-wahl{transition:opacity .2s,visibility 0s}
   .zrk.auf + .zrk-wahl .zo,.zrk.auf + .zrk-wahl .zrk-wie{animation:none}
 }
 
 /* Das Feld unter dem Kalender, an der Stelle der Monatsübersicht. */
-/* Der Kalender nimmt die Farbe der Leistung an. */
-body.zrmodus #v-cal .card{border-color:var(--zrf,var(--line));
-  box-shadow:0 0 0 1px var(--zrf-schwach,transparent),0 22px 60px -34px var(--zrf-schwach,transparent),var(--shadow)}
+/* Unter dem Monat steht dann der naechste Schritt — er braucht oben etwas Platz. */
+body.zrmodus #v-cal{--kal-oben:18px}
 body.zrmodus #zr-ok{background:linear-gradient(120deg,var(--zrf-hell),var(--zrf));
   border-color:var(--zrf);color:var(--f-3);
   box-shadow:0 12px 34px -12px var(--zrf-schwach)}
@@ -1894,15 +1941,18 @@ body.zrmodus #zr-ok:hover{box-shadow:0 18px 40px -12px var(--zrf-schwach)}
    liegen auf einem durchgehenden Band (.zr-band, von zrBand() gelegt),
    statt jeder in seinem eigenen Kasten — so liest sich der Zeitraum als
    ein Stück, wie in jedem Buchungskalender. */
-body.zrmodus .cell.zr-mid{background:transparent;border-color:transparent}
+/* Was an dem Tag schon steht und das Feld von heute treten zurueck: gefaerbt
+   ist hier nur die Auswahl. */
+body.zrmodus .cell.zr-mid::before,body.zrmodus .cell.zr-edge::before,body.zrmodus .cell.today::after{opacity:0}
+body.zrmodus .cell.today .num{color:var(--butter)}
+body.zrmodus .cell.today .hrs{color:var(--tx-3)}
 body.zrmodus .cell.zr-mid .num{color:var(--zrf-tx)}
 #cal-grid{position:relative}
-.zr-band{position:absolute;pointer-events:none;border-radius:14px;
+.zr-band{position:absolute;pointer-events:none;border-radius:16px;
   background:var(--zrf-zart);box-shadow:inset 0 0 0 1px var(--zrf-schwach)}
-@media(max-width:520px){.zr-band{border-radius:11px}}
 /* Das Band wischt vom ersten Tag zum letzten, Woche für Woche. */
 .zr-band.neu{animation:zrBand .55s var(--ease-out) both}
-@keyframes zrBand{from{clip-path:inset(0 100% 0 0 round 12px)}to{clip-path:inset(0 0 0 0 round 12px)}}
+@keyframes zrBand{from{clip-path:inset(0 100% 0 0 round 16px)}to{clip-path:inset(0 0 0 0 round 16px)}}
 /* Der gerade getippte Tag setzt sich mit einem kleinen Nachfedern. */
 body.zrmodus .cell.zr-neu{animation:zrSetz .5s var(--ease-out) both}
 @keyframes zrSetz{0%{transform:scale(.84)}55%{transform:scale(1.07)}100%{transform:none}}
@@ -1912,25 +1962,22 @@ body.zrmodus .cell.zr-neu{animation:zrSetz .5s var(--ease-out) both}
   animation-delay:var(--w,0ms)}
 @keyframes zrWelle{
   0%,100%{transform:none}
-  38%{transform:translateY(-3px) scale(1.05);border-color:var(--zrf);background:var(--zrf-zart)}
+  38%{transform:translateY(-3px) scale(1.05);background:var(--zrf-zart)}
 }
 @media (prefers-reduced-motion:reduce){
   .zr-band.neu,body.zrmodus .cell.zr-neu,#cal-grid.zr-welle .cell{animation:none}
 }
-body.zrmodus .cell.zr-edge{background:linear-gradient(140deg,var(--zrf-hell),var(--zrf));
-  border-color:var(--zrf);box-shadow:0 8px 20px -10px var(--zrf-schwach)}
+body.zrmodus .cell.zr-edge{border-radius:16px;background:linear-gradient(140deg,var(--zrf-hell),var(--zrf));
+  box-shadow:0 8px 20px -10px var(--zrf-schwach)}
 body.zrmodus .cell.zr-edge .num{color:var(--f-3)}
-body.zrmodus .cell.zr-edge .hrs,body.zrmodus .cell.zr-edge .ico{color:var(--f-3);opacity:.55}
+body.zrmodus .cell.zr-edge .hrs{color:var(--f-3);opacity:.6}
 
-.zrp{margin-top:15px;padding-top:14px;border-top:1px solid var(--line-2);
+.zrp{margin-top:14px;padding:0 2px;
   animation:zrpIn .4s var(--ease-out) both}
 @keyframes zrpIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* Beim Beenden geht das Feld nach unten weg, statt einfach zu verschwinden. */
 .zrp.zu{animation:zrpRaus .3s var(--ease) both}
 @keyframes zrpRaus{to{opacity:0;transform:translateY(10px)}}
-/* Die Leistung in der Kopfleiste. Sie löst Logo und Profilbild ab, solange
-   ein Zeitraum läuft — die Leiste gehört dann ganz der Eintragung.
-   Beim Verlassen geht sie nach oben weg, danach kommt das Logo zurück. */
 /* ─── Fassungswechsel ─────────────────────────────────────────────
    Deckt den Neustart. Er traegt die Farbe der NEUEN Fassung — die
    liegt beim Aufblenden schon an, weil anwenden() vorher laeuft. So
@@ -2009,46 +2056,10 @@ body.fassung-neu #app{ transition:opacity .42s var(--ease-blend) }
 }
 
 .brand{position:relative}
-.brand{transition:opacity .3s .12s var(--ease),transform .4s .12s var(--ease-out)}
-body.zrmodus .brand{opacity:0;transform:translateY(-8px) scale(.97);pointer-events:none;
-  position:absolute;left:20px;transition:opacity .22s var(--ease),transform .28s var(--ease)}
 /* Das Profilbild sass hier oben rechts und trat waehrend eines
    Zeitraums zur Seite. Seit es unten in der Leiste steht, geht es mit
    ihr — die Regel dafuer steht bei .tabbar. */
 #avwrap{transition:opacity .24s var(--ease),transform .34s var(--ease-out)}
-.tbzr{flex:1;display:flex;align-items:center;gap:10px;min-width:0;
-  opacity:0;transform:translateY(-8px) scale(.98);
-  transition:opacity .2s var(--ease),transform .28s var(--ease)}
-.tbzr[hidden]{display:none}
-body.zrmodus .tbzr{opacity:1;transform:none;
-  transition:opacity .32s .1s var(--ease),transform .42s .1s var(--ease-out)}
-/* Das Kontingent rückt an den rechten Rand, wo sonst das Profilbild sitzt. */
-.tbzr .zrp-ist{margin-left:auto}
-.tbzr-i{width:30px;height:30px;border-radius:11px;flex:none;display:grid;place-items:center;
-  transition:color .3s,background .3s}
-.tbzr-i svg{width:16px;height:16px}
-.tbzr-t{flex:1;min-width:0;overflow:hidden;padding-right:8px}
-.tbzr-t b{display:block;font-size:13.5px;font-weight:600;letter-spacing:-.01em;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tbzr-t small{display:block;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--tx-3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* Der Platzhalter neben dem Logo entfällt, sonst bliebe das Kontingent
-   in der Mitte stehen statt ganz rechts. */
-body.zrmodus .spacer{display:none}
-@media(max-width:420px){ .tbzr-t small{display:none} }
-/* Rechts daneben der Ist-Stand — nur dort, wo es einen gibt. */
-.zrp-ist{flex:none;text-align:right;padding:4px 10px;border-radius:11px;
-  border:1px solid rgba(var(--marke-rgb),.28);background:rgba(var(--marke-rgb),.08);
-  animation:zrpIn .42s .1s var(--ease-out) both}
-.zrp-ist[hidden]{display:none}
-.zrp-ist b{display:block;font-family:var(--font-dis);font-weight:400;font-size:17px;
-  line-height:1.15;color:var(--c-urlaub);font-variant-numeric:tabular-nums}
-.zrp-ist u{display:block;text-decoration:none;font-size:8.5px;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--tx-3);margin-top:1px;white-space:nowrap}
-.zrp-i{width:30px;height:30px;border-radius:11px;flex:none;display:grid;place-items:center}
-.zrp-i svg{width:16px;height:16px}
-.zrp-t b{display:block;font-size:13.5px;font-weight:600;letter-spacing:-.01em}
-.zrp-t small{display:block;font-size:10.5px;color:var(--tx-3);margin-top:1px}
 /* Von und Bis wie in einem Buchungskalender: zwei Felder, das gerade
    gefragte leuchtet in der Farbe der Leistung. Ein Tipp auf ein
    ausgefülltes Feld nimmt den Tag wieder heraus. */
@@ -2076,15 +2087,16 @@ body.zrmodus .spacer{display:none}
 @keyframes zrsNeu{from{opacity:0;transform:translateY(6px);filter:blur(4px)}}
 .zrs-pfeil{display:grid;place-items:center;color:var(--tx-3)}
 .zrs-pfeil svg{width:15px;height:15px}
-/* Im Kopf des Kalenders steht, was als Nächstes zu tun ist — dort, wo
-   man ohnehin hinschaut, statt nur klein unter dem Kalender. */
-.calhead .ct small.zr-schritt{display:flex;align-items:center;gap:6px;color:var(--zrf-tx);font-weight:600;white-space:nowrap}
-.calhead .ct small.zr-schritt::before{content:"";width:6px;height:6px;border-radius:50%;flex:none;
-  background:var(--zrf);animation:zrsPunkt 1.6s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){
-  .zrs.dran::after,.calhead .ct small.zr-schritt::before{animation:none}
-}
-.zrp-sum{margin:10px 0 0;padding:0 2px;font-size:12px;line-height:1.5;color:var(--tx-2);text-align:center}
+/* Unter dem Monat steht, was als Nächstes zu tun ist — dort, wo man
+   ohnehin hinschaut, statt nur klein unter dem Kalender. */
+.kk-t .zr-schritt{display:block;margin-top:3px;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-ui);
+  font-size:12.5px;font-weight:600;line-height:1.3;letter-spacing:0;color:var(--zrf-tx)}
+@media (prefers-reduced-motion:reduce){ .zrs.dran::after{animation:none} }
+/* Der Platz fuer drei Zeilen steht immer bereit. Sonst rueckten die Tage
+   unter dem Finger zusammen, sobald die Zeile laenger wird. Nur beim
+   Urlaub sind es drei, sonst zwei: ohne Konto keine Zeile dazu. */
+.zrp-sum{min-height:4.5em;margin:10px 0 0;padding:0 2px;font-size:12px;line-height:1.5;color:var(--tx-2);text-align:center}
+.zrp.kurz .zrp-sum{min-height:3em}
 .zrp-sum b{color:var(--tx);font-weight:600}
 .zrp-sum i{font-style:normal;color:var(--tx-3)}
 .zrp-teil{margin-top:12px}
@@ -2095,9 +2107,13 @@ body.zrmodus .spacer{display:none}
 /* Im Zeitraum-Modus wird der Kalender zur Auswahlfläche: erster Tipp setzt
    den Anfang, zweiter das Ende. Dazwischen liegt die goldene Spur. */
 body.zrmodus .cell .hrs,
-body.zrmodus .cell .ico,
-body.zrmodus .cell .gift{opacity:.35}
-body.zrmodus .cell.zr-off{opacity:.4}
+body.zrmodus .cell .gift{opacity:.5}
+/* Leiser wird der Inhalt, nicht die ganze Zelle: durchscheinende Felder
+   zeigten eine Naht, wo zwei gleiche Tage aneinanderstossen. */
+body.zrmodus .cell.zr-off .num,
+body.zrmodus .cell.zr-off .gift{opacity:.4}
+body.zrmodus .cell.zr-off .hrs{opacity:.2}
+body.zrmodus .cell.zr-off[data-t]{--fd:calc(var(--kal-deck) * .4)}
 body.zrmodus .cell.zr-edge .num{font-weight:700}
 
 /* Unten steht entweder die Navigation oder eine Entscheidung, nie
@@ -2786,67 +2802,44 @@ button.tm-kopf:active{ scale:.975 }
 }
 
 /* ─── Monatsübersicht ────────────────────────────────────────────────────
-   Bis 27.09.2026 zeigte die Karte nur einen dünnen Balken; die Zahlen lagen
-   in einem Blatt, das man erst antippen musste. Jetzt steht alles offen da:
-   Tage und Stunden oben, der Balken in abgesetzten Stücken, darunter je Art
-   eine Kachel mit Farbe und Stunden — aber nur für die Arten, die in diesem
-   Monat wirklich vorkommen. Ein Blatt gibt es dafür nicht mehr. */
-.mbar{display:block;width:100%;margin-top:15px;padding-top:14px;border-top:1px solid var(--line-2);
-  container-type:inline-size}
-.mbtop{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
-.mbl{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--tx-3)}
-.mbv{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
-.mbv span{display:flex;align-items:baseline;gap:4px}
-.mbv b{font-family:var(--font-dis);font-size:20px;font-weight:400;color:var(--butter);
-  font-variant-numeric:tabular-nums;line-height:1}
-.mbv u{font-size:12px;text-decoration:none;color:var(--tx-3)}
-.mbv i{font-style:normal;font-family:var(--font-dis);font-size:16px;color:var(--tx-2);
-  font-variant-numeric:tabular-nums;line-height:1}
-/* Die Stücke stehen einzeln, mit Luft dazwischen und ganz gerundet. */
-.mbbar{display:flex;gap:4px;height:10px}
-.mbbar span{min-width:8px;border-radius:99px;transform-origin:left center;animation:mbGrow .7s var(--ease-out) both}
-@keyframes mbGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.mbbar span:nth-child(2){animation-delay:.07s}
-.mbbar span:nth-child(3){animation-delay:.14s}
-.mbbar span:nth-child(4){animation-delay:.21s}
-.mbbar span:nth-child(5){animation-delay:.28s}
-.mbbar span:nth-child(6){animation-delay:.35s}
-.mbbar .leer{flex:1;background:rgba(var(--tx-rgb),.06);animation:none}
-/* Die Erklärung der Farben: immer dieselben Kacheln, gleich breit und gleich
-   hoch, Name oben, Stunden darunter. Vier füllen die Reihe; jede weitere
-   reiht sich rechts daneben an und wird mit einem Wisch nach links sichtbar.
-   Dann blendet der rechte Rand weich aus — er zeigt, dass es weitergeht. */
-.mleg{display:flex;gap:6px;margin-top:11px;overflow-x:auto;overflow-y:hidden;
-  scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y;
-  scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.mleg::-webkit-scrollbar{display:none}
-.mleg:empty{display:none}
-.mleg.weiter{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);
-  mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
-.ml{flex:0 0 calc((100% - 18px) / 4);min-width:0;padding:7px 8px 8px;border-radius:11px;
-  border:1px solid var(--ml-rand,var(--line-2));background:var(--ml-grund,transparent);
-  scroll-snap-align:start;animation:mlIn .5s var(--ease-out) both}
+   Eine Zeile in derselben Schrift wie der Monat oben, „200 Stunden 27 Tage",
+   und je Art ein Feld im selben Ton wie die Tage darüber. So erklärt sich
+   die Farbe von selbst. Der grelle Balken dazwischen ist seit 26.12.2026
+   weg: er passte nicht zu den weichen Feldern (Marco: „das harmoniert noch
+   nicht"). Wie viel von welcher Art, zeigt jetzt die Breite der Felder. */
+.mbar{margin-top:calc(16px + var(--luft,0px))}
+.mbv{display:flex;align-items:baseline;gap:8px;margin:0 0 11px;padding:0 6px;font-family:var(--font-dis);
+  font-size:20px;line-height:1;letter-spacing:-.025em;white-space:nowrap}
+.mbv b,.mbv i{font-weight:400;font-style:normal;color:var(--tx)}
+.mbv i{color:var(--tx-3)}
+.mleg{display:flex;flex-wrap:wrap;gap:4px}
+.mleg:empty,.mleg.nur{display:none}
+.ml{flex:var(--teil,1) 1 calc((100% - 12px) / 4);min-width:0;padding:9px 11px 10px;border-radius:16px;
+  background:rgba(var(--kf),var(--kal-deck));animation:mlIn .5s var(--ease-out) both}
+.ml[data-a=arbeit]{background:rgba(var(--kf),var(--kal-arb))}
+/* Ab fünf Arten drei nebeneinander, der Rest darunter. */
+.mleg.viele .ml{flex-basis:calc((100% - 8px) / 3)}
 .ml:nth-child(2){animation-delay:.06s}.ml:nth-child(3){animation-delay:.12s}
 .ml:nth-child(4){animation-delay:.18s}.ml:nth-child(5){animation-delay:.24s}.ml:nth-child(6){animation-delay:.3s}
 @keyframes mlIn{from{opacity:0;transform:translateX(10px)}}
-.ml b{display:block;min-width:0;font-size:11px;font-weight:550;line-height:1.3;color:var(--tx);
+.ml b{display:block;font-size:11px;font-weight:500;line-height:1.2;color:var(--tx-2);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ml b::before{content:"";display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;
-  vertical-align:.08em;background:var(--ml-farbe)}
-.ml i{display:block;margin:2px 0 0 11px;font-style:normal;font-size:11px;line-height:1.3;color:var(--tx-2);
+.ml i{display:block;margin-top:4px;font-style:normal;font-size:15px;font-weight:600;line-height:1;color:var(--tx);
   font-variant-numeric:tabular-nums;white-space:nowrap}
-/* Auf schmalen Handys (Karte unter 330 px, etwa 375er-Schirme) fehlten dem
-   Namen neben dem Punkt rund 7 px — „Krankheit" und „Sonstiges" wurden
-   abgeschnitten. Dort sitzt der Punkt vor den Stunden, der Name hat die
-   ganze Breite. */
-@container (max-width:329px){
-  .ml{padding:7px 7px 8px}
-  .ml b::before{display:none}
-  .ml i{margin-left:0}
-  .ml i::before{content:"";display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;
-    vertical-align:.08em;background:var(--ml-farbe)}
+@media(max-height:700px){
+  .mbar{margin-top:calc(11px + var(--luft,0px))}
+  .mbv{margin-bottom:8px;font-size:18px}
+  .ml{padding:7px 10px 8px;border-radius:14px}
 }
-@media (prefers-reduced-motion:reduce){ .mbbar span,.ml{animation:none} }
+@media(max-height:600px){
+  .mbar{margin-top:calc(7px + var(--luft,0px))}
+  .mbv{margin-bottom:6px;font-size:17px}
+  .ml{padding:6px 9px 7px;border-radius:12px}
+  .ml i{margin-top:3px;font-size:13.5px}
+}
+@media(max-width:350px){.ml{padding-left:8px;padding-right:6px}.ml b{font-size:10.5px}}
+@media(min-width:700px) and (min-height:701px){.ml{padding:14px 16px}.ml b{font-size:13px}.ml i{font-size:19px}}
+@media (prefers-reduced-motion:reduce){ .ml{animation:none} }
 
 /* ─── Begrüßung nach dem Anmelden ──────────────────────────────────────
    Neu gezeichnet am 11. November 2026 (Marco: "schaut nicht sauber aus").
@@ -4459,7 +4452,7 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
 
 @media(max-width:520px){
   .wrap{padding:0 14px}
-  #v-cal, #v-export, #v-firma{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+  #v-export, #v-firma{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
   .pt{padding-top:20px}
   .card{padding:17px;border-radius:20px}
   h1.dis{font-size:clamp(27px,7.6vw,40px)}
@@ -4477,7 +4470,6 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
 @media(max-width:640px){
   .card{background:linear-gradient(165deg,rgba(var(--s-hoch),.36),rgba(var(--s-tief),.24));
     backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4)}
-  .cell{background:rgba(var(--s-tief),.20)}
   .mx{background:rgba(var(--s-tief),.18)}
   .qcal{background:rgba(var(--s-tief),.16)}
   /* Am Handy duenner, aber weiterhin gleichmaessig — der Verlauf war
@@ -4505,46 +4497,6 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
   .bg .b4 span{opacity:.78}
   .bg .b5 span{opacity:.72}
 }
-
-/* ─── Der aktuelle Tag ────────────────────────────────────────────
-   Ring statt Fläche, damit er über jeder Kategorie liegen kann, ohne
-   deren Farbe zu überdecken.
-
-   Drei Dinge waren hier kaputt:
-
-   1. Das Leuchten stand still. Ich hatte box-shadow mit !important
-      übersteuert — und !important schlägt jede Animation. Der Ring
-      war damit auf einen festen Wert eingefroren. Jetzt wird die
-      Animation selbst neu geschrieben statt uebersteuert.
-   2. Die Leuchtfarbe war ein Fast-Weiss und ist mit den Textfarben
-      mitgewandert. Sie gehoert zur Marke, nicht zum Text.
-   3. Der Ring wurde angeschnitten: er ragt bis 5 px nach aussen, und
-      die Nachbarkacheln malten darueber. z-index hebt ihn nach vorn. */
-.cell.today{
-  position:relative; z-index:2;
-  border-color:var(--c-heute);
-  box-shadow:0 0 0 3px rgba(var(--c-heute-rgb),.16);
-  animation:heutePuls 6.5s ease-in-out infinite;
-}
-/* Gleicher Name, spaeter deklariert — diese Fassung gewinnt. */
-@keyframes heutePuls{
-  0%,100%{ box-shadow:0 0 0 3px rgba(var(--c-heute-rgb),.12);
-           border-color:rgba(var(--c-heute-rgb),.62) }
-  50%    { box-shadow:0 0 0 5px rgba(var(--c-heute-rgb),.24);
-           border-color:rgba(var(--c-heute-rgb),1) }
-}
-.cell.today .num{ color:var(--c-heute) }
-
-/* Der Ring ragt bis 5 px nach aussen — am Rand des Rasters wurde er
-   abgeschnitten. Schuld ist .cal mit overflow:hidden, und das muss
-   bleiben: beim Wischen laeuft das Monatsblatt sonst aus der Karte.
-
-   Statt das Abschneiden zu entfernen, bekommt der Schnittrahmen 6 px
-   Luft — und dieselben 6 px werden ueber negative Raender wieder
-   herausgenommen. Der Inhalt steht damit exakt wie vorher, nur der
-   Rahmen ist rundum groesser. margin-top von 16 auf 10, damit der
-   Abstand nach oben gleich bleibt. */
-.cal{ margin:10px -6px -6px; padding:6px }
 
 /* ─── Die Hintergrundwolken im Hellmodus ─────────────────────────
    Die fuenf driftenden Wolken liegen auf mix-blend-mode:screen. Screen
@@ -6179,16 +6131,16 @@ body.ohnewolken .bg{ opacity:0 }
         <img class="bword" id="brand-word" alt="MOJI">
         <span class="bs">Mehr Zeit fürs Wesentliche.</span>
       </div>
-      <!-- Während eines Zeitraums steht hier, was eingetragen wird — das
-           macht oben Platz frei und färbt die Ansicht auf die Leistung. -->
-      <div class="tbzr" id="tbzr" hidden>
-        <span class="tbzr-i" id="zrp-i"></span>
-        <span class="tbzr-t"><b id="zrp-b">—</b><small id="zrp-s">—</small></span>
-        <span class="zrp-ist" id="zrp-ist" hidden><b id="zrp-ist-v">—</b><u id="zrp-ist-u">Tage offen</u></span>
-      </div>
       <!-- Export und Meine Firma tragen ihren Titel hier oben statt in
            einer eigenen Zeile unter Logo und Spruch (Marco, 25.12.2026).
+           Seit 26.12.2026 auch der Kalender: hier steht der Monat.
            Welcher gerade steht, entscheidet go(). -->
+      <div class="exhead kkopf" id="kopf-cal" hidden>
+        <h1 class="kk-t" id="cal-title">—</h1>
+        <button id="cal-today" aria-label="Zurück zu heute" hidden>Heute</button>
+        <button id="cal-prev" aria-label="Monat zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button id="cal-next" aria-label="Monat vor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
       <div class="exhead" id="kopf-export" hidden>
         <h1 class="exh">Export</h1>
         <!-- Wie viel schon weg ist, und der Weg zum Verlauf. -->
@@ -6460,7 +6412,7 @@ body.ohnewolken .bg{ opacity:0 }
         <div class="zrk" id="zrk">
           <button class="zrk-kopf" id="qopen" aria-expanded="false" aria-controls="zrk-wahl">
             <span class="zrk-arten" aria-hidden="true"><i data-zi="urlaub"></i><i data-zi="krank"></i><i data-zi="eigen"></i></span>
-            <span class="zrk-txt"><b>Urlaub, Krankenstand &amp; mehr</b><small>Einen oder mehrere Tage eintragen</small></span>
+            <span class="zrk-txt">Urlaub, Krankenstand &amp; mehr</span>
             <span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
           </button>
         </div>
@@ -6475,14 +6427,6 @@ body.ohnewolken .bg{ opacity:0 }
       </div>
 
       <div class="card">
-        <div class="calhead">
-          <div class="ct" id="cal-title">—<small id="cal-sub"></small></div>
-          <div style="display:flex;gap:7px">
-            <button class="rnd" id="cal-prev" aria-label="Monat zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-            <button class="rnd" id="cal-today" aria-label="Zurück zu heute" title="Zurück zu heute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.2v3.6M16 3.2v3.6M3.5 10h17"/><circle cx="12" cy="15" r="2.1" fill="currentColor" stroke="none"/></svg></button>
-            <button class="rnd" id="cal-next" aria-label="Monat vor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
-          </div>
-        </div>
         <div class="cal">
           <div class="cal-dow"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
           <div class="cal-grid" id="cal-grid"></div>
@@ -6506,12 +6450,8 @@ body.ohnewolken .bg{ opacity:0 }
         </div>
 
         <!-- Der Auszug gehört zum Monat, also steht er in dessen Karte. -->
-        <div class="mbar" id="mbar">
-          <div class="mbtop">
-            <span class="mbl">Monatsübersicht</span>
-            <span class="mbv" id="mb-v"></span>
-          </div>
-          <div class="mbbar" id="mb-bar" aria-hidden="true"></div>
+        <div class="mbar" id="mbar" role="group" aria-label="Monatsübersicht">
+          <div class="mbv" id="mb-v"></div>
           <div class="mleg" id="mb-leg"></div>
         </div>
       </div>
@@ -7461,7 +7401,7 @@ function popEscape(){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-26-1030';
+const APP_STAND = '2026-12-26-1117';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -9776,13 +9716,14 @@ function go(id){
   document.body.classList.toggle('nobar',
     id === 'v-onboard' || id === 'v-zugang' || id === 'v-lokal' || id === 'v-pkask' || id === 'v-erinask' || id === 'v-wait' || id === 'v-hours'
     || (id === 'v-login' && CLOUD_ON));
-  /* Export und Meine Firma: der Seitentitel nimmt den Platz von Logo und
-     Spruch. Ueberall sonst steht die Marke; kommt sie zurueck, blendet
-     sie so weich ein wie der Titel. */
+  /* Kalender, Export und Meine Firma: der Seitentitel nimmt den Platz von
+     Logo und Spruch. Ueberall sonst steht die Marke; kommt sie zurueck,
+     blendet sie so weich ein wie der Titel. */
   const titel = $('#kopf-' + id.slice(2)), k = document.body.classList;
   $$('.topbar .exhead').forEach(h => { h.hidden = h !== titel; });
   $('#brand').classList.toggle('kommt', !titel && k.contains('titeloben'));
   k.toggle('titeloben', !!titel);
+  k.toggle('kal', id === 'v-cal');
   /* Die Dienstzeiten gehoeren zu den Einstellungen und haben deren Grund. */
   k.toggle('ohnewolken', id === 'v-hours');
   if(id !== 'v-login'){
@@ -10040,6 +9981,7 @@ function obInit(){
 function fitScreen(el){
   if(!el || !el.classList.contains('on')) return;
   if(el.classList.contains('fn')){ el.style.minHeight = ''; return; }
+  if(el.id === 'v-cal') kalPasst();
   el.style.minHeight = '0px';
   /* Ueber offsetTop, nicht getBoundingClientRect: die Ansicht gleitet beim
      Wechsel 14 px herein, und mitten darin gemessen fehlte dieses Stueck
@@ -10047,6 +9989,36 @@ function fitScreen(el){
   let oben = 0;
   for(let e = el; e; e = e.offsetParent) oben += e.offsetTop;
   el.style.minHeight = Math.max(0, Math.round(window.innerHeight - oben)) + 'px';
+}
+/* Der Kalender passt immer ganz auf den Schirm. Gemessen wird, was neben
+   den Tagen Platz braucht; der Rest gehoert ihnen (--zh). Hoeher als
+   noetig werden sie nicht: was dann uebrig bleibt, ist Leerraum (--luft)
+   ueber der Leiste, der Karte und den Zahlen. Unter 24 px geht es nicht,
+   dann rollt die Seite eben — das trifft nur ein Handy im Querformat.
+
+   Die Hoehe der Leiste kommt aus --zrk-h und nicht aus einer Messung:
+   sie klappt weich ein und aus und waere mittendrin falsch gemessen. */
+function kalPasst(){
+  const v = $('#v-cal'), g = $('#cal-grid');
+  if(!v || !g || !v.classList.contains('on')) return;
+  const karte = g.closest('.card'), stil = getComputedStyle(v);
+  const mass = n => parseFloat(stil.getPropertyValue(n)) || 0;
+  let oben = 0;
+  for(let e = v; e; e = e.offsetParent) oben += e.offsetTop;
+  const reihen = Math.max(1, Math.round(g.querySelectorAll('.cell').length / 7));
+  const luecke = parseFloat(getComputedStyle(g).rowGap) || 0;
+  const luftAlt = mass('--luft'), zahlen = $('#mbar').style.display !== 'none';
+  const fest = (parseFloat(stil.paddingTop) || 0) - luftAlt
+    + ($('#zrk').classList.contains('weg') ? 0 : mass('--zrk-h') + mass('--zrk-m'))
+    + karte.offsetHeight - g.offsetHeight - (zahlen ? luftAlt : 0) + (reihen - 1) * luecke
+    + 1;                          /* offsetHeight rundet */
+  const unten = $(zrModus() ? '#fabbar' : '#tabbar').offsetHeight + (innerHeight < 700 ? 12 : 20);
+  const rest = innerHeight - oben - fest - unten;
+  const breite = (g.clientWidth - 6 * luecke) / 7;
+  const hoch = Math.max(24, Math.min(rest / reihen, breite * 1.22, 96));
+  v.style.setProperty('--unten', unten + 'px');
+  v.style.setProperty('--luft', Math.max(0, Math.min(14, (rest - hoch * reihen) / 5)).toFixed(1) + 'px');
+  g.style.setProperty('--zh', hoch.toFixed(2) + 'px');
 }
 function fitAll(){ $$('.view.on').forEach(fitScreen); }
 window.addEventListener('resize', fitAll);
@@ -15585,21 +15557,31 @@ function renderCal(){
   /* Am unteren Rand nimmt der Pfeil sich zurück, statt ins Leere zu führen. */
   const p = $('#cal-prev');
   if(p) p.disabled = vorDemStart(m === 0 ? y - 1 : y, m === 0 ? 11 : m - 1);
-  /* Ohne Firmennamen — der brach die Zeile um und stand am Handy zweizeilig */
-  $('#cal-title').innerHTML = MONTHS[m] + ' <i>' + y + '</i>'
-    + (zrModus() ? '<small class="zr-schritt">' + zrSchritt() + '</small>'
-                 : '<small>Kalender von ' + esc(ME.vorname) + '</small>');
+  /* Oben steht nur der Monat; beim Eintragen darunter der naechste Schritt. */
+  const today = new Date(), nr = y * 12 + m, hier = today.getFullYear() * 12 + today.getMonth() === nr;
+  const titel = $('#cal-title');
+  titel.innerHTML = MONTHS[m] + ' <i>' + y + '</i>' + (zrModus() ? '<small class="zr-schritt">' + zrSchritt() + '</small>' : '');
+  if(CAL.gezeigt !== undefined && CAL.gezeigt !== nr){
+    titel.classList.remove('vor', 'zurueck'); void titel.offsetWidth;
+    titel.classList.add(nr > CAL.gezeigt ? 'vor' : 'zurueck');
+  }
+  CAL.gezeigt = nr;
+  $('#cal-today').hidden = hier || zrModus();
   const rows = monthRows(ME, y, m);
   /* Fällt der Geburtstag in diesen Monat? Nur fürs Auge — evalDay bleibt unberührt. */
   const geb = gebInMonat(m);
   const first = new Date(y, m, 1).getDay();
   const lead = (first + 6) % 7;
-  const today = new Date();
   let html = '';
   for(let i = 0; i < lead; i++) html += '<div class="cell pad"></div>';
-  rows.forEach(r => {
-    const isSun = r.dow === 0;
-    const isToday = today.getFullYear() === y && today.getMonth() === m && today.getDate() === r.day;
+  /* Gleiche Tage nebeneinander werden ein Stueck. Nicht ueber die Woche
+     hinaus — und nicht beim Zeitausgleich: jeder hat dort eigene Stunden. */
+  const paar = (a, b) => !!(a && b && a.type && a.type === b.type && a.type !== 'zeit' && a.dow !== 0);
+  rows.forEach((r, i) => {
+    const isToday = hier && today.getDate() === r.day;
+    /* Mit eingeloestem Zeitausgleich — sonst zeigte die Zelle weniger als
+       die Tagesbilanz und die Monatssumme. */
+    const tot = r.work + r.urlaub + r.krank + r.feier + r.sonst + r.zeit;
     const fl = FLASH.has(r.k);
     const wg = WEG.has(r.k);
     /* Im Zeitraum-Modus trägt die Zelle zusätzlich ihre Rolle in der Spur. */
@@ -15612,53 +15594,49 @@ function renderCal(){
         if(x >= a && x <= b) zr += (x === a || x === b) ? ' zr-edge' : ' zr-mid';
       } else if(a !== null && x === a) zr += ' zr-edge';
     }
-    html += '<button class="cell'+(isSun?' sun':'')+(isToday?' today':'')+(r.frei?' frei':'')+(r.vermerk?' vermerk':'')
+    html += '<button class="cell'+(isToday?' today':'')+(r.frei?' frei':'')+(r.vermerk?' vermerk':'')
+      +(tot <= 0 && !r.type?' ruht':'')+(paar(r, rows[i+1])?' vr':'')+(paar(rows[i-1], r)?' vl':'')
       +(fl?' flash':'')+(wg?' weg':'')+zr+'"'
       /* Nacheinander, nicht alle auf einmal — gedeckelt, damit ein
          Urlaub ueber drei Wochen nicht sekundenlang abraeumt. */
       + (fl ? ' style="animation-delay:'+(FLASH_ORDER.indexOf(r.k)*55)+'ms"'
         : wg ? ' style="animation-delay:'+(Math.min(WEG_ORDER.indexOf(r.k), 11)*45)+'ms"' : '')
-      + (r.type ? ' data-t="'+r.type+'"' : '') + ' data-d="'+r.day+'">';
+      + (r.type ? ' data-t="'+r.type+'"' : '') + ' data-d="'+r.day+'"'
+      /* Die Farbe sagt, was der Tag ist — vorgelesen sagt es dieser Satz. */
+      + ' aria-label="'+r.day+'. '+MONTHS[m]+(isToday?', heute':'')+(r.type?', '+TYPES[r.type].label:'')
+      + (tot > 0?', '+kurzH(tot)+' Stunden':'')+'"'+(isToday?' aria-current="date"':'')+'>';
     html += '<span class="num">'+r.day+'</span>';
     /* Geburtstag: nur ein Zeichen, keine Auswirkung auf Stunden oder Einträge */
     if(geb && r.day === geb.tag) html += '<span class="gift" data-geb="'+r.day+'" role="button" '
       + 'aria-label="Geburtstag feiern" title="Antippen">' + PK_GESCHENK + '</span>';
-    if(r.type) html += '<span class="ico" style="color:'+TYPES[r.type].color+'">'+ICONS[r.type]+'</span>';
-    /* Mit eingeloestem Zeitausgleich — sonst zeigte die Zelle weniger als
-       die Tagesbilanz und die Monatssumme. */
-    const tot = r.work + r.urlaub + r.krank + r.feier + r.sonst + r.zeit;
-    html += '<span class="hrs">'+(tot > 0 ? fmtH(tot) : (isSun ? '' : '–'))+'</span>';
+    if(tot > 0) html += '<span class="hrs">'+kurzH(tot)+' h</span>';
     html += '</button>';
   });
   const trail = (7 - ((lead + rows.length) % 7)) % 7;
   for(let i = 0; i < trail; i++) html += '<div class="cell pad"></div>';
   $('#cal-grid').innerHTML = html;
-  if(zrModus()) zrBand();
 
   MSUM = monthSums(rows);
   malBalken();
   fitAll();
+  if(zrModus()) zrBand();          /* misst die Tage, also nach fitAll() */
 }
+/* Stunden, so kurz es geht: 8 · 7,5 · 8,25 */
+function kurzH(h){ return fmtH(h).replace(/,00$/, '').replace(/(,\d)0$/, '$1'); }
 /* Tage ohne Wort — die Einheit steht daneben. */
 function nurT(d){
   const r = Math.round(d * 2) / 2;
   return (r % 1 === 0) ? String(r) : String(r).replace('.', ',');
 }
-/* Farbe und leicht getoenter Grund je Art. Ausgeschrieben, weil aeltere
-   iPhones die Mischfunktion von CSS nicht kennen — dort bliebe der Grund leer. */
+/* Die Farbe je Art, fuer Balken und Punkte im Tagesblatt. */
 const MX_FARBE = {
-  /* Arbeit traegt in der Monatsuebersicht die Marke — sie ist der grosse
-     Teil des Balkens und soll ihn nicht grau machen. */
-  arbeit: ['var(--butter)',   'rgba(var(--marke-rgb),.08)'],
-  urlaub: ['var(--c-urlaub)', 'rgba(var(--c-urlaub-rgb-f),.13)'],
-  krank:  ['var(--c-krank)',  'rgba(var(--c-krank-rgb-f),.14)'],
-  feier:  ['var(--c-feier)',  'rgba(var(--c-feier-rgb-f),.14)'],
-  eigen:  ['var(--c-eigen)',  'rgba(var(--c-eigen-rgb-f),.14)'],
-  zeit:   ['var(--c-arbeit)', 'rgba(var(--c-arbeit-rgb-f),.16)']
+  /* Arbeit traegt die Marke — sie ist der grosse Teil und soll nicht grau sein. */
+  arbeit: 'var(--butter)', urlaub: 'var(--c-urlaub)', krank: 'var(--c-krank)',
+  feier: 'var(--c-feier)', eigen: 'var(--c-eigen)', zeit: 'var(--c-arbeit)'
 };
 /* ─── Monatsübersicht ──────────────────────────────────────────────────
-   Tage und Stunden, der Balken mit den Anteilen und darunter je Art eine
-   Kachel — nur für die Arten, die in diesem Monat vorkommen. MSUM hält die
+   Stunden und Tage, darunter je Art ein Feld — nur für die Arten, die in
+   diesem Monat vorkommen, und so breit wie ihr Anteil. MSUM hält die
    Summen des gerade gezeichneten Monats. */
 let MSUM = null;
 const MB_ARTEN = [
@@ -15672,36 +15650,19 @@ const MB_ARTEN = [
 function malBalken(){
   const s = MSUM; if(!s) return;
   const t = Math.round(s.dTotal * 2) / 2;
-  $('#mb-v').innerHTML = '<span><b>' + nurT(s.dTotal) + '</b><u>' + (t === 1 ? 'Tag' : 'Tage') + '</u></span>'
-    + '<i>' + (s.total > 0 ? fmtH(s.total) + ' h' : '–') + '</i>';
-  const da = MB_ARTEN.filter(a => s[a[3]] > 0.004);
-  $('#mb-bar').innerHTML = da.length
-    /* Anteil als flex-grow — jedes Stück so breit wie sein Anteil an den Tagen. */
-    ? da.map(a => '<span style="flex:' + s[a[3]].toFixed(3) + ';background:' + MX_FARBE[a[0]][0] + '"></span>').join('')
-    : '<span class="leer"></span>';
+  $('#mb-v').innerHTML = '<b>' + kurzH(s.total) + (kurzH(s.total) === '1' ? ' Stunde' : ' Stunden') + '</b>'
+    + '<i>' + nurT(s.dTotal) + (t === 1 ? ' Tag' : ' Tage') + '</i>';
+  /* Auch fuer eine Art mit Stunden, aber ohne Tage — etwa die Arbeit an
+     einem Feiertag, der als ganzer Feiertag zaehlt. */
+  const da = MB_ARTEN.filter(a => s[a[3]] > 0.004 || s[a[2]] > 0.004);
   const leg = $('#mb-leg');
-  leg.className = 'mleg';
-  leg.scrollLeft = 0;
-  /* Die Kacheln auch fuer eine Art mit Stunden, aber ohne Tage — etwa die
-     Arbeit an einem Feiertag, der als ganzer Feiertag zaehlt. */
-  leg.innerHTML = MB_ARTEN.filter(a => s[a[3]] > 0.004 || s[a[2]] > 0.004).map(a => {
-    const f = MX_FARBE[a[0]];
-    const std = s[a[2]];
-    return '<div class="ml" style="--ml-farbe:' + f[0] + ';--ml-grund:' + f[1] + '">'
-      + '<b>' + a[1] + '</b><i>' + (std > 0.004 ? fmtH(std) + ' h' : fmtT(s[a[3]])) + '</i></div>';
-  }).join('');
-  mlegRand();
+  /* Steht nur Arbeit im Monat, sagt die Zeile darueber schon alles. */
+  leg.className = 'mleg' + (da.length > 4 ? ' viele' : da.length === 1 && da[0][0] === 'arbeit' ? ' nur' : '');
+  /* Der Anteil an den Tagen, aber nie so schmal, dass der Name nicht passt. */
+  leg.innerHTML = da.map(a => '<div class="ml" data-a="' + a[0] + '" style="--teil:'
+    + Math.max(.3, s.dTotal > 0 ? s[a[3]] / s.dTotal : 0).toFixed(2) + '"><b>' + a[1] + '</b><i>'
+    + (s[a[2]] > 0.004 ? kurzH(s[a[2]]) + ' h' : fmtT(s[a[3]])) + '</i></div>').join('');
 }
-/* Mehr als vier Kacheln: die Reihe laesst sich wischen, der rechte Rand
-   blendet aus, solange rechts noch etwas liegt. */
-function mlegRand(){
-  const leg = $('#mb-leg'); if(!leg) return;
-  const rest = leg.scrollWidth - leg.clientWidth - leg.scrollLeft;
-  leg.classList.toggle('kann', leg.scrollWidth > leg.clientWidth + 1);
-  leg.classList.toggle('weiter', rest > 2);
-}
-$('#mb-leg').addEventListener('scroll', mlegRand, { passive:true });
-addEventListener('resize', mlegRand);
 /* ─── Monat blättern ──────────────────────────────────────────────────
    Ein Schritt vor oder zurück, mit Wisch oder Pfeil: das alte Blatt fliegt
    zur Seite weg, das neue kommt von der anderen Seite herein. Ein Schritt
@@ -15800,8 +15761,6 @@ let _wischEnde = 0;
     if(e.pointerType === 'mouse' && e.button !== 0) return;
     /* Eingabefelder und Regler ziehen selbst — die bleiben unberührt. */
     if(e.target.closest('input, textarea, [role="slider"], .zastepper, .rad')) return;
-    /* Laesst sich die Reihe der Monatskacheln wischen, gehoert der Wisch ihr. */
-    if(e.target.closest('.mleg.kann')) return;
     x0 = e.clientX; y0 = e.clientY; dx = 0; an = true; quer = false; t0 = performance.now();
   });
   flaeche.addEventListener('pointermove', e => {
@@ -15852,8 +15811,8 @@ $('#cal-grid').addEventListener('click', e => {
     if(!Q.from || (Q.from && Q.to)){ Q.from = dt; Q.to = null; }
     else if(+dt < +Q.from){ Q.to = Q.from; Q.from = dt; _zrBandNeu = true; }
     else { Q.to = dt; _zrBandNeu = true; }
-    renderCal();
     zrMalen();
+    renderCal();                   /* zuletzt: er misst, was das Feld uebrig laesst */
     const neu = $('#cal-grid .cell[data-d="' + dt.getDate() + '"]');
     if(neu) neu.classList.add('zr-neu');
     return;
@@ -16368,8 +16327,8 @@ function malBilanz(){
     h += '<p class="shbil-leer">Kein Dienst geplant — an diesem Tag zählen keine Stunden.</p>';
   } else {
     h += '<div class="shbil-balken">' + da.map(t => '<i style="flex:' + r[t[0]].toFixed(2)
-      + ';background:' + MX_FARBE[t[1]][0] + '"></i>').join('') + '</div>'
-      + '<div class="shbil-teile">' + da.map(t => '<span style="--f:' + MX_FARBE[t[1]][0] + '">'
+      + ';background:' + MX_FARBE[t[1]] + '"></i>').join('') + '</div>'
+      + '<div class="shbil-teile">' + da.map(t => '<span style="--f:' + MX_FARBE[t[1]] + '">'
       + t[2] + ' <b>' + fmtH(r[t[0]]) + ' h</b></span>').join('') + '</div>';
   }
   /* Was nicht in die Stunden passt, steht darunter in Worten. */
@@ -16855,12 +16814,31 @@ function zrTag(d){
   return DOWSHORT[d.getDay()] + ', ' + d.getDate() + '. ' + MSHORT[d.getMonth()]
     + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
 }
-/* Was als Nächstes zu tun ist — steht im Kopf des Kalenders. */
+function zrArt(){ return Q.type === 'urlaub' ? 'Urlaub' : Q.type === 'krank' ? 'Krankenstand' : 'Vermerk'; }
+/* Was eingetragen wird und was als Nächstes zu tun ist — steht unter dem Monat. */
 function zrSchritt(){
-  if(!Q.from) return 'Ersten Tag antippen';
-  if(!Q.to) return 'Letzten Tag antippen';
+  if(!Q.from) return zrArt() + ': ersten Tag antippen';
+  if(!Q.to) return zrArt() + ': letzten Tag antippen';
   const n = zrZaehlen().tage;
-  return n + (n === 1 ? ' Arbeitstag' : ' Arbeitstage') + ' gewählt';
+  return zrArt() + ': ' + n + (n === 1 ? ' Arbeitstag' : ' Arbeitstage');
+}
+/* Was auf dem Urlaubskonto offen ist, und nach einer Auswahl, was bleibt.
+   Leer bei den anderen Arten: dort gibt es kein Konto. */
+function zrStand(){
+  if(Q.type !== 'urlaub') return '';
+  const tageModus = urlaubInTagen(ME), st = kontenRechnen(ME) || {};
+  const wert = w => tageModus ? fmtUT(w * (st.wochenTage || 0)) + ' ' + wortUT(w * (st.wochenTage || 0))
+                              : kurzH(r25(w * (st.wochenStd || 0))) + ' h';
+  const r = qRange();
+  if(!r) return '<b>' + wert(st.urlaubW || 0) + '</b> Urlaub offen';
+  const p = Object.assign({}, ME, { events: Object.assign({}, ME.events), konten: Object.assign({}, ME.konten) });
+  for(const d = new Date(r[0]); d <= r[1]; d.setDate(d.getDate() + 1)){
+    if(!qTouched(d)) continue;
+    p.events[key(d.getFullYear(), d.getMonth(), d.getDate())] = { t:'urlaub', s:Q.scope, text:'', aw:false };
+  }
+  const neu = kontenRechnen(p) || {};
+  return Math.abs((neu.urlaubW || 0) - (st.urlaubW || 0)) > 1e-9
+    ? 'Danach noch <b>' + wert(neu.urlaubW || 0) + '</b> offen' : '';
 }
 function zrFeld(id, text, leer, dran){
   const f = $('#' + id), b = $('#' + id + '-b');
@@ -16880,21 +16858,21 @@ function qSummary(){
   const el = $('#zr-sum'); if(!el) return;
   zrFeld('zrs-von', Q.from ? zrTag(Q.from) : 'Tag antippen', !Q.from, !Q.from);
   zrFeld('zrs-bis', Q.to ? zrTag(Q.to) : (Q.from ? 'Tag antippen' : '—'), !Q.to, !!Q.from && !Q.to);
-  const z = zrZaehlen();
+  const z = zrZaehlen(), stand = zrStand();
   if(!Q.from){
-    el.innerHTML = '<i>Tippe im Kalender auf den ersten Tag.</i>';
+    el.innerHTML = stand || '<i>Tippe im Kalender auf den ersten Tag.</i>';
   } else if(!Q.to){
-    el.innerHTML = '<i>Nur dieser eine Tag? Dann gleich eintragen.</i>';
+    el.innerHTML = '<i>Nur dieser eine Tag? Dann gleich eintragen.</i>' + (stand ? '<br>' + stand : '');
   } else {
     /* Live mitgerechnet: die Stunden; beim Urlaub in Tagen angezeigt auch
        die Urlaubstage (im Tage-Modus ist ein Diensttag ein Tag, auch ein
        kurzer Samstag). */
-    const art = Q.type === 'urlaub' ? 'Urlaub' : Q.type === 'krank' ? 'Krankenstand' : 'Vermerk';
     const tageModus = urlaubInTagen(ME);
     const menge = t => tageModus ? fmtUT(t.tage) + ' ' + wortUT(t.tage) : fmtH(r25(t.std)) + ' h';
     el.innerHTML = '<b>' + z.tage + (z.tage === 1 ? ' Arbeitstag' : ' Arbeitstage') + '</b>'
-      + ' · ' + fmtH(z.stunden) + ' h ' + art
+      + ' · ' + fmtH(z.stunden) + ' h ' + zrArt()
       + (Q.type === 'urlaub' && tageModus ? ' · <b>' + fmtUT(z.urlaubTage) + (wortUT(z.urlaubTage) === 'Tag' ? ' Urlaubstag' : ' Urlaubstage') + '</b>' : '')
+      + (stand ? '<br>' + stand : '')
       + (z.spaeter.std > 0 ? '<br><i>davon ' + menge(z.spaeter) + ' ab ' + z.spaeterJahr + ' — die zieht das Konto erst am 1. Jänner ab</i>' : '')
       + (z.vorher.std > 0 ? '<br><i>davon ' + menge(z.vorher) + ' vor Beginn deines Urlaubskontos (' + z.startJahr + ') — wird nicht abgezogen</i>' : '')
       + (z.belegt ? '<br><i>' + z.belegt + ' schon belegt, ' + (z.belegt === 1 ? 'wird' : 'werden') + ' ersetzt</i>' : '')
@@ -16952,7 +16930,6 @@ function zrAn(art){
   zrkAuf(false);
   $('#zrk').classList.add('weg');
   $('#zrp').hidden = false;
-  $('#tbzr').hidden = false;
   $('#mbar').style.display = 'none';
   document.body.classList.add('zrmodus');
   zrMalen();
@@ -17010,8 +16987,8 @@ function zrAus(){
   setTimeout(() => {
     if(zrModus()) return;
     zp.hidden = true; zp.classList.remove('zu');
-    $('#tbzr').hidden = true;
     $('#mbar').style.display = '';
+    fitAll();                      /* die Zahlen brauchen weniger Platz als das Feld */
   }, 320);
   $('#zrk').classList.remove('weg');
   zrkAuf(false);
@@ -17022,12 +16999,7 @@ function zrAus(){
 function zrMalen(){
   if(!zrModus()) return;
   const T = TYPES[Q.type] || TYPES.urlaub;
-  $('#zrp-i').innerHTML = ICONS[Q.type] || '';
-  $('#zrp-i').style.color = T.color;
-  $('#zrp-i').style.background = rgba(T.color, .14);
-  $('#zrp-b').textContent = (Q.type === 'eigen' ? 'Vermerk' : T.label) + ' eintragen';
-  $('#zrp-s').textContent = zrSchritt();
-  /* Kalenderrand, gewählter Umfang und der Eintragen-Knopf tragen die Farbe
+  /* Der Schritt oben, die Auswahl und der Eintragen-Knopf tragen die Farbe
      der Leistung — so wirkt die ganze Ansicht aus einem Guss. */
   document.body.style.setProperty('--zrf', T.color);
   document.body.style.setProperty('--zrf-hell', mischWeiss(T.color, .34));
@@ -17037,35 +17009,13 @@ function zrMalen(){
   document.body.style.setProperty('--zrf-tx',
     document.documentElement.dataset.theme === 'dark' ? T.color : mischSchwarz(T.color, .38));
 
-  /* Rechts der Ist-Stand — den gibt es nur beim Urlaub. */
-  const ist = $('#zrp-ist');
-  if(Q.type === 'urlaub'){
-    const st = kontenRechnen(ME) || {};
-    const tageModus = urlaubInTagen(ME);
-    const zahl = w => tageModus ? fmtUT(w * (st.wochenTage || 0)) : fmtH(r25(w * (st.wochenStd || 0)));
-    $('#zrp-ist-v').textContent = zahl(st.urlaubW || 0);
-    /* Ist ein Zeitraum gewählt, steht daneben, was danach bleibt. */
-    const p = Object.assign({}, ME, { events: Object.assign({}, ME.events),
-                                      konten: Object.assign({}, ME.konten) });
-    const r = qRange();
-    if(r) for(const d = new Date(r[0]); d <= r[1]; d.setDate(d.getDate() + 1)){
-      if(!qTouched(d)) continue;
-      p.events[key(d.getFullYear(), d.getMonth(), d.getDate())] =
-        { t:'urlaub', s:Q.scope, text:'', aw:false };
-    }
-    const neu = r ? (kontenRechnen(p) || {}) : st;
-    $('#zrp-ist-u').textContent = Math.abs((neu.urlaubW || 0) - (st.urlaubW || 0)) > 1e-9
-      ? 'danach ' + zahl(neu.urlaubW || 0)
-      : (tageModus ? 'Tage offen' : 'h offen');
-    ist.hidden = false;
-  } else ist.hidden = true;
-
   /* Mehrere Tage sind immer ganze Tage (nachgerechnet am 27.09.2026:
      mit halbem Umfang war ein Samstag mit nur einem Dienstblock bei
      „Vormittag" ein ganzer Urlaubstag und bei „Nachmittag" ein Eintrag
      ohne Wirkung). Halbe Tage gibt es im Tagesblatt. */
   Q.scope = 'full';
   $('#q-textwrap').style.display = Q.type === 'eigen' ? 'block' : 'none';
+  $('#zrp').classList.toggle('kurz', Q.type !== 'urlaub');
   qSummary();
 }
 $('#zrk-opts').addEventListener('click', e => {
@@ -17077,11 +17027,11 @@ $('#zr-weg').addEventListener('click', () => { zrAus(); toast('Abgebrochen', fal
    fängt ganz von vorn an, Bis fragt nur das Ende neu. */
 $('#zrs-von').addEventListener('click', () => {
   if(!Q.from) return;
-  Q.from = Q.to = null; renderCal(); zrMalen();
+  Q.from = Q.to = null; zrMalen(); renderCal();
 });
 $('#zrs-bis').addEventListener('click', () => {
   if(!Q.to) return;
-  Q.to = null; renderCal(); zrMalen();
+  Q.to = null; zrMalen(); renderCal();
 });
 let _qBusy = false;
 /* Erfolg zeigen, Fenster schliessen, betroffene Tage im Kalender aufblitzen lassen */

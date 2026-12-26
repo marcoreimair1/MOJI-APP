@@ -141,14 +141,14 @@ ok('Gemischt: nur die Feiertagsstunden', dz2.feierArbeit === 5 && dz2.zaPlus ===
 ME = profil({ '2026-12-08': { t:'zeit', za:6 } });
 ME.sched.weeks.forEach(function(w){ for(var d = 1; d <= 6; d++) w[d] = { vmOn:false, vmFrom:'08:00', vmTo:'12:00', nmOn:false, nmFrom:'13:00', nmTo:'17:00' }; });
 enterApp(); CAL.y = 2026; CAL.m = 11; renderCal();
-ok('Nur Feiertagsarbeit: die Kachel Arbeit mit 6 h', document.querySelector('#mb-leg').textContent.indexOf('Arbeit6,00 h') >= 0, document.querySelector('#mb-leg').textContent);
+ok('Nur Feiertagsarbeit: die Kachel Arbeit mit 6 h', document.querySelector('#mb-leg').textContent.indexOf('Arbeit6 h') >= 0, document.querySelector('#mb-leg').textContent);
 ME = null;
 
 /* ── 9 · Die Kalenderzelle zeigt eingeloesten Zeitausgleich mit ── */
 ME = profil({ '2026-09-16': { t:'zeit', za:-3 } });
 enterApp(); CAL.y = 2026; CAL.m = 8; renderCal();
 var zelle = document.querySelector('#cal-grid .cell[data-d="16"] .hrs');
-ok('Zelle: 8,00 wie Bilanz und Monatssumme (5 h Arbeit + 3 h eingeloest)', zelle && zelle.textContent === '8,00', zelle && zelle.textContent);
+ok('Zelle: 8 h wie Bilanz und Monatssumme (5 h Arbeit + 3 h eingeloest)', zelle && zelle.textContent === '8 h', zelle && zelle.textContent);
 
 ME = null;
 window.__FERTIG = true;

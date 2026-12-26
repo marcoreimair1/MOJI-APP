@@ -430,21 +430,23 @@ ok('Die Ansicht zu wechseln beendet es', !document.body.classList.contains('sigm
 
 /* ── Der Seitentitel in der Kopfleiste (Marco, 25.12.2026) ── */
 {
-  const kE = document.getElementById('kopf-export'), kF = document.getElementById('kopf-firma'), br = document.getElementById('brand');
-  const zeigt = () => [!kE.hidden, !kF.hidden, document.body.classList.contains('titeloben')].join();
-  ok('Beide Titel sitzen in der Kopfleiste', !!kE.closest('.topbar') && !!kF.closest('.topbar'));
+  const kE = document.getElementById('kopf-export'), kF = document.getElementById('kopf-firma'), kK = document.getElementById('kopf-cal');
+  const zeigt = () => [!kE.hidden, !kF.hidden, !kK.hidden, document.body.classList.contains('titeloben')].join();
+  ok('Alle drei Titel sitzen in der Kopfleiste', !!kE.closest('.topbar') && !!kF.closest('.topbar') && !!kK.closest('.topbar'));
   ok('In den Seiten selbst steht keine Titelzeile mehr', !document.querySelector('.view .exhead'));
-  ok('Im Kalender steht die Marke, kein Titel', zeigt() === 'false,false,false', zeigt());
+  /* Seit 26.12.2026 steht auch im Kalender der Titel: der Monat. */
+  ok('Im Kalender steht der Monat statt der Marke', zeigt() === 'false,false,true,true', zeigt());
+  ok('Und der Kopf ist dort ohne Flaeche', document.body.classList.contains('kal'));
   go('v-export');
-  ok('Auf dem Export steht sein Titel statt der Marke', zeigt() === 'true,false,true', zeigt());
+  ok('Auf dem Export steht sein Titel statt der Marke', zeigt() === 'true,false,false,true', zeigt());
+  ok('Dort hat der Kopf seine Flaeche wieder', !document.body.classList.contains('kal'));
   ok('Mit der Zahl der Abgaben daneben', document.getElementById('ex-histbtn').parentElement === kE);
   go('v-firma');
-  ok('Auf Meine Firma der andere', zeigt() === 'false,true,true', zeigt());
+  ok('Auf Meine Firma der andere', zeigt() === 'false,true,false,true', zeigt());
   ok('Mit den Bubble Teas daneben', document.getElementById('fi-tee').parentElement === kF);
   go('v-cal');
-  ok('Zurueck im Kalender blendet die Marke wieder ein', zeigt() === 'false,false,false' && br.classList.contains('kommt'), zeigt());
-  go('v-cal');
-  ok('Aber nur, wenn sie weg war', !br.classList.contains('kommt'));
+  ok('Zurueck im Kalender steht wieder der Monat', zeigt() === 'false,false,true,true', zeigt());
+  ok('Mit beiden Pfeilen und dem Heute-Knopf', ['cal-prev', 'cal-next', 'cal-today'].every(i => document.getElementById(i).parentElement === kK));
 }
 
 /* ── Die Buehne: MOJIs Kugel schreibt das Blatt ──
@@ -542,7 +544,7 @@ q9('#ex-halt').click();
 ok('Der zweite Tipp eines Doppeltipps bricht nicht ab', sicht9('brief') && !q9('.exbrief').hidden);
 /* Auf das Ereignis warten, nicht auf die Uhr: unter Last laufen die
    Zeitgeber spaeter, und feste Pausen liessen die Pruefung wackeln. */
-const bisDahin = async wann => { for(let i = 0; i < 400 && !wann(); i++) await wait(10); };
+const bisDahin = async wann => { for(let i = 0; i < 1500 && !wann(); i++) await wait(10); };
 const titel9 = () => document.getElementById('ex-ov-t') && document.getElementById('ex-ov-t').textContent;
 (async () => {
   await bisDahin(() => { const s = q9('.exfrist i').style.transform; return parseFloat(s.slice(7)) > .3; });

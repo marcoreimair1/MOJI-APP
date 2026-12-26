@@ -69,12 +69,12 @@ if (typeof g.getAnimations === 'function') {
   ok('Das Gitter laedt sichtbar neu',
      g.getAnimations().map(function(a){ return a.animationName; }).indexOf('calFrisch') >= 0,
      g.getAnimations().map(function(a){ return a.animationName; }).join(','));
-  ok('Der Titel kommt mit',
-     ti.getAnimations().map(function(a){ return a.animationName; }).indexOf('calFrischT') >= 0);
 } else {
-  ok('Gitter und Titel liegen beide in #v-cal',
-     v.contains(g) && v.contains(ti));
+  ok('Das Gitter liegt in #v-cal, wo die Regel greift', v.contains(g));
 }
+ok('Der Titel steht in der Kopfleiste', !!ti.closest('.topbar') && !v.contains(ti));
+ok('Und gleitet dorthin, wo der Monat liegt: von Maerz 2025 nach heute, also vor',
+   ti.classList.contains('vor') && !ti.classList.contains('zurueck'), ti.className);
 
 /* ── 3 · Ein Wechsel VON woanders laedt nicht neu ──
    Wer vom Export kommt, will die Ansicht wechseln, nicht neu laden —
@@ -90,6 +90,11 @@ ok('Und laesst den Monat stehen', CAL.y === 2025 && CAL.m === 2, CAL.m + '/' + C
 /* ── 4 · Der Heute-Knopf macht jetzt dasselbe ── */
 document.querySelector('#cal-today').dispatchEvent(new window.MouseEvent('click', { bubbles:true }));
 ok('Heute-Knopf holt den laufenden Monat', imLaufenden());
+ok('Im laufenden Monat braucht es ihn nicht', document.querySelector('#cal-today').hidden);
+woanders(); renderCal();
+ok('In einem anderen steht er da', !document.querySelector('#cal-today').hidden);
+ok('Zurueck in der Zeit gleitet der Titel andersherum', ti.classList.contains('zurueck') && !ti.classList.contains('vor'), ti.className);
+kalenderFrisch();
 ok('Mit derselben Bewegung', v.classList.contains('frisch'));
 
 /* ── 5 · Waehrend eines Zeitraums ruehrt sich nichts ──
@@ -154,12 +159,15 @@ setTimeout(window.__EI, EI_DAUER + 250);
 var mb = document.querySelector('#mbar');
 ok('Die Uebersicht ist kein Knopf mehr', mb.tagName === 'DIV', mb.tagName);
 ok('Und das Blatt dazu ist weg', !document.querySelector('#msheet') && typeof msAuf === 'undefined');
-ok('Sie heisst Monatsuebersicht', mb.querySelector('.mbl').textContent === 'Monatsübersicht');
+ok('Vorgelesen heisst sie Monatsuebersicht', mb.getAttribute('aria-label') === 'Monatsübersicht');
+/* Marco, 26.12.2026: „die schaut noch nicht schoen aus, das harmoniert
+   noch nicht so gut." Seither kein Balken, sondern Felder wie die Tage. */
+ok('Kein Balken mehr und keine Beschriftung', !mb.querySelector('.mbbar, #mb-bar, .mbl'));
 function kacheln(){ return Array.prototype.map.call(document.querySelectorAll('#mb-leg .ml b'), function(b){ return b.textContent; }); }
 /* Februar 2025: kein Feiertag, nichts eingetragen — nur Arbeit. */
 CAL.y = 2025; CAL.m = 1; renderCal();
 ok('Ohne Eintraege steht nur die Arbeit da', kacheln().join(',') === 'Arbeit', kacheln().join(','));
-ok('Der Balken hat dann ein Stueck', document.querySelectorAll('#mb-bar span').length === 1);
+ok('Allein sagt sie nichts Neues und bleibt weg', document.querySelector('#mb-leg').classList.contains('nur'));
 ME.events['2025-02-10'] = { t:'urlaub', s:'full', text:'', aw:false };
 ME.events['2025-02-11'] = { t:'urlaub', s:'full', text:'', aw:false };
 ME.events['2025-02-12'] = { t:'krank',  s:'full', text:'', aw:false };
@@ -168,21 +176,82 @@ ok('Mit Urlaub und Krankheit: drei Kacheln, Sonstiges fehlt',
    kacheln().join(',') === 'Arbeit,Urlaub,Krankheit', kacheln().join(','));
 ok('Keine Anordnung nach Anzahl mehr — immer dieselbe Reihe',
    !/\bn\d\b/.test(document.querySelector('#mb-leg').className), document.querySelector('#mb-leg').className);
-ok('Und drei Stuecke im Balken', document.querySelectorAll('#mb-bar span').length === 3);
-ok('Urlaub zeigt seine Stunden',
-   document.querySelectorAll('#mb-leg .ml i')[1].textContent === '16,00 h',
+ok('Dann stehen sie da', !document.querySelector('#mb-leg').classList.contains('nur'));
+ok('Urlaub zeigt seine Stunden, ohne Nullen dahinter',
+   document.querySelectorAll('#mb-leg .ml i')[1].textContent === '16 h',
    document.querySelectorAll('#mb-leg .ml i')[1].textContent);
-ok('Oben stehen Tage ausgeschrieben und die Stunden',
-   /Tage/.test(document.querySelector('#mb-v').textContent) && / h$/.test(document.querySelector('#mb-v').textContent),
+ok('Jedes Feld kennt seine Art und damit seine Farbe',
+   Array.prototype.map.call(document.querySelectorAll('#mb-leg .ml'), function(e){ return e.dataset.a; }).join(',') === 'arbeit,urlaub,krank');
+ok('So breit wie der Anteil, aber nie zu schmal fuer den Namen',
+   Array.prototype.every.call(document.querySelectorAll('#mb-leg .ml'), function(e){ var t = +e.style.getPropertyValue('--teil'); return t >= .3 && t <= 1; })
+   && +document.querySelector('#mb-leg .ml').style.getPropertyValue('--teil') > .6);
+ok('Oben stehen Stunden und Tage ausgeschrieben',
+   /^\\d+(,\\d+)? Stunden\\d+ Tage$/.test(document.querySelector('#mb-v').textContent),
    document.querySelector('#mb-v').textContent);
+/* Die Tage selbst */
+function kt(d){ return document.querySelector('#cal-grid .cell[data-d="' + d + '"]'); }
+ok('Unter der Zahl die Stunden, kurz', kt(10).querySelector('.hrs').textContent === '8 h', kt(10).textContent);
+ok('Kein Zeichen mehr im Tag', !document.querySelector('#cal-grid .ico'));
+ok('Zwei Urlaubstage nebeneinander sind ein Stueck', kt(10).classList.contains('vr') && kt(11).classList.contains('vl') && !kt(10).classList.contains('vl') && !kt(11).classList.contains('vr'));
+ok('Der Krankheitstag daneben ist ein eigenes', !kt(12).classList.contains('vl') && !kt(12).classList.contains('vr'));
+ok('Sonntag tritt zurueck und zeigt keine Stunden', kt(9).classList.contains('ruht') && !kt(9).querySelector('.hrs'));
+ok('Ein Arbeitstag nicht', !kt(13).classList.contains('ruht') && !kt(13).dataset.t);
+ok('Vorgelesen sagt der Tag, was er ist', kt(10).getAttribute('aria-label') === '10. Februar, Urlaub, 8 Stunden', kt(10).getAttribute('aria-label'));
+ME.events['2025-02-08'] = { t:'urlaub', s:'full', text:'', aw:false };
+ME.events['2025-02-09'] = { t:'urlaub', frei:true, ser:'x' };
+renderCal();
+ok('Ueber das Wochenende: Samstag und freier Sonntag haengen zusammen', kt(8).classList.contains('vr') && kt(9).classList.contains('vl') && kt(9).classList.contains('frei'));
+ok('Aber nicht ueber die Woche hinaus', !kt(9).classList.contains('vr') && !kt(10).classList.contains('vl'));
+ME.events['2025-02-17'] = { t:'zeit', za:1 }; ME.events['2025-02-18'] = { t:'zeit', za:2 };
+renderCal();
+ok('Zeitausgleich bleibt je Tag fuer sich', kt(17).dataset.t === 'zeit' && !kt(17).classList.contains('vr') && !kt(18).classList.contains('vl'));
+['2025-02-08','2025-02-09','2025-02-17','2025-02-18'].forEach(function(k){ delete ME.events[k]; });
+renderCal();
+ok('Stunden so kurz wie moeglich', [8, 7.5, 8.25, 0.1, 120].map(kurzH).join(' ') === '8 7,5 8,25 0,1 120', [8, 7.5, 8.25, 0.1, 120].map(kurzH).join(' '));
 ME.events['2025-02-13'] = { t:'eigen', s:'vm', text:'Kurs', aw:false };
 renderCal();
 ok('Vier Arten, vier Kacheln in derselben Reihe',
    kacheln().length === 4 && !/\bn\d\b/.test(document.querySelector('#mb-leg').className));
-ok('Die Reihe merkt sich, ob rechts noch etwas liegt', typeof mlegRand === 'function');
+ok('Bis vier stehen sie in einer Reihe', !document.querySelector('#mb-leg').classList.contains('viele'));
+ME.events['2025-02-17'] = { t:'zeit', za:-2 }; renderCal();
+ok('Ab fuenf drei nebeneinander', kacheln().length === 5 && document.querySelector('#mb-leg').classList.contains('viele'), kacheln().join(','));
+delete ME.events['2025-02-17'];
 ['2025-02-10','2025-02-11','2025-02-12','2025-02-13'].forEach(function(k){ delete ME.events[k]; });
 renderCal();
 ok('Wieder weg, wenn die Eintraege weg sind', kacheln().join(',') === 'Arbeit');
+
+/* ── 7c · Die Seite passt immer auf den Schirm ──
+   jsdom kennt keine Masse, also bekommt es hier welche: ein kleines
+   iPhone (375 x 667) und ein grosses. Nachgemessen im Browser auf 16
+   Groessen, auch im Safari und vom Homebildschirm: nirgends rollt es. */
+(function(){
+  var gitter = document.querySelector('#cal-grid'), karte = gitter.closest('.card'), leiste = document.querySelector('#tabbar');
+  function mass(el, h){ Object.defineProperty(el, 'offsetHeight', { configurable:true, get:h }); }
+  var zh = function(){ return parseFloat(gitter.style.getPropertyValue('--zh')); };
+  var luft = function(){ return parseFloat(v.style.getPropertyValue('--luft')); };
+  var reihen = gitter.querySelectorAll('.cell').length / 7, echt = window.innerHeight;
+  mass(gitter, function(){ return reihen * zh(); });
+  /* Zweimal die Luft: jsdom rechnet das calc() im Polster oben nicht aus,
+     dort fehlt sie und steckt darum hier mit drin. */
+  mass(karte, function(){ return reihen * zh() + 150 + 2 * luft(); });
+  mass(leiste, function(){ return 80; });
+  Object.defineProperty(gitter, 'clientWidth', { configurable:true, value:320 });
+  function setz(h){ window.innerHeight = h; fitAll(); var a = [zh(), luft()]; fitAll(); return { zh:zh(), luft:luft(), gleich: a[0] === zh() && a[1] === luft() }; }
+  var klein = setz(480), gross = setz(900), winzig = setz(200);
+  ok('Auf einem niedrigen Schirm werden die Tage flacher', klein.zh < gross.zh && klein.zh >= 24, klein.zh + ' / ' + gross.zh);
+  ok('Dort bleibt keine Luft uebrig', klein.luft === 0, klein.luft);
+  ok('Auf einem hohen werden sie nicht hoeher als noetig', gross.zh <= 320 / 7 * 1.22 + .01, gross.zh);
+  ok('Der Rest wird Leerraum, aber nicht endlos', gross.luft === 14, gross.luft);
+  ok('Nochmal gemessen kommt dasselbe heraus', klein.gleich && gross.gleich && winzig.gleich);
+  ok('Unter 24 px geht es nie', winzig.zh === 24, winzig.zh);
+  ok('Unten ist die Leiste freigehalten', parseFloat(v.style.getPropertyValue('--unten')) === 92, v.style.getPropertyValue('--unten'));
+  [gitter, karte, leiste].forEach(function(e){ delete e.offsetHeight; }); delete gitter.clientWidth;
+  window.innerHeight = echt; fitAll();
+})();
+/* Heute */
+CAL.y = new Date().getFullYear(); CAL.m = new Date().getMonth(); renderCal();
+var hz = document.querySelector('#cal-grid .cell.today');
+ok('Heute ist markiert, auch fuers Vorlesen', !!hz && +hz.dataset.d === new Date().getDate() && hz.getAttribute('aria-current') === 'date' && /heute/.test(hz.getAttribute('aria-label')));
 
 /* ── 8 · Der Vermerk loest sich von selbst wieder ── */
 kalenderFrisch();
@@ -228,21 +297,25 @@ setTimeout(() => {
    ['Jedes Mal neu gewuerfelt',
     /von \+ Math\.random\(\) \* \(bis - von\)/],
    ['Das erste Mal kommt frueher',       /planen\(true\);/],
-   /* 27.09.2026: "immer so angezeigt", vier in der Reihe, weitere daneben
-      zum Wischen, gleiche Hoehe und Breite. */
-   ['Jede Kachel ist ein Viertel der Reihe breit', /\.ml\{flex:0 0 calc\(\(100% - 18px\) \/ 4\);/],
-   ['Die Reihe bricht nicht um, sie laesst sich wischen',
-    /\.mleg\{display:flex;[^}]*overflow-x:auto;[^}]*scroll-snap-type:x mandatory;/],
-   ['Die Kacheln rasten beim Wischen ein', /scroll-snap-align:start/],
-   ['Der rechte Rand blendet aus, solange es weitergeht', /\.mleg\.weiter\{[^}]*mask-image:linear-gradient/],
-   ['Der Wisch auf der Reihe blaettert nicht den Monat', /if\(e\.target\.closest\('\.mleg\.kann'\)\) return;/],
-   ['Auf schmalen Karten rutscht der Punkt vor die Stunden',
-    /@container \(max-width:329px\)\{[\s\S]{0,120}\.ml b::before\{display:none\}/],
-   ['Die Uebersicht misst ihre eigene Breite', /\.mbar\{[^}]*container-type:inline-size/],
-   ['Arbeit traegt die Marke', /arbeit: \['var\(--butter\)'/],
+   /* 26.12.2026: dieselben weichen Felder wie im Kalender, bis vier in
+      einer Reihe, ab fuenf drei nebeneinander. Nichts zum Wischen mehr. */
+   ['Die Felder teilen sich die Reihe nach ihrem Anteil', /\.ml\{flex:var\(--teil,1\) 1 calc\(\(100% - 12px\) \/ 4\);/],
+   ['Was nicht passt, steht darunter statt daneben', /\.mleg\{display:flex;flex-wrap:wrap;/],
+   ['Ab fuenf Arten drei nebeneinander', /\.mleg\.viele \.ml\{flex-basis:calc\(\(100% - 8px\) \/ 3\)\}/],
+   ['Tag und Feld holen ihre Farbe an derselben Stelle', /\[data-t=urlaub\],\[data-a=urlaub\]\{--kf:var\(--c-urlaub-rgb\)\}/],
+   ['Und sind gleich kraeftig', (roh) => /\.ml\{[^}]*rgba\(var\(--kf\),var\(--kal-deck\)\)/.test(roh) && /\.cell\[data-t\]::before\{[^}]*var\(--fd,var\(--kal-deck\)\)/.test(roh)],
+   ['Die Farbmarken stehen in allen drei Fassungen', (roh) => roh.split('--kal-deck:').length === 4 && roh.split('--kal-grund:').length === 4 && roh.split('--kal-arb:').length === 4],
+   ['Arbeit traegt die Marke', (roh) => /arbeit: 'var\(--butter\)'/.test(roh) && /\[data-a=arbeit\]\{--kf:var\(--marke-rgb\)\}/.test(roh)],
    ['Klein beschriftet', /\.ml b\{[^}]*font-size:11px;/],
-   ['Weniger Bewegung: Balken und Kacheln stehen', /\.mbbar span,\.ml\{animation:none\}/]
-  ].forEach(([n, re]) => E.push({ n, ok: re.test(roh), z: re.test(roh) ? '' : 'fehlt' }));
+   ['Weniger Bewegung: die Felder stehen', /prefers-reduced-motion:reduce\)\{ \.ml\{animation:none\} \}/],
+   /* Heute: kein Kreis, sondern ein Feld wie die anderen, etwas kleiner. */
+   ['Heute ist ein volles Feld in der Form der anderen', /\.cell\.today::after\{[^}]*inset:3px;[^}]*border-radius:13px;[^}]*linear-gradient\(140deg,#C643FE,#A716E8\)/],
+   ['Es pulst nicht mehr', (roh) => !/heutePuls|heutePunkt/.test(roh)],
+   ['Ein Tag hat keinen Kasten', (roh) => !/\n\.cell\{[^}]*(border:|background:)/.test(roh)],
+   ['Auf der Kalenderseite ist der Kopf ohne Flaeche', /body\.kal \.topbar\{position:relative;background:none;/],
+   ['Vom Homebildschirm kommt der Abstand zur Statusleiste nicht zweimal', /body\.kal \.topbar-in\{--ko:18px;padding:calc\(var\(--ko\) - min\(var\(--oben\),var\(--ko\) - 4px\)\)/],
+   ['Die Hoehe der Tage wird gemessen, bevor die Seite ihre bekommt', /if\(el\.id === 'v-cal'\) kalPasst\(\);\s*el\.style\.minHeight = '0px';/]
+  ].forEach(([n, re]) => { const b = typeof re === 'function' ? !!re(roh) : re.test(roh); E.push({ n, ok: b, z: b ? '' : 'fehlt' }); });
 
   let schlecht = 0;
   console.log('');

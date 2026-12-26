@@ -852,19 +852,21 @@ aus dem Menü, hinten ein Abbild der aktuellen Karte (`KF_AUF` 860 ms, `KF_ZU` 5
 dahinter steckt: das Wort sagt nicht, dass hier Urlaub und Krankenstand hineingehören, und die
 Pille sah aus wie ein Suchfeld. Neu gebaut:
 
-- **Die Kachel sagt, was sie tut.** Links die drei Arten als Zeichen (Sonne, Kreuz, Stift,
+- **Die Leiste sagt, was sie tut.** Links die drei Arten als Zeichen (Sonne, Kreuz, Stift,
   leicht übereinander, `.zrk-arten`, gefüllt aus `ICONS` über `data-zi`), daneben
-  *Urlaub, Krankenstand & mehr* / *Einen oder mehrere Tage eintragen*. Ein Glanz wandert alle
-  neun Sekunden darüber, die Zeichen nicken ab und zu. Höhe bleibt 52 px wie der Kopf im Export.
+  *Urlaub, Krankenstand & mehr*. Seit 26. Dezember 2026 eine Zeile auf einem leichten Verlauf ohne
+  Rahmen. Alle neun Sekunden wandert ein Glanz darüber, dabei dreht sich die Sonne, das Kreuz
+  pocht und der Stift kritzelt (`zkSonne`, `zkPuls`, `zkStift`).
 - **Die Wahl erklärt jede Art.** Ein Tipp klappt darunter ein Blatt auf (`.zrk-wahl`), das sich
   über den Kalender legt statt ihn zu schieben und aus der Kachel herauswächst: *Urlaub* (mit den
   offenen Tagen), *Krankenstand* (ohne Abzug vom Urlaub), *Eigener Vermerk* (z. B. Schulung).
   Darunter die drei Schritte. Dahinter wird es dunkler; ein Tipp daneben oder Escape
   schließt.
 - **Der Kalender zeigt, dass er jetzt die Auswahl ist.** Beim Einstieg läuft eine Welle schräg
-  über die wählbaren Tage (`zrWelle()`). Im Kopf, wo sonst *Kalender von …* steht, steht der
-  nächste Schritt mit atmendem Punkt: *Ersten Tag antippen* → *Letzten Tag antippen* →
-  *11 Arbeitstage gewählt* (`zrSchritt()`).
+  über die wählbaren Tage (`zrWelle()`). Unter dem Monat steht der nächste Schritt:
+  *Urlaub: ersten Tag antippen* → *Urlaub: letzten Tag antippen* → *Urlaub: 11 Arbeitstage*
+  (`zrSchritt()`). Beim Urlaub steht unten bei der Summe, was offen ist, und nach der Wahl, was
+  danach noch bleibt (`zrStand()`).
 - **Ein Tipp daneben schließt nur** *(26. Dezember 2026)*. Ist die Wahl offen, liegt dahinter eine
   Fläche über dem ganzen Bildschirm (`#zrk-grund`), so dunkel wie bei den Pop-ups. Vorher ging die
   Wahl schon beim Aufsetzen des Fingers zu (`pointerdown`), und der Rest desselben Tipps öffnete den
@@ -1200,25 +1202,40 @@ Fällen nachgerechnet (Mo–Fr 4 + 4 h, Sa nur 08–12):
 
 Geprüft in `tests/test-tag.js` und `tests/test-zeitraum.js`.
 
-### Die Monatsübersicht in der Karte *(27. September 2026)*
+### Die Kalenderseite *(26. Dezember 2026)*
 
-Unter dem Kalender stand eine Zeile *Monatsdetails* mit einem dünnen grauen Balken; die Zahlen
-lagen in einem Blatt, das man erst antippen musste. Jetzt steht alles offen in der Karte
-(`malBalken()`), das Blatt `#msheet` ist entfallen:
+Marco: „sehr wenig Freiräume … alles so ins Maximum ausgeschöpft", und zugleich: Die Seite soll
+immer ganz auf den Bildschirm passen, auch auf kleinen Geräten. Drei Entwürfe, dieser ist es:
 
-- Oben *Monatsübersicht*, rechts die Tage groß in der Marke und die Stunden.
-- Der Balken in abgesetzten, ganz gerundeten Stücken, eines je Art, so breit wie ihr Anteil an
-  den Tagen. **Arbeit trägt jetzt die Marke** statt Grau (`MX_FARBE.arbeit`).
-- Darunter je Art eine Kachel mit Farbpunkt und Stunden — **nur für die Arten, die in diesem
-  Monat vorkommen** (`MB_ARTEN`): Arbeit, Urlaub, Krankheit, Feiertag, Sonstiges, Ausgleich.
-- **Immer dieselbe Reihe:** jede Kachel ist ein Viertel der Reihe breit und gleich hoch, Name oben,
-  Stunden darunter (Schrift 11 px). Gibt es mehr als vier Arten, reihen sich die weiteren rechts
-  daneben an und werden mit einem Wisch nach links sichtbar (`overflow-x`, einrastend); solange
-  rechts noch etwas liegt, blendet der Rand aus (`.mleg.weiter`, `mlegRand()`). Ein Wisch auf
-  der Reihe blättert nicht den Monat um. Auf schmalen Karten unter 330 px (375er-Schirme)
-  sitzt der Farbpunkt vor den Stunden statt vor dem Namen — sonst wurden „Krankheit" und
-  „Sonstiges" abgeschnitten. So seit Marcos zweiter Rückmeldung am 27.09.2026; davor wechselte
-  die Anordnung mit der Zahl der Arten.
+- **Der Monat ist die Überschrift.** Er steht in der Kopfleiste (`#kopf-cal`), die hier keine Fläche
+  hat (`body.kal`), rechts die Pfeile. *Heute* erscheint nur in einem anderen Monat. Beim Blättern
+  gleitet der Titel in die Richtung, in die man geht. Logo, Spruch und *Kalender von …* sind weg.
+- **Ein Tag hat keinen Kasten.** Zahl und Stunden, kurz geschrieben (`kurzH()`: *8 h*, *7,5 h*). Farbe
+  gibt es nur, wo etwas ist: ein weiches Feld je Art. Gleiche Tage nebeneinander wachsen zusammen
+  (`vr`, `vl`), nicht über die Woche hinaus und nicht beim Zeitausgleich, der je Tag für sich steht.
+  Dienstfreie Tage treten zurück (`ruht`). Ein Punkt steht für einen Vermerk.
+- **Heute ist ein volles Feld in der Marke**, dieselbe Form wie die anderen und 3 px kleiner. So
+  bleibt die Farbe des Tages rundum sichtbar. Kein Kreis, kein Puls.
+- **Die Monatsübersicht spricht dieselbe Sprache** (`malBalken()`): *200 Stunden 27 Tage*, darunter
+  dieselben weichen Felder, so breit wie ihr Anteil (`--teil`), eines je Art, die vorkommt
+  (`MB_ARTEN`). Mehr als vier Arten stehen zu dritt nebeneinander (`.viele`), nichts zum Wischen.
+  Gibt es nur Arbeit, bleiben die Felder weg (`.nur`), sie sagten dasselbe wie die Zeile darüber.
+- **Farben an einer Stelle:** `[data-t=…]` und `[data-a=…]` setzen `--kf`, `--kal-deck` die Kraft.
+- **Vorgelesen** sagt jeder Tag, was er ist: *10. Februar, Urlaub, 8 Stunden*.
+
+**Warum sie immer passt: `kalPasst()`.** Läuft in `fitScreen()`, bevor die Seite ihre Mindesthöhe
+bekommt. Es misst, was neben den Tagen gebraucht wird, und teilt den Rest auf die Reihen auf:
+
+| Marke | Was |
+|---|---|
+| `--zh` | Höhe eines Tages, mindestens 24 px, höchstens das 1,22-Fache seiner Breite |
+| `--luft` | was übrig bleibt, wird Leerraum über und unter der Leiste und über der Monatsübersicht, höchstens 14 px je Stelle |
+| `--unten` | die Leiste unten, gemessen statt geschätzt |
+
+Im Zeitraum-Modus wird darum erst das Feld mit Von und Bis gefüllt und danach gemessen
+(`zrMalen()` vor `renderCal()`), und das Band wird erst nach dem Messen gelegt (`zrBand()`).
+Nachgemessen auf 16 Größen von 320 × 568 bis zum Tablet, im Browser und vom Homebildschirm, in
+allen Monaten, mit allen Arten und beim Eintragen: nichts rollt, nichts ist abgeschnitten.
 
 ### Weihnachtszeit *(seit 1. Dezember 2026)*
 
@@ -1653,6 +1670,10 @@ Vorspanns oder des Grußes, nicht auf den Seiten ohne Kopfleiste (Einstieg, Funn
 Dienstzeiten), nicht hinter einem offenen Blatt oder Menü, nicht im Zeitraum-Modus, nicht bei
 ruhender Seite und nicht, wenn jemand weniger Bewegung eingestellt hat. Eine Überraschung
 hinter einem Blatt ist keine — sie ist nur verbraucht.
+
+> **Seit 26. Dezember 2026 geparkt.** Auf der Kalenderseite steht statt des Schriftzugs der Monat,
+> damit ist das Osterei nirgends mehr zu sehen. Der Code liegt noch da und läuft wieder, sobald der
+> Schriftzug zurückkommt.
 
 Drei Dinge, die dabei zählen:
 
@@ -2712,8 +2733,9 @@ Jahresrückblicks darüber ganz über der Leiste, ab 375 × 667 ohne Blättern.
 
 Marco: „so viel Text oben". Auf *Export* und *Meine Firma* standen Logo, Spruch und Seitentitel
 übereinander. Jetzt trägt die Kopfleiste dort den Titel (`#kopf-export`, `#kopf-firma`) und rechts
-die Pille; Logo und Spruch bleiben dem Kalender. Beim Export rückt alles 63 Punkte höher, bei der
-Firma 32. Der Titel bleibt beim Rollen stehen.
+die Pille. Beim Export rückt alles 63 Punkte höher, bei der Firma 32. Der Titel bleibt beim Rollen
+stehen. Seit 26. Dezember 2026 gilt das auch im Kalender, dort ist der Titel der Monat (siehe
+*Die Kalenderseite*).
 
 - `go()` zeigt den passenden Titel und setzt `body.titeloben`; kommt die Marke zurück, blendet sie
   ebenso weich ein (`.brand.kommt`).
@@ -3647,7 +3669,7 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 | `tests/test-vorspann.js` | Vorspann, Übergabe an den Gruß, Anlauf der Kopfleiste |
 | `tests/test-menue.js` | Profilmenü, Wischgeste, Fassungswechsel |
 | `tests/test-popups.js` | alle Pop-ups: eine Form, ein Weg auf und zu, Kreuz, Grund und Escape, Meldungen |
-| `tests/test-kalender.js` | Kalender neu laden und das Osterei |
+| `tests/test-kalender.js` | die Kalenderseite: Kopf, Tage, Heute, Monatsübersicht, Platz auf dem Schirm, neu laden, das Osterei |
 | `tests/test-geraet.js` | was am Gerät bleibt: Abmelden, lokales Profil, feste Bibliotheken, Sicherheitsregel |
 | `tests/test-team.js` | Meine Firma: vorladen, auffrischen, Bubble Tea senden, ohne Netz, Abmelden |
 | `package.json`, `package-lock.json` | **nur für die Testreihen.** Die App braucht davon nichts. `jsdom` und `jspdf` sind auf feste Fassungen genagelt, damit ein `npm install` überall dasselbe holt |
@@ -4064,6 +4086,10 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **Kalenderseite neu** (26. Dezember 2026): Mehr Leerraum, der Monat als Überschrift, Tage ohne Kästen
+  mit weichen Feldern statt Rahmen und Zeichen, Heute als volles Feld, die Monatsübersicht in
+  derselben Form, die Leiste mit leichtem Verlauf und bewegten Zeichen. Sie passt weiter auf jeden
+  Schirm ohne Rollen, jetzt gerechnet (`kalPasst()`). 2684 Prüfungen in 19 Reihen
 - **Wegtippen schließt nur** (26. Dezember 2026): Ein Tipp neben die Wahl *Urlaub, Krankenstand &
   mehr* öffnet nicht mehr den Tag, der darunter liegt. 2636 Prüfungen in 19 Reihen
 - **Alle Pop-ups neu** (26. Dezember 2026): Tagesblatt, Postfach, Verlauf, Getränkekarte, Rückfragen,

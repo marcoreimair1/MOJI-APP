@@ -160,9 +160,9 @@ window.__SCHRITT2 = function(){
     ok('Elf Kacheln sind als "weg" gezeichnet',
        document.querySelectorAll('#cal-grid .cell.weg').length === 11,
        document.querySelectorAll('#cal-grid .cell.weg').length);
-    ok('Sie tragen ihr Zeichen noch, waehrend sie gehen',
+    ok('Sie tragen ihre Farbe noch, waehrend sie gehen',
        [].every.call(document.querySelectorAll('#cal-grid .cell.weg'),
-                     function(c){ return !!c.querySelector('.ico'); }));
+                     function(c){ return !!c.dataset.t; }));
     ok('Nacheinander, gedeckelt',
        document.querySelectorAll('#cal-grid .cell.weg')[0].style.animationDelay === '0ms');
     window.__SCHRITT4 = function(){
