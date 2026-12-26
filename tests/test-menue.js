@@ -965,8 +965,8 @@ window.__WEITER = function(){
   ok('Ohne Export ein eigener Satz',
      lohnSatz(0) === 'Der erste Export wartet noch auf dich.', lohnSatz(0));
 
-  malPostfach();
-  var pk = document.querySelector('#pf-liste .pfk .kt');
+  pfLies('stufe-10');
+  var pk = document.querySelector('#pf-brief .pfk .kt');
   ok('Im offenen Brief steht eine echte Karte', !!pk);
   ok('Es ist die Karte der erreichten Stufe', pk && +pk.dataset.n === 10, pk && pk.dataset.n);
   ok('Sie traegt ihre Stufenfarben',
@@ -989,7 +989,36 @@ window.__WEITER = function(){
   stufenPostNachziehen();
   ok('Und beim naechsten Start keiner mehr',
      ME.post.filter(function(m){ return /^stufe-/.test(m.id); }).length === 1);
-  ME.post = []; ME.gelesen = []; delete ME.auf;
+  _pfOffen = null; ME.post = []; ME.gelesen = []; delete ME.auf;
+
+  /* ── Die Zeichen im Menue ──
+     Seit 26.12.2026 gefuellt, in der Farbe ihrer Bedeutung, und was
+     einen Zustand hat, zeigt ihn im Zeichen selbst. */
+  {
+    const zeilen = [...document.querySelectorAll('#menu .mi[data-act]')], kacheln = [...document.querySelectorAll('#ikonleiste .ikon')];
+    ok('Jede Zeile und jede Kachel traegt ein neues Zeichen',
+       zeilen.length >= 8 && zeilen.concat(kacheln).every(function(z){ return !!z.querySelector('.miico .mz, .ik .mz'); }),
+       zeilen.concat(kacheln).filter(function(z){ return !z.querySelector('.miico .mz, .ik .mz'); }).map(function(z){ return z.id || z.dataset.act; }).join());
+    const arten = zeilen.map(function(z){ return z.querySelector('.mz').getAttribute('class'); });
+    ok('Keins kommt zweimal vor', new Set(arten).size === arten.length, arten.join(' '));
+    malMenuStand();
+    const jetzt = new Date(), uhr = document.querySelector('#menu .mz-uhr');
+    ok('Die Uhr bei den Dienstzeiten geht richtig',
+       Math.abs(parseFloat(uhr.style.getPropertyValue('--um')) / 6 - jetzt.getMinutes()) <= 1
+       && Math.abs(parseFloat(uhr.style.getPropertyValue('--uh')) / 30 - (jetzt.getHours() % 12 + jetzt.getMinutes() / 60)) < .1,
+       uhr.style.getPropertyValue('--uh') + ' ' + uhr.style.getPropertyValue('--um'));
+    ['ok', 'saving', 'offline', 'error', 'local'].forEach(function(s){
+      setSync(s);
+      ok('Die Wolke zeigt den Stand: ' + s, document.getElementById('ik-sync').dataset.stand === s
+         && !!document.querySelector('#ik-sync .z-' + s), document.getElementById('ik-sync').dataset.stand);
+    });
+    malZaehler();
+    const pf = document.getElementById('postfach');
+    ok('Bei neuer Post ist der Umschlag offen', pf.classList.contains('hat') && pf.getAttribute('aria-label').indexOf(NACHRICHTEN.length + ' neue Nachrichten') > -1, pf.getAttribute('aria-label'));
+    pfMerkeStill(NACHRICHTEN.map(function(n){ return n.id; }));
+    ok('Gelesen ist er wieder zu', !pf.classList.contains('hat') && pf.getAttribute('aria-label') === 'Postfach öffnen', pf.getAttribute('aria-label'));
+    ME.gelesen = []; malZaehler();
+  }
 
   /* ── Die Karte fliegt ──
      Seit 26.12.2026 hebt der Ausweis im Menue ab, dreht sich und liegt

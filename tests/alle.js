@@ -31,6 +31,7 @@ const REIHEN = [
   ['test-buero',        'Post ans Büro: Funktion, Brief, Bremse, nichts Privates'],
   ['test-vorspann',     'Vorspann, Übergabe an den Gruß, Kopfleiste'],
   ['test-menue',        'Profilmenü, Wischgeste, Fassungswechsel'],
+  ['test-popups',       'Alle Pop-ups: eine Form, ein Weg auf und zu'],
   ['test-kalender',     'Kalender neu laden und das Osterei'],
   ['test-jahr',         'Jahresrückblick: Rechnen, Banner, Kapitel, Bühne'],
   ['test-zeitraum',     'Mehrere Tage eintragen: Kachel, Wahl, Von–Bis, Band'],

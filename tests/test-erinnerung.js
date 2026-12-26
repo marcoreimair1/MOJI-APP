@@ -121,46 +121,75 @@ ok('Glocke ist in POST_ZEICHEN definiert', !!POST_ZEICHEN['glocke']);
 const kennungen = NACHRICHTEN.map(n => n.id);
 ok('Keine doppelten Kennungen', new Set(kennungen).size === kennungen.length, kennungen.join(', '));
 
-/* ── 8b · Das Postfach: Liste statt Textwand ──
-   Bis 14.09.2026 stand jede Nachricht sofort in voller Laenge da, und ob
-   eine gelesen war, sah man kaum. */
+/* ── 8b · Das Postfach: Liste und Brief ──
+   Seit 26.12.2026 zwei Ebenen. Zuerst steht immer die Liste da, die
+   neueste ungelesene gross, und ein Tipp holt den Brief darueber. */
 ME = normalize({ id:'pPost', vorname:'Post', dob:'1990-01-01' });
 ME.gelesen = [];
-_pfOffen = undefined;
+const sicht = s => document.querySelector(s), alleSicht = s => document.querySelectorAll(s);
+const antippen = (el, art) => el.dispatchEvent(new window.MouseEvent(art || 'click', { bubbles:true }));
+_pfOffen = null;
 malPostfach();
-const karten = document.querySelectorAll('#pf-liste .pfm');
-ok('Je Nachricht eine Karte', karten.length === NACHRICHTEN.length, karten.length);
-ok('Nur eine steht offen', document.querySelectorAll('#pf-liste .pfm.auf').length === 1);
-ok('Und zwar die neueste', _pfOffen === NACHRICHTEN[0].id, _pfOffen);
-ok('Aufgeklappt heisst gelesen', ME.gelesen.indexOf(NACHRICHTEN[0].id) > -1);
-ok('Gelesene tragen einen Haken', !!karten[0].querySelector('.pfm-haken'));
-ok('Ungelesene tragen die Pille', !!karten[1].querySelector('.pfm-marke'),
-   karten[1].className);
-ok('Zugeklappt steht kein Text da', !karten[1].querySelector('.pfm-text'));
-ok('Die Zahl oben stimmt schon',
-   document.getElementById('pf-sub').textContent === (NACHRICHTEN.length - 1) + ' neue Nachrichten',
+ok('Je Nachricht ein Eintrag', alleSicht('#pf-liste [data-pf]').length === NACHRICHTEN.length, alleSicht('#pf-liste [data-pf]').length);
+ok('Die neueste steht gross oben', sicht('#pf-liste .pfh').dataset.pf === NACHRICHTEN[0].id, sicht('#pf-liste .pfh').dataset.pf);
+ok('Nur eine ist gross', alleSicht('#pf-liste .pfh').length === 1);
+ok('Beim Oeffnen gilt noch nichts als gelesen', ME.gelesen.length === 0);
+ok('Und kein Brief liegt darueber', !document.getElementById('pfcard').classList.contains('brief') && document.getElementById('pf-brief').inert === true);
+ok('Ungelesene tragen den Punkt', alleSicht('#pf-liste .pfz.neu .pfz-p').length === NACHRICHTEN.length - 1);
+ok('Die Vorschau zeigt keine Marken und Sternchen',
+   sicht('#pf-liste').textContent.indexOf('[[') < 0 && sicht('#pf-liste').textContent.indexOf('*') < 0);
+ok('Die Zahl oben stimmt', document.getElementById('pf-sub').textContent === NACHRICHTEN.length + ' neue Nachrichten',
    document.getElementById('pf-sub').textContent);
-/* Antippen klappt auf und vermerkt. */
-karten[1].querySelector('[data-pf]').dispatchEvent(new window.MouseEvent('click', { bubbles:true }));
-ok('Ein Tipp klappt die naechste auf', _pfOffen === NACHRICHTEN[1].id, _pfOffen);
-ok('Und vermerkt sie',           ME.gelesen.indexOf(NACHRICHTEN[1].id) > -1);
-ok('Die erste ist wieder zu',    document.querySelectorAll('#pf-liste .pfm.auf').length === 1);
+antippen(sicht('#pf-liste .pfz'));
+ok('Ein Tipp holt den Brief', _pfOffen === NACHRICHTEN[1].id && document.getElementById('pfcard').classList.contains('brief'), _pfOffen);
+ok('Und vermerkt ihn, nur ihn', ME.gelesen.join() === NACHRICHTEN[1].id, ME.gelesen.join());
+ok('Die Liste dahinter nimmt nichts an', document.getElementById('pf-liste').inert === true && document.getElementById('pf-brief').inert === false);
+ok('Der Titel steht im Brief', sicht('#pf-brief .pfn h4').textContent === NACHRICHTEN[1].titel, sicht('#pf-brief .pfn h4').textContent);
+antippen(document.getElementById('pf-rueck'));
+ok('Zurueck fuehrt zur Liste', _pfOffen === null && !document.getElementById('pfcard').classList.contains('brief'));
+ok('Dort steht er jetzt bei den gelesenen, ohne Punkt',
+   !!sicht('#pf-liste .pfz.gelesen[data-pf="' + NACHRICHTEN[1].id + '"]') && !sicht('#pf-liste .pfz.gelesen .pfz-p'));
+ok('Und die Zahl ist um eins kleiner',
+   document.getElementById('pf-sub').textContent === (NACHRICHTEN.length - 1) + ' neue Nachrichten');
+ok('Jede Nachricht hat Zeichen, Farbe und Pose',
+   NACHRICHTEN.every(n => POST_ZEICHEN[n.art] && POST_ART[n.art] && POST_ART[n.art].length === 2));
+
+/* ── 8b1 · MOJI ist jetzt Beta ── */
+const beta = NACHRICHTEN[0];
+ok('Die Post zur Beta steht ganz oben', beta.id === 'beta-2026-12' && beta.titel === 'MOJI ist jetzt Beta', beta.id);
+ok('Sie nennt beide Namen', beta.text.indexOf('Early Release') > -1 && beta.text.indexOf('Beta') > -1);
+pfLies(beta.id);
+ok('Die Tafel traegt beide Seiten',
+   sicht('#pf-brief .taf-v').textContent === 'Early Release' && sicht('#pf-brief .taf-h').textContent === 'Beta');
+ok('MOJI haelt sie, mit Partyhut', sicht('#pf-brief .pfb-beta .mj').dataset.pose === 'hut' && !!sicht('#pf-brief .pfb-beta .mj svg'));
+ok('Acht Bereiche, jeder mit Bild und Liste',
+   alleSicht('#pf-brief .nhk').length === 8 && Array.from(alleSicht('#pf-brief .nhk')).every(k => k.querySelector('.nhk-b').children.length && k.querySelectorAll('li').length > 2));
+ok('Die Zahl im Text ist die Zahl der Zeilen',
+   alleSicht('#pf-brief .nhk li').length === NEU_ZAHL && sicht('#pf-brief .pft').textContent.indexOf(NEU_ZAHL + ' Dinge') > -1, NEU_ZAHL);
+ok('Keine Zeile doppelt', new Set(NEUHEITEN.map(k => k.p).flat()).size === NEU_ZAHL);
+ok('Der Jahresrueckblick ist aus und wird nicht versprochen', JSON.stringify(NEUHEITEN).toLowerCase().indexOf('blick auf') < 0 && JSON.stringify(NEUHEITEN).indexOf('Jahresr') < 0);
+ok('Ohne IntersectionObserver stehen die Bilder fertig da', alleSicht('#pf-brief .nhk.da').length === 8);
+antippen(sicht('#pf-brief .nh-kal .nhk-b'));
+ok('Ein Tipp spielt ein Bild noch einmal', sicht('#pf-brief .nh-kal').classList.contains('da'));
+antippen(sicht('#pf-brief .pfb-beta'));
+ok('Und die Tafel klappt noch einmal um', sicht('#pf-brief .pfb-beta').classList.contains('los'));
+ok('Unterschrieben hat MOJI', sicht('#pf-brief .pfgr').textContent === 'Dein MOJI');
+ok('Neben der Version steht Beta', sicht('.mfoot .mbeta').textContent === 'Beta' && document.getElementById('m-stand').textContent.indexOf('Version') === 0);
 
 /* ── 8b2 · Die Bubble Teas erklaert ── */
 const bt = NACHRICHTEN.filter(n => n.id === 'bubble-tea-2026-09')[0];
 ok('Die Tee-Nachricht liegt im Postfach', !!bt);
-ok('Und steht ganz oben',        NACHRICHTEN[0] === bt, NACHRICHTEN[0].id);
+ok('Und steht gleich unter der Beta', NACHRICHTEN[1] === bt, NACHRICHTEN[1].id);
 ok('Mit einem Becher als Zeichen', bt.art === 'becher' && !!POST_ZEICHEN.becher, bt.art);
-_pfOffen = bt.id; malPostfach();
-const gitter = document.querySelectorAll('#pf-liste .pfm.auf .teekunde .teek');
+pfLies(bt.id);
+const gitter = alleSicht('#pf-brief .teekunde .teek');
 ok('Alle zehn Becher stehen darin', gitter.length === 10, gitter.length);
 ok('Jeder in seiner Farbe',
    gitter[0].getAttribute('style').indexOf(TEE[0].f) > -1
    && gitter[9].getAttribute('style').indexOf(TEE[9].f) > -1,
    gitter[9].getAttribute('style'));
-ok('Und die Marke ist verschwunden',
-   document.querySelector('#pf-liste .pfm.auf .pfm-text').textContent.indexOf('[[') < 0);
-gitter[3].dispatchEvent(new window.MouseEvent('pointerdown', { bubbles:true }));
+ok('Und die Marke ist verschwunden', sicht('#pf-brief .pft').textContent.indexOf('[[') < 0);
+antippen(gitter[3], 'pointerdown');
 ok('Antippen laesst sie auch hier glitzern', gitter[3].classList.contains('glitzer'));
 ok('Ube Pop kommt vor',
    bt.text.indexOf('Ube Pop') > -1 && bt.text.indexOf('Yamswurzel') > -1);
@@ -168,20 +197,16 @@ ok('Ube Pop kommt vor',
 /* ── 8c · MOJI stellt sich vor ── */
 const vor = NACHRICHTEN.filter(n => n.id === 'moji-stellt-sich-vor-2026-09')[0];
 ok('Die Vorstellung liegt im Postfach', !!vor);
-/* Seit 15.09.2026 steht die Bubble-Tea-Nachricht darueber. */
-ok('Sie steht gleich hinter dem Tee', NACHRICHTEN[1] === vor, NACHRICHTEN[1].id);
-ok('Und bringt ein Bild mit',    vor.bild === true);
-_pfOffen = vor.id; malPostfach();
-const bild = document.querySelector('#pf-liste .pfm.auf .pfm-bild img');
-ok('Das Bild ist MOJI selbst',
-   !!bild && (bild.getAttribute('src') || '').indexOf('data:image/webp') === 0);
-ok('Aufzaehlungen werden zur Liste',
-   document.querySelectorAll('#pf-liste .pfm.auf li').length === 5,
-   document.querySelectorAll('#pf-liste .pfm.auf li').length);
-ok('Und Betontes wird fett',
-   document.querySelectorAll('#pf-liste .pfm.auf li b').length === 5);
-ok('Kein Sternchen bleibt im Text stehen',
-   document.querySelector('#pf-liste .pfm.auf').textContent.indexOf('*') === -1);
+ok('Sie steht gleich hinter dem Tee', NACHRICHTEN[2] === vor, NACHRICHTEN[2].id);
+pfLies(vor.id);
+ok('MOJI steht selbst auf der Buehne und winkt',
+   !!sicht('#pf-brief .pfb .mj svg') && sicht('#pf-brief .pfb .mj').dataset.pose === 'winkt');
+ok('Aufzaehlungen werden zur Liste', alleSicht('#pf-brief .pft li').length === 5, alleSicht('#pf-brief .pft li').length);
+ok('Und Betontes wird fett', alleSicht('#pf-brief .pft li b').length === 5);
+ok('Kein Sternchen bleibt im Text stehen', sicht('#pf-brief').textContent.indexOf('*') === -1);
+pfLies('umzug-moji-app-at');
+ok('Post vom Studio unterschreibt das Studio', sicht('#pf-brief .pfgr').textContent === 'Dein Studio MARU');
+pfListe();
 
 /* ── 9 · Der Umschalter im Profilmenü setzt mailGefragt mit ──
    erinUmschalten() wartet 760 ms auf seine Animation, darum asynchron. */

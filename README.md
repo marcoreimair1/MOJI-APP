@@ -2267,8 +2267,15 @@ aufmachte. Sie stand jedem Knopf im Weg, den die Karte sonst tragen soll. Jetzt 
 Knopf** dorthin — oben rechts, wo vorher die Stufenpille saß. Der Kopf gibt dafür auch nicht mehr
 nach: etwas, das nachgibt und dann nichts tut, ist ein Versprechen ohne Folge.
 
-**Vier eckige Kacheln** stehen zwischen Karte und den Menügruppen: Postfach mit roter Zahl,
-Sicherungsstand mit farbigem Punkt an der Wolke, Persönliche Daten, Hell/Dunkel. Vier und nicht
+**Die Zeichen** sind seit 26. Dezember 2026 gefüllt und zweitönig (`.mz`), und ihre Farbe hat die
+Bedeutung, die sie im Kalender auch hat: Urlaub gelb, Zeitausgleich blau, alles von MOJI violett. Vorher
+waren es lauter dünne violette Striche. Was einen Zustand hat, zeigt ihn im Zeichen: Die Uhr bei den
+Dienstzeiten geht richtig (`malMenuStand()`), der Umschlag ist bei neuer Post offen (`.hat`), die Wolke
+trägt Farbe und Zeichen des Sicherungsstands (`data-stand` aus `setSync()`), Glocke und Schlüssel ihre
+Ampelfarben. Beim Öffnen des Menüs macht jedes einmal seine Bewegung, danach ist Ruhe.
+
+**Vier eckige Kacheln** stehen zwischen Karte und den Menügruppen: Postfach mit Zahl,
+Sicherungsstand als Wolke, Persönliche Daten, Hell/Dunkel. Vier und nicht
 fünf, damit die Reihe in der Breite aufgeht — nachgemessen 81 px je Feld auf einem 375er Schirm.
 Jede trägt ihre Beschriftung: ein Symbol allein muss man raten. `minmax(0,1fr)`, weil ein
 Gitterfeld sonst mindestens so breit wird wie sein Inhalt und die Reihe über den Rand liefe.
@@ -2677,37 +2684,38 @@ Stunden** lang, und das waren keine Momente mehr; und bei den Tagen war schon na
 Ankündigungen, erreichbar über die Kachel im Profilmenü. Gelesen wird **pro Nachricht** in
 `ME.gelesen` gemerkt und wandert mit dem Profil in die Cloud.
 
-Seit 14. September 2026 ist es eine **Liste**: je Nachricht eine Zeile mit Zeichen, Titel, Datum
-und Absender — angetippt klappt der Text auf, und damit gilt sie als gelesen. Vorher stand jede
-Nachricht sofort in voller Länge da; drei lange Texte untereinander liest niemand.
+Seit 26. Dezember 2026 hat es **zwei Ebenen** im selben Blatt (`#pfcard`). Zuerst steht immer die
+**Liste** da (`#pf-liste`, `malPostListe()`): oben *Neu*, darunter *Früher*, je Nachricht ein Zeichen in
+der Farbe ihrer Art, der Titel und eine Zeile Vorschau. Die neueste ungelesene bekommt die große Karte
+mit MOJI. Ein Tipp, und der **Brief** gleitet von rechts darüber (`#pf-brief`, `malBrief()`): eine Bühne
+mit MOJI, der Titel groß, der Text ohne Kasten, am Ende ein Gruß von Hand. Vorher klappte der Text in
+einem grauen Kasten in der Liste auf, und beim Öffnen stand man mitten in einer Textwand.
 
-**Der Zustand ist unübersehbar:** ungelesen trägt eine Pille **NEU** in der Markenfarbe, eine
-getönte Karte und einen fetteren Titel; gelesen einen grünen Haken. Vorher war der Unterschied
-ein blasser Rahmenton.
+**Gelesen** ist eine Nachricht, sobald ihr Brief aufgeht (`pfLies()`), nicht schon beim Öffnen des
+Postfachs. Die Liste zieht erst beim Zurück nach, sonst spränge sie hinter dem Brief um. Ungelesen
+heißt violetter Punkt; einen Haken für Gelesenes gibt es nicht mehr. *Alle gelesen* steht neben *Neu*.
 
-Beim Öffnen steht die **neueste ungelesene** Nachricht schon offen — sie ist ja der Grund,
-warum die Zahl am Profilbild stand — und ist damit sofort vermerkt. Das Vermerken passiert
-*vor* dem Zählen, sonst stünde oben noch die alte Zahl.
+**Zurück** geht es mit der Pille oben links, mit einem Wisch nach rechts (`wireWischRaus('pf-brief')`)
+oder mit Escape, jeweils zuerst zur Liste, dann hinaus (`pfZurueck()`). Damit Wisch und Blatt sich nicht
+in die Quere kommen, lässt `wireSheetDrag()` los, sobald ein Finger mehr zur Seite als nach unten geht.
+Die Ebene, die gerade nicht vorne liegt, ist `inert`.
 
 **Verschickt wird durch Veröffentlichen.** Die Ankündigungen stehen in `NACHRICHTEN` im
 Quelltext und sortieren sich nach Datum, neueste oben; wer die App das nächste Mal öffnet, hat
-sie. Einen Versand an einzelne Konten gibt es daneben (`ME.post`), für Persönliches.
+sie. Einen Versand an einzelne Konten gibt es daneben (`ME.post`), für Persönliches. `art` bestimmt
+Zeichen (`POST_ZEICHEN`), Farbe und Pose (`POST_ART`).
 
 **Eine Nachricht kann mehr als Text.** `postText()` macht aus Absätzen `<p>`, aus Zeilen mit `•`
-eine Liste und aus `*Wort*` Fettes. Seit 15. September 2026 gibt es dazu die Marke
-`[[teekunde]]`: ein Absatz, der nur daraus besteht, wird zum **Becher-Gitter** — denselben zehn
-Bechern wie in den Details der Firmenkachel, und auch hier lassen sie sich andrücken. Dafür ist
-`teeGitterHtml()` aus `teeKundeHtml()` herausgelöst, und `becherTipp()` hängt zusätzlich an
-`#pf-liste`. So steht das Gitter **mitten im Text** statt angeklebt am Ende.
+eine Liste und aus `*Wort*` Fettes. Dazu drei Marken, jede ein Absatz für sich: `[[teekunde]]` wird zum
+Becher-Gitter (`teeGitterHtml()`, die Becher lassen sich andrücken), `[[karte:7]]` zur Sammelkarte der
+siebten Stufe, `[[neuheiten]]` zu den Karten der Beta-Post.
 
-**Die Ränder** sind dieselben wie überall: 20 px an den Seiten, und oben rechnet die Karte die
-Geräteaussparung mit (`env(safe-area-inset-top)`) — sonst säße der Griff unter der Uhr des
-Telefons. Der Schließen-Knopf ist dasselbe Kästchen wie im Profilmenü (`.mzurueck`); ein rundes
-Kreuz daneben las sich wie ein anderer Knopf.
-
-`postText()` macht aus dem Klartext Absätze; Zeilen, die mit `•` beginnen, werden zur Liste,
-und `*so markiertes*` wird fett. Eine Nachricht mit `bild: true` zeigt oben `LOGO_MOJI` —
-so stellt sich MOJI in `moji-stellt-sich-vor-2026-09` selbst vor.
+**Die Post zur Beta** (`beta-2026-12`): MOJI ist seit 26. Dezember 2026 nicht mehr *Early Release*, sondern
+**Beta**. MOJI hält eine Tafel, die von *Early Release* auf *Beta* umklappt, dann fliegt Konfetti. Darunter
+acht Bereiche aus `NEUHEITEN`, jeder mit einem kleinen bewegten Bild (`NEU_BILD`) und einer Liste; wie viele
+Punkte es sind, zählt der Text selbst (`NEU_ZAHL`). Die Bilder laufen, wenn man bei ihnen ankommt
+(`neuLauf()`, `IntersectionObserver`), und auf einen Tipp noch einmal. Bei reduzierter Bewegung steht alles
+fertig da. Im Menü steht *Beta* seither neben der Version.
 
 ### Zeitausgleich
 
@@ -3701,7 +3709,7 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 | `tests/alle.js` | startet alle 19 Reihen und fasst zusammen. `node tests/alle.js` prüft `index.html`, mit einem Pfad als Argument eine andere Fassung |
 | `tests/test-rhythmus.js` | Wochenrhythmus über Jahre mit 53 Kalenderwochen |
 | `tests/test-dienstzeiten.js` | Dienstzeiten mit Datum, `schedAlt` und `schedFuer()` |
-| `tests/test-erinnerung.js` | die einmalige Frage nach der Monats-Erinnerung |
+| `tests/test-erinnerung.js` | die einmalige Frage nach der Monats-Erinnerung, dazu das Postfach: Liste, Brief, die Post zur Beta |
 | `tests/test-einstieg.js` | Einstieg, die zwei Blätter, die 60-Sekunden-Sperre, der Weg samt Arbeitszeiten und jedem Turnus, dazu die Weiche je Gerät und die Website |
 | `tests/test-serie.js` | Serien erkennen, fragen, wegfliegen lassen |
 | `tests/test-export.js` | Exportseite — und die PDF-Seite selbst, mit echtem jsPDF |
@@ -4126,6 +4134,11 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **MOJI ist Beta, Postfach und Zeichen neu** (26. Dezember 2026): Neue Post an alle: MOJI geht vom *Early
+  Release* in die *Beta*, mit einer Tafel, die umklappt, und allen Neuerungen in acht Bereichen. Das Postfach
+  zeigt zuerst eine Liste, ein Tipp holt den Brief darüber. Die Zeichen im Profilmenü sind gefüllt, farbig
+  nach Bedeutung und zeigen ihren Zustand. Nebenbei: `test-popups` stand nicht in `tests/alle.js` und lief
+  dort nie mit. 2755 Prüfungen in 19 Reihen
 - **Kopf von Export und Meine Firma neu** (26. Dezember 2026): Derselbe große, freie Titel wie im
   Kalender statt der schmalen Leiste, die Pillen ohne Rand und Wort. Beim Rollen zieht sich der Kopf
   zusammen. 2719 Prüfungen in 19 Reihen

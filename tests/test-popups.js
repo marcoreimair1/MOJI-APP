@@ -148,10 +148,33 @@ t.classList.remove('on');
 
 /* ── 7 · Postfach ── */
 ME.gelesen = []; pfAuf();
-var neu = alleNachrichten().filter(function(n){ return pfGelesen().indexOf(n.id) < 0; }).length;
-ok('Der Fuss steht nur bei Ungelesenem da', el('pf-fuss').hidden === (neu === 0), neu);
-if(neu) tipp(el('pf-alle'));
-ok('Alles gelesen: kein Knopf mehr, der nichts tut', el('pf-fuss').hidden);
+ok('Es beginnt bei der Liste, mit Alle gelesen', !el('pfcard').classList.contains('brief') && !!el('pf-alle'));
+tipp(document.querySelector('#pf-liste .pfh'));
+ok('Ein Tipp auf die grosse Karte oeffnet den Brief', el('pfcard').classList.contains('brief') && !!_pfOffen);
+ok('Zurueck ist erreichbar, die Liste nicht', !el('pf-rueck').inert && el('pf-liste').inert);
+popEscape();
+ok('Escape fuehrt zuerst zur Liste', offen('pfsheet') && !el('pfcard').classList.contains('brief') && el('pf-rueck').inert);
+popEscape();
+ok('Und dann hinaus', !offen('pfsheet'));
+weg(); pfAuf(); pfLies(NACHRICHTEN[0].id); pfZu(); weg(); pfAuf();
+ok('Wieder geoeffnet beginnt es wieder bei der Liste', !el('pfcard').classList.contains('brief') && _pfOffen === null);
+tipp(el('pf-alle'));
+ok('Alles gelesen: kein Knopf mehr, der nichts tut', !el('pf-alle') && el('pf-sub').textContent === 'Alles gelesen');
+ok('Keine grosse Karte mehr, alle in einer Liste', !document.querySelector('#pf-liste .pfh') && document.querySelectorAll('#pf-liste .pfg-k').length === 1);
+/* Seitwaerts gehoert der Finger dem Wisch zurueck, nach unten dem Blatt. */
+function finger(ziel, art, x, y){ var e = new window.Event(art, { bubbles:true, cancelable:true });
+  e.touches = art === 'touchend' ? [] : [{ clientX:x, clientY:y }]; ziel.dispatchEvent(e); }
+pfLies(NACHRICHTEN[0].id);
+var text = document.querySelector('#pf-brief .pft p');
+finger(text, 'touchstart', 60, 300); finger(text, 'touchmove', 90, 304); finger(text, 'touchmove', 190, 330);
+ok('Ein Wisch nach rechts zieht den Brief, nicht das Blatt',
+   el('pf-brief').style.transform.indexOf('translateX(130px)') === 0 && el('pfcard').style.transform === '', el('pf-brief').style.transform + '/' + el('pfcard').style.transform);
+finger(text, 'touchend');
+el('pf-brief').style.transform = el('pf-brief').style.transition = '';
+finger(text, 'touchstart', 60, 300); finger(text, 'touchmove', 62, 330); finger(text, 'touchmove', 64, 360);
+ok('Nach unten zieht es das Blatt', el('pfcard').style.transform.indexOf('translateY(60px)') === 0, el('pfcard').style.transform);
+finger(text, 'touchend'); if(window.__pfReset) window.__pfReset();
+pfListe();
 weg();
 var alle = alleNachrichten; alleNachrichten = function(){ return []; };
 malPostfach();

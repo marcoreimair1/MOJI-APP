@@ -182,7 +182,12 @@ const s = dom.window.document.createElement('script');
 s.textContent = pruef;
 dom.window.document.body.appendChild(s);
 
-setTimeout(() => {
+/* Wartet, bis die Kette durch ist, hoechstens 15 s. Eine feste Uhr (4,2 s)
+   brach auf einem ausgelasteten Rechner vor der letzten Pruefung ab. */
+const T0 = Date.now();
+const uhr = setInterval(() => {
+  if(!dom.window.__FERTIG && Date.now() - T0 < 15000) return;
+  clearInterval(uhr);
   const E = dom.window.__E || [];
   let schlecht = 0;
   console.log('');
@@ -193,4 +198,4 @@ setTimeout(() => {
   console.log('');
   console.log(E.length + ' Prüfungen, ' + (E.length - schlecht) + ' bestanden, ' + schlecht + ' gescheitert');
   process.exit(schlecht || !dom.window.__FERTIG ? 1 : 0);
-}, 4200);
+}, 100);
