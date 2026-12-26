@@ -312,8 +312,9 @@ setTimeout(() => {
    ['Heute ist ein volles Feld in der Form der anderen', /\.cell\.today::after\{[^}]*inset:3px;[^}]*border-radius:13px;[^}]*linear-gradient\(140deg,#C643FE,#A716E8\)/],
    ['Es pulst nicht mehr', (roh) => !/heutePuls|heutePunkt/.test(roh)],
    ['Ein Tag hat keinen Kasten', (roh) => !/\n\.cell\{[^}]*(border:|background:)/.test(roh)],
-   ['Auf der Kalenderseite ist der Kopf ohne Flaeche', /body\.kal \.topbar\{position:relative;background:none;/],
-   ['Vom Homebildschirm kommt der Abstand zur Statusleiste nicht zweimal', /body\.kal \.topbar-in\{--ko:18px;padding:calc\(var\(--ko\) - min\(var\(--oben\),var\(--ko\) - 4px\)\)/],
+   ['Der Kopf ist ohne Flaeche', /body\.titeloben \.topbar\{[^}]*background:none;border-bottom-color:transparent/],
+   ['Im Kalender geht er beim Rollen mit', /body\.titeloben\.kal \.topbar\{position:relative;top:0\}/],
+   ['Vom Homebildschirm kommt der Abstand zur Statusleiste nicht zweimal', /--ko:18px;--kw:calc\(var\(--ko\) - min\(var\(--oben\),var\(--ko\) - 4px\)\)/],
    ['Die Hoehe der Tage wird gemessen, bevor die Seite ihre bekommt', /if\(el\.id === 'v-cal'\) kalPasst\(\);\s*el\.style\.minHeight = '0px';/]
   ].forEach(([n, re]) => { const b = typeof re === 'function' ? !!re(roh) : re.test(roh); E.push({ n, ok: b, z: b ? '' : 'fehlt' }); });
 

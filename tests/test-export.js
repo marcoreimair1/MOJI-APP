@@ -439,7 +439,7 @@ ok('Die Ansicht zu wechseln beendet es', !document.body.classList.contains('sigm
   ok('Und der Kopf ist dort ohne Flaeche', document.body.classList.contains('kal'));
   go('v-export');
   ok('Auf dem Export steht sein Titel statt der Marke', zeigt() === 'true,false,false,true', zeigt());
-  ok('Dort hat der Kopf seine Flaeche wieder', !document.body.classList.contains('kal'));
+  ok('Dort steht der Kopf fest, im Kalender geht er mit', !document.body.classList.contains('kal'));
   ok('Mit der Zahl der Abgaben daneben', document.getElementById('ex-histbtn').parentElement === kE);
   go('v-firma');
   ok('Auf Meine Firma der andere', zeigt() === 'false,true,false,true', zeigt());
@@ -447,6 +447,14 @@ ok('Die Ansicht zu wechseln beendet es', !document.body.classList.contains('sigm
   go('v-cal');
   ok('Zurueck im Kalender steht wieder der Monat', zeigt() === 'false,false,true,true', zeigt());
   ok('Mit beiden Pfeilen und dem Heute-Knopf', ['cal-prev', 'cal-next', 'cal-today'].every(i => document.getElementById(i).parentElement === kK));
+  /* Marco, 26.12.2026: „die oberen Leisten … schauen veraltet aus". Jetzt
+     derselbe Kopf wie im Kalender, rechts nur noch Zeichen und Zahl. */
+  ok('Neben dem Titel nur Zeichen und Zahl', !kE.querySelector('span') && !kF.querySelector('span') && kF.querySelector('.exh').innerHTML === 'Meine Firma', kF.querySelector('.exh').innerHTML);
+  ok('Was die Zahl bedeutet, wird vorgelesen', /Getränkekarte ansehen$/.test(document.getElementById('fi-tee').getAttribute('aria-label')), document.getElementById('fi-tee').getAttribute('aria-label'));
+  const rolle = y => { Object.defineProperty(window, 'scrollY', { configurable:true, value:y }); window.dispatchEvent(new Event('scroll')); return document.body.classList.contains('rollt'); };
+  ok('Oben auf der Seite ist der Titel gross', rolle(0) === false && rolle(12) === false);
+  ok('Gerollt zieht sich der Kopf zusammen', rolle(13) === true);
+  ok('Und wieder oben geht er auf', rolle(0) === false);
 }
 
 /* ── Die Buehne: MOJIs Kugel schreibt das Blatt ──
@@ -827,8 +835,13 @@ setTimeout(function auswerten(){
     /:root\[data-theme="dark"\] \.sigpad\{background:#ded9e6/.test(roh)],
    ['Mit Titel weichen Marke und Abstandhalter',
     roh.includes('.exhead[hidden],body.titeloben .brand,body.titeloben .topbar .spacer{display:none}')],
-   ['Die Titelzeile macht die Leiste nicht hoeher',
-    /\.exhead\{[^}]*height:23px/.test(roh) && /@media\(max-width:560px\)\{\.exhead\{height:20px\}\}/.test(roh)],
+   ['Alle drei Titel teilen sich eine Form und eine Hoehe',
+    /\n\.kk-t,\.exh\{[^}]*font-size:min\(28px,6\.8vw\)/.test(roh) && /\n\.exhead\{[^}]*height:44px/.test(roh) && !/\.exhead\.kkopf\{[^}]*height/.test(roh)],
+   ['Beim Rollen kommt eine deckende Flaeche dahinter, ohne Weichzeichner',
+    /body\.titeloben \.topbar::before\{[^}]*background:rgb\(var\(--s-hoch\)\);[^}]*opacity:0/.test(roh)
+    && roh.includes('body.titeloben.rollt:not(.kal) .topbar::before{opacity:1}')],
+   ['Der Leerraum darueber rollt mit, 4 px bleiben',
+    /body\.titeloben \.topbar\{[^}]*top:calc\(4px - var\(--kw\)\)/.test(roh)],
    ['Das Wort darueber traegt die Markenfarbe',
     /\.sig-titel\{[^}]*color:var\(--butter\)/.test(roh)],
    /* Das Bierglas ist am 14.09.2026 gegangen — es hatte mit Arbeitszeit

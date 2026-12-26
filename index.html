@@ -1425,11 +1425,11 @@ h1.dis i{font-style:italic;color:var(--butter)}
 :root{--siegel-ring:#1b1428;--kachel:rgba(255,255,255,.065);--kachel-schatten:none}
 /* Kalenderseite: die Karte, ihr deckender Ton unter den Feldern, wie
    kraeftig ein Feld gefaerbt ist und wie kraeftig das der Arbeit. */
-:root{--kal-karte:rgba(34,28,44,.72);--kal-grund:#211b2b;--kal-deck:.26;--kal-arb:.17;--kal-schatten:none}
+:root{--kal-karte:rgba(34,28,44,.72);--kal-grund:#211b2b;--kal-deck:.26;--kal-arb:.17;--kal-schatten:none;--kopf-schatten:none}
 :root[data-theme="light"]{--siegel-ring:#fff;--kachel:rgba(255,255,255,.82);--kachel-schatten:0 1px 2px rgba(58,24,88,.05),0 4px 12px -6px rgba(58,24,88,.12);
-  --kal-karte:rgba(255,255,255,.8);--kal-grund:#fdfcfe;--kal-deck:.17;--kal-arb:.075;--kal-schatten:0 20px 50px -34px rgba(58,24,88,.5)}
+  --kal-karte:rgba(255,255,255,.8);--kal-grund:#fdfcfe;--kal-deck:.17;--kal-arb:.075;--kal-schatten:0 20px 50px -34px rgba(58,24,88,.5);--kopf-schatten:0 8px 20px -12px rgba(58,24,88,.35)}
 @media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--siegel-ring:#fff;--kachel:rgba(255,255,255,.82);--kachel-schatten:0 1px 2px rgba(58,24,88,.05),0 4px 12px -6px rgba(58,24,88,.12);
-  --kal-karte:rgba(255,255,255,.8);--kal-grund:#fdfcfe;--kal-deck:.17;--kal-arb:.075;--kal-schatten:0 20px 50px -34px rgba(58,24,88,.5)}}
+  --kal-karte:rgba(255,255,255,.8);--kal-grund:#fdfcfe;--kal-deck:.17;--kal-arb:.075;--kal-schatten:0 20px 50px -34px rgba(58,24,88,.5);--kopf-schatten:0 8px 20px -12px rgba(58,24,88,.35)}}
 .yearnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
 .yearnav b{font-family:var(--font-dis);font-size:20px;font-weight:400;font-variant-numeric:tabular-nums}
 .yearnav .rnd{width:36px;height:36px;-webkit-tap-highlight-color:transparent}
@@ -1468,17 +1468,11 @@ body.nobar .topbar{display:none}
   padding-bottom:var(--unten,calc(104px + env(safe-area-inset-bottom)))}
 #v-cal .card{padding:20px 14px 22px;border:0;border-radius:30px;background:var(--kal-karte);
   box-shadow:var(--kal-schatten);-webkit-backdrop-filter:none;backdrop-filter:none}
-/* Der Kopf traegt nur den Monat, ohne Flaeche und Linie. Er steht nicht
-   fest: muss die Seite einmal rollen (Handy quer), geht er mit, statt
-   ohne Grund ueber dem Inhalt zu liegen. */
-body.kal .topbar{position:relative;background:none;border-bottom-color:transparent;
-  -webkit-backdrop-filter:none;backdrop-filter:none}
-/* Vom Homebildschirm haelt --oben schon Abstand zur Statusleiste (siehe
-   dort). Beides zusammen liess oben ein Loch, darum hier nur der Rest. */
-body.kal .topbar-in{--ko:18px;padding:calc(var(--ko) - min(var(--oben),var(--ko) - 4px)) 14px 0 24px}
-.exhead.kkopf{gap:2px;height:44px}
-.kk-t{flex:1;min-width:0;margin:0;font-family:var(--font-dis);font-size:min(28px,6.8vw);font-weight:400;line-height:1.05;
-  letter-spacing:-.03em;white-space:nowrap;color:var(--tx)}
+/* Im Kalender steht der Kopf nicht fest: muss die Seite einmal rollen
+   (Handy quer), geht er mit, statt ohne Grund ueber dem Inhalt zu liegen. */
+body.titeloben.kal .topbar{position:relative;top:0}
+.exhead.kkopf{gap:2px}
+.kk-t{flex:1}
 .kk-t i{font-style:normal;color:var(--tx-3)}
 /* Beim Blaettern gleitet der Monat in die Richtung, in die es geht. */
 .kk-t.vor{animation:kkVor .4s var(--ease-out)}
@@ -1583,8 +1577,6 @@ body.kal .topbar-in{--ko:18px;padding:calc(var(--ko) - min(var(--oben),var(--ko)
 @media(max-height:700px){
   #v-cal{--zrk-h:48px;--zrk-m:10px;--kal-oben:8px}
   #v-cal .card{padding:14px 12px 16px;border-radius:26px}
-  body.kal .topbar-in{--ko:10px}
-  .exhead.kkopf{height:42px}
   .cal-dow{margin-bottom:4px}
 }
 @media(max-height:600px){
@@ -1597,7 +1589,6 @@ body.kal .topbar-in{--ko:18px;padding:calc(var(--ko) - min(var(--oben),var(--ko)
   .cell .hrs{font-size:9.5px}
 }
 @media(max-width:350px){
-  body.kal .topbar-in{padding-left:20px;padding-right:8px}
   .kkopf button{width:34px}
 }
 @media(min-width:700px) and (min-height:701px){
@@ -1710,28 +1701,52 @@ body.kal .topbar-in{--ko:18px;padding:calc(var(--ko) - min(var(--oben),var(--ko)
    deutlich von der Kalenderkarte darunter, die eine 20-px-Karte ist — dasselbe
    Mittel wie bei den Knöpfen. Nur halb so hoch wie die alte Zeile, weil der
    erklärende Satz jetzt im Blatt steht, wo er gebraucht wird. */
-/* Der Seitentitel in der Kopfleiste, auf Export und Meine Firma. Die
-   Zeile ist so hoch wie der Schriftzug, die Pille ragt ueber ihren Rand:
-   so bleibt die Leiste auf jeder Seite gleich hoch. */
-.exhead{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:23px;animation:kopfRein .34s var(--ease-out) backwards}
+/* Der Kopf von Kalender, Export und Meine Firma: gross der Titel, frei
+   auf dem Grund, ohne Balken und Linie. Bis 26.12.2026 galt das nur im
+   Kalender; daneben wirkten die beiden schmalen Leisten von frueher alt.
+
+   Rollt man, zieht er sich zusammen: der Leerraum darueber (--kw) geht
+   mit dem Inhalt mit, der Titel wird klein, und dahinter erscheint eine
+   Flaeche wie bei der Leiste unten. body.rollt setzt das Skript, einmal
+   je Wechsel und nicht je Bild, sonst hinkte die Bewegung dem Finger nach.
+
+   Vom Homebildschirm haelt --oben schon Abstand zur Statusleiste (siehe
+   dort). Beides zusammen liess oben ein Loch, darum in --kw nur der Rest. */
+body.titeloben .topbar{--ko:18px;--kw:calc(var(--ko) - min(var(--oben),var(--ko) - 4px));top:calc(4px - var(--kw));
+  background:none;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.titeloben .topbar-in{padding:var(--kw) 14px 0 24px}
+@media(max-height:700px){body.titeloben .topbar{--ko:10px}}
+@media(max-width:350px){body.titeloben .topbar-in{padding-left:20px}body.kal.titeloben .topbar-in{padding-right:8px}}
+body.titeloben .topbar::before{content:"";position:absolute;inset:0 0 -1px;z-index:-1;background:rgb(var(--s-hoch));
+  box-shadow:inset 0 -1px 0 var(--line-2);opacity:0;pointer-events:none;transition:opacity .24s var(--ease)}
+body.titeloben.rollt:not(.kal) .topbar::before{opacity:1}
+.exhead{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:44px;animation:kopfRein .34s var(--ease-out) backwards}
+@media(max-height:700px){.exhead{height:42px}}
 .exhead[hidden],body.titeloben .brand,body.titeloben .topbar .spacer{display:none}
 .brand.kommt{animation:kopfRein .34s var(--ease-out) backwards}
 @keyframes kopfRein{from{opacity:0;transform:translateY(7px)}}
-@media(max-width:560px){.exhead{height:20px}}
-@media(prefers-reduced-motion:reduce){.exhead,.brand.kommt{animation:none}}
-.exhbtn{position:relative;margin:-7px 0 -7px auto;flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 8px;
-  border-radius:99px;box-shadow:inset 0 0 0 1px var(--line-2);color:var(--tx-2);font-size:12.5px;font-weight:500;
-  transition:scale .22s var(--ease-out);-webkit-tap-highlight-color:transparent}
+.kk-t,.exh{min-width:0;margin:0;font-family:var(--font-dis);font-size:min(28px,6.8vw);font-weight:400;line-height:1.05;
+  letter-spacing:-.03em;white-space:nowrap;color:var(--tx)}
+.exh{transform-origin:0 55%;transition:scale .34s var(--ease-out)}
+.rollt .exh{scale:.76}
+/* Rechts eine weiche Pille in der Flaeche der Karten, ohne Rand. Das
+   Zeichen darin ist groesser als die Zeile und schaut oben heraus. */
+.exhbtn{position:relative;margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px 0 11px;
+  border-radius:99px;background:var(--kal-karte);box-shadow:var(--kopf-schatten);color:var(--tx-2);
+  transform-origin:100% 50%;transition:scale .34s var(--ease-out),background-color .24s var(--ease),box-shadow .24s var(--ease);-webkit-tap-highlight-color:transparent}
 /* Zum Treffen groesser, als sie aussieht. */
-.exhbtn::after{content:"";position:absolute;inset:-7px -6px}
+.exhbtn::after{content:"";position:absolute;inset:-5px -6px}
 .exhbtn[hidden]{display:none}
-.exhbtn b{font-weight:700;color:var(--tx);font-variant-numeric:tabular-nums}
-.exhbtn:active{scale:.94}
+.exhbtn b{font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--tx);font-variant-numeric:tabular-nums}
+.exhbtn .siegel{width:22px;height:22px}
+/* Auf der Flaeche beim Rollen verschwaende Weiss auf Weiss. */
+.rollt .exhbtn{scale:.86;background:rgba(var(--tx-rgb),.055);box-shadow:none}
+.exhbtn:active{scale:.93}
+.rollt .exhbtn:active{scale:.8}
 .exhbtn:focus-visible{outline:2px solid var(--butter);outline-offset:2px}
-@media(max-width:345px){.exhbtn span{display:none}}
-.exh,.ukt{font-family:var(--font-dis);font-size:21px;font-weight:400;letter-spacing:-.01em;
+@media(prefers-reduced-motion:reduce){.exhead,.brand.kommt{animation:none}.exh,.exhbtn,body.titeloben .topbar::before{transition:none}}
+.ukt{font-family:var(--font-dis);font-size:21px;font-weight:400;letter-spacing:-.01em;
   line-height:1;white-space:nowrap;margin:0}
-.exh i{font-style:normal;color:var(--butter)}
 
 /* ─── Unterschreiben ──────────────────────────────────────────────
    Beim Erstellen wird die ganze Kachel zum Blatt Papier: weiss, eine
@@ -2219,8 +2234,8 @@ body.locked #tabbar{
    oben ueber die Karte, und hidden machte die Seite zum Rollfeld. */
 #v-firma{ overflow-x:clip }
 #v-firma > *{ max-width:430px; margin-left:auto; margin-right:auto }
-.fi-tee{ padding-left:10px }
-.fi-tee img{ width:auto; height:21px; display:block }
+.fi-tee{ padding-left:9px }
+.fi-tee img{ width:auto; height:37px; margin:-11px 1px -3px 0; rotate:6deg; display:block }
 
 /* Die Firma. Das Blau ist das der Wortmarke, so sitzt sie ohne Kasten
    darauf. Innen gelten eigene Schriftfarben, in beiden Fassungen. */
@@ -4056,7 +4071,7 @@ body.halloflug #av-zaehler{visibility:hidden}
 .exv{--vb:88px;--vh:calc(var(--vb) * 1.38);--vm:calc(var(--vb) * .74);
   display:flex;align-items:flex-end;gap:14px}
 .exv-t{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end}
-.exv-titel{display:block;font-family:var(--font-dis);font-weight:500;font-size:30px;line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
+.exv-titel{display:block;font-family:var(--font-dis);font-weight:500;font-size:25px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
 /* Eine Zeile, immer: wuechse die Karte beim Antippen, rutschten die Monate
    unter dem Finger weg. */
 .exv-note{display:flex;align-items:center;gap:8px;margin:5px 0 0;font-size:13px;line-height:18px;color:var(--tx-2);white-space:nowrap}
@@ -4108,7 +4123,7 @@ body.halloflug #av-zaehler{visibility:hidden}
 @media(max-height:720px),(max-width:345px){
   #ex-card{padding:15px 16px 16px}
   .exv{--vb:72px}
-  .exv-titel{font-size:25px}
+  .exv-titel{font-size:21px}
   .exv-note{margin-top:1px}
   .exv-std{padding-top:4px;font-size:15px}
   .exv-std b{font-size:20px}
@@ -4122,8 +4137,8 @@ body.halloflug #av-zaehler{visibility:hidden}
 }
 /* Grosse Handys haben Platz fuer mehr Blatt. Erst ab 890: bei Symbolen
    von vor dem 26.09.2026 zaehlt die Statusleiste zur Hoehe mit. */
-@media(min-height:890px) and (min-width:380px){.exv{--vb:102px}.exv-titel{font-size:32px}.mgrid .chip{min-height:52px}}
-@media(min-width:700px){.exv{--vb:112px}.exv-titel{font-size:36px}}
+@media(min-height:890px) and (min-width:380px){.exv{--vb:102px}.exv-titel{font-size:27px}.mgrid .chip{min-height:52px}}
+@media(min-width:700px){.exv{--vb:112px}.exv-titel{font-size:28px}}
 @media(prefers-reduced-motion:reduce){
   .exv-moji,.mgrid .chip .exhaken.neu{animation:none}
   .exv-blatt,.exv-balken i{transition:none}
@@ -6197,11 +6212,11 @@ body.ohnewolken .bg{ opacity:0 }
       <div class="exhead" id="kopf-export" hidden>
         <h1 class="exh">Export</h1>
         <!-- Wie viel schon weg ist, und der Weg zum Verlauf. -->
-        <button class="exhbtn" id="ex-histbtn" aria-label="Verlauf ansehen" hidden><i class="siegel" id="ex-hist-s" aria-hidden="true"></i><b id="ex-hist-n">0</b><span>abgegeben</span></button>
+        <button class="exhbtn" id="ex-histbtn" aria-label="Verlauf ansehen" hidden><i class="siegel" id="ex-hist-s" aria-hidden="true"></i><b id="ex-hist-n">0</b></button>
       </div>
       <div class="exhead" id="kopf-firma" hidden>
-        <h1 class="exh">Meine <i>Firma</i></h1>
-        <button class="exhbtn fi-tee" id="fi-tee" aria-label="Getränkekarte ansehen"><img id="fi-tee-b" src="tee-1.webp" alt=""><b id="fi-tee-n" hidden>0</b><span id="fi-tee-t">Bubble Tea</span></button>
+        <h1 class="exh">Meine Firma</h1>
+        <button class="exhbtn fi-tee" id="fi-tee" aria-label="Getränkekarte ansehen"><img id="fi-tee-b" src="tee-1.webp" alt=""><b id="fi-tee-n" hidden>0</b></button>
       </div>
       <div class="spacer"></div>
       <!-- Hier sass bis zum 21. September 2026 das Profilbild. Es steht
@@ -7463,7 +7478,7 @@ function popEscape(){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-26-1131';
+const APP_STAND = '2026-12-26-1142';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -9764,6 +9779,9 @@ function renderZeiten(host, sched, onChange){
 /* ═══════════════════════════════════════════════════════════
    ROUTING
    ═══════════════════════════════════════════════════════════ */
+/* Der Kopf zieht sich zusammen, sobald die Seite ein Stueck gerollt ist. */
+function malRollt(){ document.body.classList.toggle('rollt', window.scrollY > 12); }
+window.addEventListener('scroll', malRollt, { passive:true });
 function go(id){
   /* Der erste Bildschirm heisst: der Start ist durch. Der Vorspann darf
      sich dann verabschieden — fruehestens nach seiner Mindestzeit. */
@@ -12505,7 +12523,7 @@ function malFirmaKopf(){
   let g = teeGesamt();
   if(!g.summe && ME && ME.teeSum > 0) g = { summe:ME.teeSum, level:ME.teeLvl || 1 };
   $('#fi-tee-n').hidden = !g.summe; $('#fi-tee-n').textContent = g.summe;
-  $('#fi-tee-t').textContent = g.summe > 1 ? 'Bubble Teas' : 'Bubble Tea';
+  $('#fi-tee').setAttribute('aria-label', (g.summe ? g.summe + (g.summe > 1 ? ' Bubble Teas' : ' Bubble Tea') + ' – ' : '') + 'Getränkekarte ansehen');
   const datei = 'tee-' + Math.max(1, g.level) + '.webp', bild = $('#fi-tee-b');
   if(bild.getAttribute('src') !== datei) bild.src = datei;
 }

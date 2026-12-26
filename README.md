@@ -2760,14 +2760,27 @@ Jahresrückblicks darüber ganz über der Leiste, ab 375 × 667 ohne Blättern.
 
 Marco: „so viel Text oben". Auf *Export* und *Meine Firma* standen Logo, Spruch und Seitentitel
 übereinander. Jetzt trägt die Kopfleiste dort den Titel (`#kopf-export`, `#kopf-firma`) und rechts
-die Pille. Beim Export rückt alles 63 Punkte höher, bei der Firma 32. Der Titel bleibt beim Rollen
-stehen. Seit 26. Dezember 2026 gilt das auch im Kalender, dort ist der Titel der Monat (siehe
+die Pille. Seit 26. Dezember 2026 gilt das auch im Kalender, dort ist der Titel der Monat (siehe
 *Die Kalenderseite*).
+
+**Seit 26. Dezember 2026 haben alle drei Seiten denselben Kopf** (Marco: „die oberen Leisten …
+schauen veraltet aus"). Der Kalender hatte schon den großen, freien Titel; Export und Meine Firma
+standen daneben noch in der schmalen Leiste mit Milchglas, Trennlinie und umrandeter Pille. Jetzt:
+
+- **Titel** 28 px, frei auf dem Grund, auf allen drei Seiten an derselben Stelle (`.kk-t,.exh`).
+- **Pille** ohne Rand, in der Fläche der Karten, nur Zeichen und Zahl. Was sie bedeutet, steht im
+  `aria-label`. Der Becher ist größer als die Pille und schaut oben heraus.
+- **Beim Rollen** zieht sich der Kopf zusammen: Der Leerraum darüber rollt mit (`--kw`, 4 px
+  bleiben), der Titel wird klein (`scale`), dahinter erscheint eine deckende Fläche mit feiner Linie
+  wie bei der Leiste unten. `malRollt()` setzt dafür ab 12 px `body.rollt`: ein Umschalten, keine
+  Bewegung je Bild, sonst hinkte sie dem Finger nach. Im Kalender geht der Kopf einfach mit.
+- Die Überschrift in der Export-Karte ist von 30 auf 25 px gegangen, damit sie nicht größer ist als
+  der Seitentitel darüber.
 
 - `go()` zeigt den passenden Titel und setzt `body.titeloben`; kommt die Marke zurück, blendet sie
   ebenso weich ein (`.brand.kommt`).
-- **Die Leiste ist überall gleich hoch.** Die Titelzeile misst so viel wie der Schriftzug, die Pille
-  ragt mit negativem Rand darüber hinaus. Ihre Tippfläche ist größer als ihr Rand.
+- **Der Kopf ist überall gleich hoch** (44 px, unter 700 px Bildschirmhöhe 42). Die Tippfläche der
+  Pille ist größer als ihre Form.
 - Beim Unterschreiben heißt der Titel *Unterschrift*, über dem Blatt steht *Bestätige deine Zeiten*.
   Diese Zeile gibt zugleich MOJI den Platz, über die Kante zu schauen.
 
@@ -4113,6 +4126,9 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **Kopf von Export und Meine Firma neu** (26. Dezember 2026): Derselbe große, freie Titel wie im
+  Kalender statt der schmalen Leiste, die Pillen ohne Rand und Wort. Beim Rollen zieht sich der Kopf
+  zusammen. 2719 Prüfungen in 19 Reihen
 - **Menüleiste neu** (26. Dezember 2026): Der Kalender trägt das Datum von heute, der Export ist ein
   Blatt mit Pfeil, und *Meine Firma* zeigt drei Gesichter aus dem Team. Wartet ein Bubble Tea, springen
   dort bis zu drei Becher auf. Das Profilbild ist unverändert. 2705 Prüfungen in 19 Reihen
