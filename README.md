@@ -2110,30 +2110,50 @@ mit, und jede Seite ließe sich um 62 px schieben. `fitScreen()` misst jetzt üb
 
 **Und die Größen hatten kein Verhältnis zueinander:** 23 px Symbole in einer 57 px hohen Leiste,
 daneben ein 38 px großes Bild, das unverändert aus der alten Kopfleiste übernommen war. Jetzt sind
-die Symbole 26 px, die Wörter 10 px, und **das Profilbild ist der Anker**: 42 px, mit hellem Ring
+die Symbole 28 px (bis 26.12.2026: 26), die Wörter 10 px, und **das Profilbild ist der Anker**: 42 px, mit hellem Ring
 und Schatten, 8 px nach oben herausragend. Es ist das Einzige in der Leiste, das ein Bild ist — das
 darf man sehen.
 
-**Alle vier Wörter stehen da.** Das kostet nichts, und *Meine Firma* ist als Symbol allein nicht
-erratbar. Im ersten Anlauf trug nur der aktive Punkt sein Wort; das war hübscher und sagte weniger.
+**Die drei Zeichen neu** (Marco, 26.12.2026: „die stören mich aktuell"). Vorher standen zwei dünne
+Linien-Symbole neben einem bunten Becher und einem Foto, vier Dinge in vier Sprachen. Jetzt:
 
-**Meine Firma zeigt einen Becher** statt Haus und Wort — das ist, was man dort tut. Welche Sorte,
-sagt der eigene Stand: die am weitesten freigeschaltete. Wer noch keinen verschickt hat, sieht
-**Ube Pop**, den ersten; ein leerer Platz wäre kein Ziel. Die Zahl der wartenden Becher sitzt an
-seiner Ecke.
+| Punkt | Ruhe | Man ist dort |
+|---|---|---|
+| Kalender | Umriss mit dem **Datum von heute** (`malTabTag()`) | gefüllt mit demselben Verlauf wie das Feld *heute* |
+| Export | Blatt mit abgeschrägter Ecke, Pfeil nach oben | gefüllt, der Pfeil fährt einmal hinauf |
+| Meine Firma | **drei Gesichter aus dem Team** | violetter Ring um jedes, sie hüpfen einmal |
 
-**Wartet ein Becher auf Antwort, meldet er sich selbst:** alle fünf Sekunden ein kurzes Wackeln,
-dann wieder Ruhe. Die Bewegung steckt in den letzten 30 % der Keyframes — davor steht er still. Eine
+Das Datum wechselt auch, wenn die App über Mitternacht offen war (`visibilitychange`).
+
+**Meine Firma zeigt Menschen** statt eines Bechers, denn dort geht es um mehrere Leute. `tabLeute()`
+nimmt zuerst die Lieblinge, dann wer zuletzt da war, höchstens drei und nie einen selbst; das eigene
+Bild steht gleich daneben. Solange das Team noch nicht geladen ist, stehen drei Schattenrisse da.
+Die Gesichter liegen wie das Team selbst nur im Arbeitsspeicher und sind nach dem Abmelden weg.
+
+**Ein Bubble Tea ist die Nachricht.** Wartet einer auf Antwort, tauchen die Gesichter ab und bis zu
+**drei Becher** springen nacheinander auf, jeder in der Sorte, die man mit dieser Person hat. Schickt
+man einen zurück, geht genau dieser Becher, die anderen rücken zusammen; nach dem letzten kommen die
+Gesichter wieder. Eine Zahl steht erst **ab vier** dabei, vorher sieht man es ja (`TAB_BECHER`).
+Vorgelesen wird es immer: „Meine Firma, 2 Bubble Teas warten auf dich". Während Vorspann und Gruß
+bleibt es ruhig (`_zaehlerFrei`), sonst liefe der Auftritt hinter dem Vorhang ab.
+
+**Wartende Becher melden sich selbst:** alle fünf Sekunden kurz, dann wieder Ruhe. Einer winkt, zwei
+stoßen an, bei dreien hüpft der mittlere. Die Bewegung steckt in den letzten 30 % der Keyframes. Eine
 Animation, die dauernd zappelt, übersieht man nach zwei Minuten; eine, die sich hin und wieder
-meldet, nicht. Der Drehpunkt sitzt am Fuß wie bei den Bechern in der Firmenansicht: um die Mitte
-gedreht sähe es aus wie ein Propeller.
+meldet, nicht. Der Drehpunkt sitzt am Fuß: um die Mitte gedreht sähe es aus wie ein Propeller.
+
+**Die drei Wörter stehen da.** Im ersten Anlauf trug nur der aktive Punkt sein Wort; das war hübscher
+und sagte weniger.
+
+**Das Profilbild bleibt, wie es ist** (Marco, 26.12.2026: „genau so lassen"): 48 px, das Männchen
+rutscht um 14 % in den Rahmen, wenn die Zahl aufspringt. `tests/test-menue.js` hält die Maße fest.
 
 **Unter dem Profilbild steht kein Wort.** Die drei anderen Punkte brauchen eines — ein Symbol
 allein muss man raten —, das Bild ist sein eigener Name. Dafür sitzt es mittig in der Leiste statt
 auf der Grundlinie der anderen und ist 48 statt 42 px groß.
 
-**Die beiden Punkte ohne Wort zeigen ihren Zustand als Ring** — ein Bild wird nicht violett. Wer
-dran ist, bekommt einen violetten Ring statt des hellen.
+**Bilder zeigen ihren Zustand als Ring** — ein Gesicht wird nicht violett. Wer dran ist, bekommt
+einen violetten Ring statt des hellen, beim Team wie beim Profil.
 
 **Alle Zahlen sind violett.** Rot sagt *etwas ist schiefgegangen*; hier wartet nur etwas — eine
 Nachricht, ein Aufstieg, ein Bubble Tea. Damit fielen zwei Sonderfälle weg: die violette Variante
@@ -4086,6 +4106,9 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **Menüleiste neu** (26. Dezember 2026): Der Kalender trägt das Datum von heute, der Export ist ein
+  Blatt mit Pfeil, und *Meine Firma* zeigt drei Gesichter aus dem Team. Wartet ein Bubble Tea, springen
+  dort bis zu drei Becher auf. Das Profilbild ist unverändert. 2705 Prüfungen in 19 Reihen
 - **Kalenderseite neu** (26. Dezember 2026): Mehr Leerraum, der Monat als Überschrift, Tage ohne Kästen
   mit weichen Feldern statt Rahmen und Zeichen, Heute als volles Feld, die Monatsübersicht in
   derselben Form, die Leiste mit leichtem Verlauf und bewegten Zeichen. Sie passt weiter auf jeden

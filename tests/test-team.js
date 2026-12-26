@@ -64,7 +64,10 @@ try{
   ok('Eine zweite Anfrage haengt sich an die erste', DB.fragen.length === 2, DB.fragen.length);
   frei(); await p1; await p2;
   ok('Danach liegt das Team bereit', !!TEAM && TEAM.length === 4 && TEAM_VON === 'u-ich');
-  ok('Und die Zahl am Becher stimmt', document.getElementById('fi-zaehler').textContent === '1', document.getElementById('fi-zaehler').textContent);
+  _zaehlerFrei = true; malZaehler();
+  const becherU = () => [].map.call(document.querySelectorAll('#tab-tees img:not(.weg)'), b => b.dataset.von).join();
+  ok('Und in der Leiste steht ein Becher', becherU() === 'u-b', becherU());
+  ok('Neben den Gesichtern der anderen', document.querySelectorAll('#tab-leute img').length === 3);
   ok('Nichts davon liegt am Geraet', Object.keys(localStorage).every(k => String(localStorage.getItem(k)).indexOf('Cleo') === -1));
 
   /* ── Oeffnen: sofort da ── */
@@ -117,7 +120,7 @@ try{
   ok('Danach steht Heute da', zeile('u-b').querySelector('.tm-send').disabled && zeile('u-b').textContent.indexOf('Heute') > -1);
   ok('Der Ring ist gewachsen', zeile('u-b').querySelectorAll('.tm-ring path')[1].getAttribute('style').indexOf('stroke-dasharray:40 ') === 0,
      zeile('u-b').querySelectorAll('.tm-ring path')[1].getAttribute('style'));
-  ok('Die Zahl am Becher sinkt', document.getElementById('fi-zaehler').textContent === '1', document.getElementById('fi-zaehler').textContent);
+  ok('Sein Becher ist aus der Leiste weg, der andere steht noch', becherU() === 'u-c', becherU());
   alteAntwort.forEach(f => f()); await alt;
   ok('Die verspaetete Antwort setzt nichts zurueck', TEE_NR === nr + 1 && TEE_PAARE['u-b'].punkte === 5 && TEE_PAARE['u-b'].heuteSchon === true && !TEE_OFFEN['u-b'],
      JSON.stringify(TEE_PAARE['u-b']));

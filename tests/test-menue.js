@@ -698,20 +698,50 @@ window.__WEITER = function(){
      !document.querySelector('.mi[data-act="firma"]'));
   ok('Aber ein Ziel in der Leiste',
      !!document.querySelector('#tabbar .tab[data-go="v-firma"]'));
-  /* Der Punkt zeigt einen Becher statt Haus und Wort — das ist, was
-     man dort tut. Ohne eigenen Becher den ersten: Ube Pop. */
-  TEE_PAARE = {}; ME.teeLvl = 0; malTeeTab();
-  ok('Ohne Becher steht Ube Pop in der Leiste',
-     /tee-1\.webp$/.test(document.getElementById('tab-tee-b').getAttribute('src')),
-     document.getElementById('tab-tee-b').getAttribute('src'));
-  TEE_PAARE = { a:{punkte:25} }; malTeeTab();
-  ok('Mit Bechern die weiteste Sorte',
-     document.getElementById('tab-tee-b').getAttribute('src')
-       === 'tee-' + teeLevel(25) + '.webp',
-     document.getElementById('tab-tee-b').getAttribute('src'));
-  ok('Und kein Wort daneben',
-     !document.querySelector('#tabbar .tab[data-go="v-firma"] em'));
-  TEE_PAARE = {};
+  /* Marco, 26.12.2026: man soll sehen, dass es dort um mehrere Menschen
+     geht. Darum Gesichter statt Becher, und der Becher ist die Nachricht. */
+  var merkT = [TEAM, UID, TEE_PAARE, TEE_OFFEN, _zaehlerFrei, ME.besties];
+  var knF = document.querySelector('#tabbar .tab[data-go="v-firma"]');
+  var gesichter = function(){ return [].map.call(document.querySelectorAll('#tab-leute i'), function(i){ var b = i.querySelector('img'); return b ? (b.getAttribute('src').match(/av-(\\d+)/) || [])[1] : 'riss'; }).join(','); };
+  var becher = function(){ return [].map.call(document.querySelectorAll('#tab-tees img:not(.weg)'), function(b){ return b.dataset.von + ':' + (b.getAttribute('src').match(/\\d+/) || [])[0]; }).join(','); };
+  TEAM = null; TEE_OFFEN = {}; TEE_PAARE = {}; ME.besties = []; _zaehlerFrei = true; UID = 'ich'; malFirmaTab();
+  ok('Ohne Team drei Schattenrisse', gesichter() === 'riss,riss,riss', gesichter());
+  ok('Darunter steht das Wort, wie bei den anderen', knF.querySelector('em').textContent === 'Meine Firma');
+  var kol = function(id, av, zul){ return { user_id:id, vorname:id, avatar:av, zuletzt:zul }; };
+  TEAM = [kol('ich', 26, '2026-12-26T10:00:00Z'), kol('a', 1, '2026-12-01T10:00:00Z'), kol('b', 2, '2026-12-25T10:00:00Z'), kol('c', 3, '2026-12-24T10:00:00Z'), kol('d', 4, '2026-12-23T10:00:00Z')];
+  malFirmaTab();
+  ok('Drei Gesichter: wer zuletzt da war, der Erste vorn in der Mitte', gesichter() === '3,4,2', gesichter());
+  ok('Mein eigenes ist nicht dabei, es steht gleich daneben', gesichter().split(',').indexOf('26') < 0);
+  ok('Hinter jedem liegt sein Pastellton', document.querySelector('#tab-leute i').style.getPropertyValue('--g') === AV_GRUND[2]);
+  bestieUm('a');
+  ok('Lieblinge stehen vor allen anderen', gesichter() === '2,3,1', gesichter());
+  var knoten = document.querySelector('#tab-leute i'); malFirmaTab();
+  ok('Aendert sich nichts, wird nichts neu gebaut', document.querySelector('#tab-leute i') === knoten);
+  TEAM = TEAM.slice(0, 3); ME.besties = []; malFirmaTab();
+  ok('Zu dritt im Team: zwei gleich grosse Gesichter', gesichter() === '2,1' && document.querySelector('#tab-leute').dataset.n === '2', gesichter());
+  TEE_PAARE = { a:{ punkte:25 }, b:{ punkte:0 } }; TEE_OFFEN = { a:true }; _zaehlerFrei = false; malFirmaTab();
+  ok('Der Becher wartet, bis der Schirm frei ist', becher() === '' && !knF.classList.contains('wartet'));
+  _zaehlerFrei = true; malFirmaTab();
+  ok('Dann steht er da, in der Sorte mit dieser Person', becher() === 'a:3' && knF.classList.contains('wartet'), becher());
+  ok('Eine Zahl braucht es dafuer nicht', document.getElementById('fi-zaehler').hidden);
+  ok('Vorgelesen wird es', knF.getAttribute('aria-label') === 'Meine Firma, ein Bubble Tea wartet auf dich', knF.getAttribute('aria-label'));
+  var ersterB = document.querySelector('#tab-tees img');
+  TEE_OFFEN = { a:true, b:true, c:true }; malFirmaTab();
+  ok('Drei stehen nebeneinander', becher() === 'a:3,b:1,c:1', becher());
+  ok('Der erste bleibt derselbe und rueckt nur zur Seite', document.querySelector('#tab-tees img') === ersterB && ersterB.style.getPropertyValue('--x') === '-18px', ersterB.style.getPropertyValue('--x'));
+  ok('Bis drei noch immer keine Zahl', document.getElementById('fi-zaehler').hidden);
+  TEE_OFFEN = { a:true, b:true, c:true, d:true, e:true }; malFirmaTab();
+  ok('Mehr als drei Becher werden es nie, die Zahl sagt den Rest', becher().split(',').length === 3 && !document.getElementById('fi-zaehler').hidden && document.getElementById('fi-zaehler').textContent === '5');
+  ok('Auch vorgelesen', /5 Bubble Teas warten auf dich$/.test(knF.getAttribute('aria-label')));
+  TEE_OFFEN = { b:true }; malFirmaTab();
+  ok('Zurueckgeschickt: der Becher geht, der andere rueckt in die Mitte', becher() === 'b:1' && document.querySelectorAll('#tab-tees img.weg').length === 2
+     && document.querySelector('#tab-tees img:not(.weg)').style.getPropertyValue('--x') === '0px', becher());
+  teamVergessen();
+  ok('Beim Abmelden sind Gesichter und Becher weg', gesichter() === 'riss,riss,riss' && becher() === '' && !knF.classList.contains('wartet') && knF.getAttribute('aria-label') === 'Meine Firma', gesichter() + ' ' + becher());
+  TEAM = merkT[0]; UID = merkT[1]; TEE_PAARE = {}; TEE_OFFEN = {}; _zaehlerFrei = merkT[4]; ME.besties = merkT[5]; malFirmaTab();
+  /* Der Kalender traegt das Datum von heute */
+  document.getElementById('tab-tag').textContent = ''; malLeiste();
+  ok('Im Zeichen des Kalenders steht der heutige Tag', document.getElementById('tab-tag').textContent === String(new Date().getDate()), document.getElementById('tab-tag').textContent);
   /* ── Der Kopf ist die Karte ──
      Seit 20.09.2026 stehen Name, Bild, Stufe und das dunkle Band in
      einem Stueck. Vorher waren es zwei Kaesten und ein eigener
@@ -1349,7 +1379,7 @@ window.__WEITER = function(){
 
   /* ── Die Zaehler ──
      Am Profilbild stehen Nachrichten und Stufenaufstiege; die wartenden
-     Bubble Teas stehen am Becher in der Leiste, dort, wo man sie
+     Bubble Teas stehen als Becher in der Leiste, dort, wo man sie
      beantwortet. Alle in Violett — die Sonderfaelle "violett fuer Tee"
      und "halb und halb" gibt es seit dem 21. September nicht mehr. */
   var z = document.getElementById('av-zaehler');
@@ -1359,18 +1389,16 @@ window.__WEITER = function(){
   ok('Ohne alles kein Punkt', z.hidden);
   TEE_OFFEN = {'u-b':true}; malZaehler();
   ok('Ein wartender Tee zaehlt nicht am Profilbild', z.hidden, z.textContent);
-  ok('Sondern am Becher in der Leiste',
-     document.getElementById('fi-zaehler').textContent === '1'
-     && !document.getElementById('fi-zaehler').hidden);
+  ok('Sondern steht als Becher in der Leiste', document.querySelectorAll('#tab-tees img:not(.weg)').length === 1);
   /* Er sitzt am Punkt in der Leiste, der dorthin fuehrt. */
   ok('Er sitzt am Symbol in der Leiste',
-     document.getElementById('fi-zaehler').closest('.tab[data-go="v-firma"]') !== null);
+     document.getElementById('tab-tees').closest('.tab[data-go="v-firma"]') !== null);
   ME.gelesen = []; malZaehler();
   var summe = pfNeu().length + aufOffen();
   ok('Nachrichten und Tee zugleich: jeder an seiner Stelle',
      z.textContent === String(summe)
-     && document.getElementById('fi-zaehler').textContent === '1',
-     z.textContent + ' / ' + document.getElementById('fi-zaehler').textContent);
+     && document.querySelectorAll('#tab-tees img:not(.weg)').length === 1,
+     z.textContent + ' / ' + document.querySelectorAll('#tab-tees img:not(.weg)').length);
   ok('Keine Sonderklassen mehr am Zaehler',
      !z.classList.contains('tee') && !z.classList.contains('beides'), z.className);
   TEE_OFFEN = {}; malZaehler();
@@ -1520,26 +1548,31 @@ setTimeout(() => {
     /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/.test(roh)],
    ['Der Zaehler haengt an der Symbolkachel',
     /\.mi \.miico > \.zaehler\{position:absolute;top:-7px;right:-7px/.test(roh)],
-   /* Ein Bild wird nicht violett — die beiden Punkte ohne Wort
-      bekommen einen Ring, wenn sie dran sind. */
-   ['Die Punkte ohne Wort zeigen ihren Zustand als Ring',
-    roh.includes('.tab-tee.an img{ border-radius:11px;')
+   /* Ein Bild wird nicht violett — Gesichter und Profilbild bekommen
+      einen Ring, wenn sie dran sind. */
+   ['Die Bilder zeigen ihren Zustand als Ring',
+    roh.includes('.tab-firma.an .tl i{ box-shadow:0 0 0 1.8px var(--butter);')
     && roh.includes('.tab-pro.an .avatar{ box-shadow:0 0 0 2.5px var(--butter),')],
    /* Eine Animation, die dauernd zappelt, uebersieht man nach zwei
       Minuten; eine, die sich hin und wieder meldet, nicht. */
    ['Der wartende Becher meldet sich alle fuenf Sekunden',
-    roh.includes('animation:teeWink 5s var(--ease-out) .8s infinite }')
+    /teeWink 5s var\(--ease-out\) calc\(2\.4s \+ var\(--i\) \* \.05s\) infinite/.test(roh)
     && roh.includes('0%, 70%, 100%{ transform:none }')],
-   ['Und zwar nur, solange einer wartet',
-    roh.includes("tt.classList.toggle('wartet', tee > 0);")],
-   ['Er kippt am Fuss, nicht um die Mitte',
-    roh.includes('.tab-tee.wartet img{ transform-origin:50% 86%;')],
-   ['Der Punkt traegt den Becher, nicht Haus und Wort',
-    roh.includes('<button class="tab tab-tee" data-go="v-firma" aria-label="Meine Firma">')
-    && roh.includes('.tab-tee img{ width:34px; height:34px;')],
-   ['Die wartenden Becher stehen am Punkt in der Leiste',
-    roh.includes('<span class="zaehler" id="fi-zaehler" hidden></span></span>')
-    && roh.includes('.tabi{position:relative; display:grid; place-items:center;')],
+   ['Er kippt am Fuss, nicht um die Mitte', /\.tb img\{[^}]*transform-origin:50% 88%;/.test(roh)],
+   ['Wartet einer, tauchen die Gesichter ab', /\.tab-firma\.wartet \.tl i\{ transform:translateY\(12px\) scale\(\.5\); opacity:0;/.test(roh)],
+   ['Zwei stossen an: sie neigen sich zueinander', /\[\[-11, -6, 34, 1, 15, 2, 0\], \[11, 6, 34, 1, -15, -2, 0\]\]/.test(roh)],
+   ['Jedes der drei Zeichen hat sein Wort', (roh.match(/<button class="tab tab-(kal|exp|firma)"[\s\S]*?<em>[^<]+<\/em>\s*<\/button>/g) || []).length === 3],
+   ['Ist man dort, fuellt es sich wie das Feld von heute', /\.tk-v\{ fill:url\(#tab-lila\);/.test(roh)
+    && /id="tab-lila"[^>]*><stop offset="0" stop-color="#C643FE"\/><stop offset="1" stop-color="#A716E8"\/>/.test(roh)],
+   ['Mit weniger Bewegung steht alles still', /\.tab\.an \.tk-z,\.tab\.an \.tk-p,\.tab-firma\.an \.tl i,\.tb img,\.tb img\.weg\{ animation:none \}/.test(roh)],
+   /* Marco, 26.12.2026: „beim Profil-Icon … genau so lassen". Diese
+      Zeilen sind sein Zuhause und duerfen sich nicht nebenbei aendern. */
+   ['Das Profilbild ist unveraendert: 48 px, rutscht um 14 % in den Rahmen, die Zahl springt auf',
+    roh.includes('.tabbar .avatar{ width:48px; height:48px; border-radius:17px; border:0;')
+    && roh.includes('#avwrap .avatar img{transition:transform .62s var(--ease-out);will-change:transform}')
+    && roh.includes('#avwrap.meldung .avatar img{transform:translateY(14%) scale(1.03)}')
+    && roh.includes('#avwrap.meldung #av-zaehler{animation:meldungPop .62s var(--ease-out) both}')
+    && roh.includes('.tabbar .zaehler{ top:-4px; right:-6px }')],
    ['Der Zaehler liegt ueber dem Logo',
     /\.mi \.miico > \.zaehler\{[^}]*z-index:2\}/.test(roh)],
    /* ─── 15.09.2026: Schweben, Wackeln, Funkeln ─────────────────── */

@@ -4385,46 +4385,99 @@ body.halloflug #av-zaehler{visibility:hidden}
 /* position:relative, weil der Becher-Zaehler an der Ecke des Symbols
    sitzt — ohne das haengt er am naechsten gesetzten Vorfahren. */
 .tabi{position:relative; display:grid; place-items:center; width:28px; height:28px}
-.tabi svg{width:26px; height:26px; display:block}
-/* Alle vier Woerter stehen da. Das kostet nichts, und "Meine Firma"
-   ist als Symbol allein nicht erratbar. */
+.tabi svg{width:28px; height:28px; display:block; overflow:visible; fill:none; stroke:currentColor;
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.tabi svg *{ transform-box:fill-box; transform-origin:center }
+/* Ist man dort, waechst die Fuellung aus der Mitte. Derselbe Verlauf wie
+   das Feld von heute im Kalender. */
+.tk-v{ fill:url(#tab-lila); stroke:none; opacity:0; transform:scale(.5);
+  transition:opacity .2s var(--ease), transform .42s var(--ease-out) }
+.tab.an .tk-v{ opacity:1; transform:none }
+.tk-f{ transition:opacity .2s var(--ease) }
+.tab.an .tk-f{ opacity:0 }
+/* Die zwei Ringe des Kalenders haben einen Rand in der Farbe der Leiste:
+   auf der Fuellung verschwaenden sie sonst, und auf dem Umriss wuerde es
+   dunkler, wo sich die durchscheinenden Striche kreuzen. */
+.tk-h{ stroke:rgb(var(--s-hoch)); stroke-width:3.4 }
+.tab.an .tk-h{ stroke-width:5 }
+.tk-z{ font-family:inherit; font-size:11.5px; font-weight:700; letter-spacing:-.02em; text-anchor:middle;
+  font-variant-numeric:tabular-nums; fill:currentColor; stroke:none }
+.tab.an .tk-z{ fill:#fff; animation:tabTag .46s var(--ease-out) }
+.tk-p{ transition:stroke .2s var(--ease) }
+.tab.an .tk-p{ stroke:#fff; animation:tabPfeil .56s var(--ease) }
+@keyframes tabTag{ from{ transform:translateY(-7px); opacity:0 } }
+@keyframes tabPfeil{
+  40%{ transform:translateY(-8px); opacity:0 }
+  41%{ transform:translateY(8px); opacity:0 }
+}
+/* Drei Woerter, eines je Zeichen. Nur das Profilbild braucht keines. */
 .tab em{font-style:normal; font-size:10px; font-weight:600; letter-spacing:.005em;
   max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .tab.an{ color:var(--butter) }
 .tab.an em{ font-weight:700 }
-/* Der Becher steht wie das Profilbild ohne Wort da und sitzt deshalb
-   mittig statt auf der Grundlinie der beiden anderen. Kleiner als das
-   Profilbild — das bleibt der Anker. */
-.tab-tee{ align-self:center; padding:0 }
-.tab-tee .tabi{ width:34px; height:34px }
-.tab-tee img{ width:34px; height:34px; display:block; object-fit:contain;
-  filter:drop-shadow(0 4px 9px rgba(var(--s-schatten),.3)) }
-.tab-tee .zaehler{ top:-6px; right:-8px }
-/* Wartet ein Becher auf Antwort, meldet er sich von selbst: alle fuenf
-   Sekunden ein kurzes Wackeln, dann wieder Ruhe. Die Bewegung steckt
-   in den letzten 30 % der Keyframes — davor steht er still. Eine
-   Animation, die dauernd zappelt, uebersieht man nach zwei Minuten;
-   eine, die sich hin und wieder meldet, nicht.
-
-   Drehpunkt am Fuss, wie bei den Bechern in der Firmenansicht: um die
-   Mitte gedreht saehe es aus wie ein Propeller. */
-.tab-tee.wartet img{ transform-origin:50% 86%;
-  animation:teeWink 5s var(--ease-out) .8s infinite }
+/* ─── Meine Firma: Leute, und was sie schicken ───
+   Marco, 26.12.2026: man soll sehen, dass es um mehrere Menschen geht.
+   Drei Gesichter wie auf einem Gruppenbild, das mittlere vorn. */
+.tab-firma .tabi{ width:58px }
+.tl i{ position:absolute; bottom:0; width:23px; height:23px; border-radius:8px; overflow:hidden;
+  background:var(--g,rgba(var(--marke-rgb),.16)); box-shadow:0 0 0 2px rgb(var(--s-hoch));
+  transition:transform .4s var(--ease-out), opacity .24s var(--ease), box-shadow .2s var(--ease);
+  transition-delay:calc(var(--i) * 50ms) }
+.tl i::after{ content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 1px rgba(var(--s-schatten),.09) }
+.tl i:nth-child(1){ left:0 }
+.tl i:nth-child(2){ right:0 }
+.tl i:nth-child(3){ left:15px; width:28px; height:28px; border-radius:10px }
+/* Kleine Teams: zwei gleich grosse, oder eines allein. */
+.tl[data-n="2"] i{ width:27px; height:27px; border-radius:9.5px }
+.tl[data-n="2"] i:nth-child(1){ left:4.5px }
+.tl[data-n="2"] i:nth-child(2){ right:4.5px }
+.tl[data-n="1"] i{ left:15px; width:28px; height:28px; border-radius:10px }
+.tl img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 86%; display:block }
+/* Vom Bild an der Seite deckt das vordere ein Stueck zu. Die Figur rueckt
+   darum nach aussen; dahinter liegt derselbe Pastellton (--g). */
+.tl[data-n="3"] i:nth-child(1) img{ left:-13% }
+.tl[data-n="3"] i:nth-child(2) img{ left:13% }
+.tabi .tl svg{ position:absolute; left:14%; top:18%; width:72%; height:82%; fill:rgba(var(--marke-rgb),.5); stroke:none }
+.tab-firma.an .tl i{ box-shadow:0 0 0 1.8px var(--butter);
+  animation:tabHopp .5s var(--ease-out) calc(var(--i) * 70ms) }
+@keyframes tabHopp{ 40%{ transform:translateY(-5px) } }
+/* Wartet ein Bubble Tea, machen die Gesichter Platz, wie das Tier im
+   Profilbild bei einer Nachricht. */
+.tab-firma.wartet .tl i{ transform:translateY(12px) scale(.5); opacity:0; animation:none }
+/* Die Becher: bis zu drei nebeneinander, jeder in der Sorte, die man mit
+   dieser Person hat. Wo sie stehen, sagen --x, --r und --h aus dem Skript;
+   sie nutzen translate und rotate, damit transform fuer die Bewegung frei
+   bleibt. */
+.tb img{ position:absolute; left:50%; bottom:-1px; width:auto; height:var(--h); margin-left:calc(var(--h) * -.293);
+  transform-origin:50% 88%; translate:var(--x) 0; rotate:var(--r); z-index:var(--z);
+  filter:drop-shadow(0 3px 5px rgba(var(--s-schatten),.26));
+  transition:translate .36s var(--ease-out), rotate .36s var(--ease-out), height .36s var(--ease-out);
+  animation:teeAuf .66s calc(.08s + var(--i) * .1s) both, teeWink 5s var(--ease-out) calc(2.4s + var(--i) * .05s) infinite }
+.tb img.weg{ animation:teeWeg .3s var(--ease) both }
+@keyframes teeAuf{
+  0%{ transform:translateY(14px) scale(.3); opacity:0 }
+  46%{ transform:translateY(-7px) scale(1.12); opacity:1 }
+  72%{ transform:translateY(1px) scale(.96) }
+  100%{ transform:none; opacity:1 }
+}
+@keyframes teeWeg{ to{ transform:translateY(-16px) scale(.6); opacity:0 } }
+/* Alle fuenf Sekunden melden sie sich kurz, dann ist wieder Ruhe. Die
+   Bewegung steckt in den letzten 30 % — eine, die dauernd zappelt,
+   uebersieht man nach zwei Minuten. Einer winkt, zwei stossen an, bei
+   dreien huepft der mittlere (--w, --hx und --hy aus dem Skript). */
 @keyframes teeWink{
   0%, 70%, 100%{ transform:none }
-  74%{ transform:rotate(-13deg) scale(1.08) }
-  80%{ transform:rotate(10deg)  scale(1.05) }
-  86%{ transform:rotate(-6deg)  scale(1.02) }
-  92%{ transform:rotate(3deg) }
+  75%{ transform:translate(var(--hx),var(--hy)) rotate(var(--w)) }
+  81%{ transform:rotate(calc(var(--w) * -.55)) }
+  87%{ transform:rotate(calc(var(--w) * .3)) }
+  93%{ transform:rotate(calc(var(--w) * -.12)) }
 }
+/* Die Zahl steht nur da, wenn mehr als drei warten. */
+.tab-firma .zaehler{ top:-7px; right:-9px; z-index:4 }
 @media (prefers-reduced-motion:reduce){
-  .tab-tee.wartet img{ animation:none }
+  .tab.an .tk-z,.tab.an .tk-p,.tab-firma.an .tl i,.tb img,.tb img.weg{ animation:none }
+  .tl i,.tk-v,.tb img{ transition:none }
 }
-/* Die beiden Punkte ohne Wort koennen ihre Farbe nicht wechseln — ein
-   Bild wird nicht violett. Sie bekommen einen Ring, wenn sie dran
-   sind. */
-.tab-tee.an img{ border-radius:11px;
-  box-shadow:0 0 0 2.5px var(--butter), 0 4px 9px -4px rgba(var(--s-schatten),.4) }
 /* Das Profilbild ist der Anker: groesser als die Symbole, mit hellem
    Ring und Schatten. Ohne Wort darunter sitzt es mittig in der Leiste
    statt unten auf der Grundlinie der drei anderen — und darf dafuer
@@ -7161,20 +7214,29 @@ body.ohnewolken .bg{ opacity:0 }
        waeren vier Woerter nebeneinander mehr Beschriftung als
        Bedienung. -->
   <nav class="tabbar" id="tabbar" style="display:none">
-    <button class="tab" data-go="v-cal" aria-label="Kalender">
-      <span class="tabi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
+    <!-- Seit 26.12.2026 traegt jedes Zeichen seinen Inhalt: der Kalender
+         das Datum von heute, der Export ein Blatt, das hinausgeht, Meine
+         Firma Leute. Drei Teile je Zeichen: Umriss (.tk-f), Fuellung,
+         wenn man dort ist (.tk-v), und was darin steht. -->
+    <button class="tab tab-kal" data-go="v-cal" aria-label="Kalender">
+      <span class="tabi"><svg viewBox="0 0 28 28" aria-hidden="true">
+        <defs><linearGradient id="tab-lila" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C643FE"/><stop offset="1" stop-color="#A716E8"/></linearGradient></defs>
+        <rect class="tk-f" x="3" y="4.6" width="22" height="20.6" rx="7"/><rect class="tk-v" x="2" y="3.6" width="24" height="22.6" rx="8"/>
+        <path class="tk-h" d="M9.7 2.2v4.4M18.3 2.2v4.4"/><path class="tk-r" d="M9.7 2.2v4.4M18.3 2.2v4.4"/>
+        <text class="tk-z" id="tab-tag" x="14" y="20.1"></text></svg></span>
       <em>Kalender</em>
     </button>
-    <button class="tab" data-go="v-export" aria-label="Export">
-      <span class="tabi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg></span>
+    <button class="tab tab-exp" data-go="v-export" aria-label="Export">
+      <span class="tabi"><svg viewBox="0 0 28 28" aria-hidden="true">
+        <path class="tk-f" d="M10 2.8h6.6a3.4 3.4 0 0 1 2.4 1l3 3a3.4 3.4 0 0 1 1 2.4v11a5 5 0 0 1-5 5h-8a5 5 0 0 1-5-5V7.8a5 5 0 0 1 5-5z"/><path class="tk-v" d="M10 1.8h6.6a4.4 4.4 0 0 1 3.1 1.3l3 3a4.4 4.4 0 0 1 1.3 3.1v11a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6V7.8a6 6 0 0 1 6-6z"/>
+        <path class="tk-p" d="M14 19.4v-7.8M10.5 14.8 14 11.3l3.5 3.5"/></svg></span>
       <em>Export</em>
     </button>
-    <!-- Meine Firma zeigt einen Becher statt Haus und Wort: das ist
-         das, was man dort tut. Welche Sorte, sagt der eigene Stand —
-         die am weitesten freigeschaltete. Wer noch keinen verschickt
-         hat, sieht Ube Pop, den ersten. -->
-    <button class="tab tab-tee" data-go="v-firma" aria-label="Meine Firma">
-      <span class="tabi"><img id="tab-tee-b" src="tee-1.webp" alt="" loading="lazy"><span class="zaehler" id="fi-zaehler" hidden></span></span>
+    <!-- Meine Firma: drei Gesichter aus dem Team. Wartet ein Bubble Tea,
+         tauchen sie ab und die Becher springen auf, siehe malFirmaTab(). -->
+    <button class="tab tab-firma" data-go="v-firma" aria-label="Meine Firma">
+      <span class="tabi"><span class="tl" id="tab-leute"></span><span class="tb" id="tab-tees"></span><span class="zaehler" id="fi-zaehler" hidden></span></span>
+      <em>Meine Firma</em>
     </button>
     <!-- Das Profil ist der vierte Punkt. Das Bild ist das Einzige in
          der Leiste, das ein Bild ist — es darf groesser sein und ein
@@ -7401,7 +7463,7 @@ function popEscape(){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-26-1117';
+const APP_STAND = '2026-12-26-1131';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -12167,6 +12229,7 @@ function teamVergessen(){
   TEAM = null; TEE_PAARE = {}; TEE_OFFEN = {}; TEAM_FEHLER = '';
   TEAM_VON = null; TEAM_STAND = 0; TEAM_LAUF = null;
   const l = $('#fi-team'); if(l) l.innerHTML = '';
+  malFirmaTab();
 }
 /* Die Bilder der Leute in den Speicher legen, wenn gerade nichts los ist.
    Die Verweise bleiben stehen, sonst raeumt der Browser sie wieder weg. */
@@ -12182,7 +12245,6 @@ function teamBilder(){
   if(typeof requestIdleCallback === 'function') requestIdleCallback(los, { timeout:2500 });
   else setTimeout(los, 900);
 }
-function teeOffenAnzahl(){ return Object.keys(TEE_OFFEN).length; }
 /* Lieblingsleute. Die Markierung ist meine eigene, sie steht im Profil
    und wandert mit in die Cloud — der andere sieht davon nichts. */
 function besties(){ return (ME && Array.isArray(ME.besties)) ? ME.besties : []; }
@@ -12194,6 +12256,7 @@ function bestieUm(id){
   if(i > -1) b.splice(i, 1); else b.push(id);
   ME.besties = b;
   save();
+  malFirmaTab();                      /* Lieblinge stehen dort vorn */
 }
 /* Die eigene Zeile: nur das, was Kollegen voneinander sehen duerfen. */
 function ichZeile(){
@@ -12806,21 +12869,55 @@ function malWerte(){
   const lk = $('#mw-lvl');
   if(lk) lk.setAttribute('title', 'Stufe ' + nr + ' · ' + rang(nr).n);
 }
-/* Der Becher in der Leiste. Er steht auch dann da, wenn noch keiner
-   gelaufen ist — dann als Ube Pop, der erste. Ein leerer Platz waere
-   kein Ziel. */
-function malTeeTab(){
-  const b = $('#tab-tee-b'); if(!b) return;
-  const g = teeGesamt();
-  const roh = g.level || (ME && ME.teeLvl) || 1;
-  const lvl = Math.max(1, Math.min(TEE.length, roh));
-  const datei = 'tee-' + lvl + '.webp';
-  if(b.getAttribute('src') !== datei) b.src = datei;
-  const knopf = b.closest('.tab');
-  if(knopf) knopf.title = 'Meine Firma · ' + TEE[lvl - 1].n;
+/* ─── Meine Firma in der Leiste ───
+   Drei Gesichter: zuerst die Lieblinge, dann wer zuletzt da war. Ich
+   selbst nicht, mein Bild steht gleich daneben. Ohne Team (kein Netz,
+   noch am Laden) stehen drei Schattenrisse da. */
+const TAB_LEUTE = 3, TAB_BECHER = 3;
+const TAB_RISS = '<svg viewBox="0 0 20 22"><circle cx="10" cy="6.4" r="4.6"/><path d="M1.4 22c0-5.6 3.6-9 8.6-9s8.6 3.4 8.6 9z"/></svg>';
+/* Je Anzahl: Platz, Neigung, Hoehe, Ebene, Ausschlag, Schritt, Sprung. */
+const TAB_STAND = [
+  [[0, 0, 36, 1, -13, 0, 0]],
+  [[-11, -6, 34, 1, 15, 2, 0], [11, 6, 34, 1, -15, -2, 0]],
+  [[-18, -8, 31, 1, 9, 0, 0], [0, 0, 36, 2, -4, 0, -5], [18, 8, 31, 1, -9, 0, 0]]
+];
+function tabLeute(){
+  return (TEAM || []).filter(m => m.user_id !== UID)
+    .sort((a, b) => istBestie(b.user_id) - istBestie(a.user_id) || String(b.zuletzt || '').localeCompare(String(a.zuletzt || '')))
+    .slice(0, TAB_LEUTE);
+}
+function malFirmaTab(){
+  const box = $('#tab-leute'), tees = $('#tab-tees'); if(!box || !tees) return;
+  const leute = tabLeute();
+  /* Der Erste steht in der Mitte vorn, und die liegt im Blatt zuletzt. */
+  const reihe = leute.length === 3 ? [leute[1], leute[2], leute[0]] : leute;
+  const platz = [0, 2, 1];
+  const h = reihe.length
+    ? reihe.map((m, i) => '<i style="--i:' + platz[i] + ';--g:' + (AV_GRUND[(+m.avatar || 1) - 1] || '#E9DFFE') + '"><img src="' + avDatei(+m.avatar || 1) + '" alt=""></i>').join('')
+    : platz.map(i => '<i style="--i:' + i + '">' + TAB_RISS + '</i>').join('');
+  if(box._h !== h){ box._h = h; box.innerHTML = h; box.dataset.n = reihe.length || 3; }
+
+  /* Die Becher kommen erst, wenn der Schirm frei ist, wie die Zahl am
+     Profilbild. Sonst liefe ihr Auftritt hinter dem Gruss ab. */
+  const offen = ME && _zaehlerFrei ? Object.keys(TEE_OFFEN) : [];
+  const soll = offen.slice(0, TAB_BECHER), da = $$('img:not(.weg)', tees);
+  da.filter(b => soll.indexOf(b.dataset.von) < 0).forEach(b => { b.classList.add('weg'); setTimeout(() => b.remove(), zaRuhig() ? 0 : 300); });
+  soll.forEach((id, i) => {
+    let b = da.find(x => x.dataset.von === id);
+    if(!b){ b = document.createElement('img'); b.alt = ''; b.dataset.von = id; }
+    const datei = 'tee-' + Math.max(1, teeLevel((TEE_PAARE[id] || {}).punkte || 0)) + '.webp';
+    if(b.getAttribute('src') !== datei) b.src = datei;
+    const s = TAB_STAND[soll.length - 1][i], setz = (n, w) => b.style.setProperty(n, w);
+    setz('--i', i); setz('--x', s[0] + 'px'); setz('--r', s[1] + 'deg'); setz('--h', s[2] + 'px'); setz('--z', s[3]); setz('--w', s[4] + 'deg'); setz('--hx', s[5] + 'px'); setz('--hy', s[6] + 'px');
+    if(!b.parentNode) tees.appendChild(b);
+  });
+  const knopf = box.closest('.tab'), n = offen.length, z = $('#fi-zaehler');
+  knopf.classList.toggle('wartet', n > 0);
+  knopf.setAttribute('aria-label', 'Meine Firma' + (n ? ', ' + (n === 1 ? 'ein Bubble Tea wartet' : n + ' Bubble Teas warten') + ' auf dich' : ''));
+  z.hidden = n <= TAB_BECHER; z.textContent = n > 99 ? '99+' : n;
 }
 function malTeeBadge(){
-  malTeeTab();
+  malFirmaTab();
   const b = $('#mw-tee'); if(!b) return;
   let g = teeGesamt();
   /* Stehen echte Zahlen da, wandern sie ins Profil; steht noch nichts,
@@ -14522,7 +14619,7 @@ const NACHRICHTEN = [
     text: 'Es gibt jetzt Bubble Tea in MOJI. Keinen echten — ich bin eine App, ich '
         + 'kann nicht liefern. Aber einen, den du deinen Kolleginnen und Kollegen '
         + 'schicken kannst.\n\n'
-        + '*Wo?* Unten in der Leiste am Becher. Dort steht dein Team, und neben jedem '
+        + '*Wo?* Unten in der Leiste bei *Meine Firma*. Dort steht dein Team, und neben jedem '
         + 'Namen ein Knopf. Ein Tipp, ein Tee.\n\n'
         + '*Und dann?* Jeder Tee ist ein Punkt, den ihr euch teilt. Ihr zahlt beide '
         + 'in denselben Topf ein — also höchstens zwei am Tag, einer von dir, einer '
@@ -14644,7 +14741,6 @@ let _zaehlerFrei = false, _zaehlerT = null;
 function malZaehler(){
   const post = ME ? pfNeu().length : 0;
   const stufen = aufOffen();
-  const tee = ME ? teeOffenAnzahl() : 0;
   const setz = (wo, n) => {
     const el = $(wo); if(!el) return;
     if(n > 0){ el.textContent = n > 99 ? '99+' : String(n); el.hidden = false; }
@@ -14658,13 +14754,7 @@ function malZaehler(){
   setz('#av-zaehler', _zaehlerFrei ? oben : 0);
   setz('#pf-zaehler', post);
   setz('#mr-zaehler', stufen);
-  /* Die wartenden Bubble Teas stehen am Punkt "Meine Firma" in der
-     Leiste — dorthin fuehrt er ja. Frueher hing die Zahl an der
-     Menuezeile, die es nicht mehr gibt. Und solange einer wartet,
-     meldet sich der Becher hin und wieder selbst. */
-  setz('#fi-zaehler', tee);
-  const tt = $('.tab-tee');
-  if(tt) tt.classList.toggle('wartet', tee > 0);
+  malFirmaTab();
   const w = $('#avwrap');
   if(w) w.classList.toggle('meldung', _zaehlerFrei && oben > 0);
 }
@@ -19439,10 +19529,18 @@ $('#sched-hist').addEventListener('click', e => {
     toast('Fassung bis ' + fmtDate(e2.bis) + ' entfernt');
   }
 });
+/* Das Datum im Zeichen des Kalenders. Bleibt MOJI ueber Nacht offen, zieht
+   es beim Zurueckkommen nach. */
+function malTabTag(){
+  const z = $('#tab-tag'), n = String(new Date().getDate());
+  if(z && z.textContent !== n) z.textContent = n;
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') malTabTag(); });
 /* Welcher Punkt gerade gilt. Steht das Menue offen, ist es das Profil
    — es liegt ueber der Seite, also ist es das, was man gerade
    anschaut. Sonst die Ansicht darunter. */
 function malLeiste(id){
+  malTabTag();
   const menue = $('#menu') && $('#menu').classList.contains('on')
                             && !$('#menu').classList.contains('zu');
   const wo = id || ($$('.view.on')[0] || {}).id;
