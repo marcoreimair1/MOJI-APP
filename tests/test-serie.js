@@ -131,8 +131,8 @@ window.__SCHRITT2 = function(){
   openSheet(2026, 8, 16);
   document.querySelector('#sh-del').click();
   ok('Bei einer Serie wird gefragt', bar.classList.contains('on'));
-  ok('Der Kopf nennt Art und Anzahl',
-     document.querySelector('#ser-b').textContent === 'Urlaub · 11 Tage',
+  ok('Die Frage nennt die Art',
+     document.querySelector('#ser-b').textContent === 'Urlaub zurücksetzen?',
      document.querySelector('#ser-b').textContent);
   ok('Die Zeile nennt den Zeitraum',
      /14\\. Sep 2026 bis .*25\\. Sep 2026/.test(document.querySelector('#ser-s').textContent),

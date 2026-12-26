@@ -550,20 +550,6 @@ html.zur-website body{display:none}
 .hzo[data-k=ur].minus .hzo-zahl b{ color:var(--za-minus) }
 .hzo.minus .kbar{ visibility:hidden }
 
-/* ─── Postfach ────────────────────────────────────────────────────
-   Ungelesen war frueher mit Gold getoent — das war ein leiser Hinweis.
-   Mit Violett wurde daraus ein Schrei: Rahmen, Flaeche, Symbolkachel,
-   Abzeichen und Knopf, alles in Markenfarbe. Ein Posteingang mit drei
-   Nachrichten sah aus wie eine Werbeseite.
-
-   Jetzt traegt nur noch das Abzeichen die Marke — es ist die
-   eigentliche Aussage. Rahmen und Flaeche bleiben ruhig, die
-   Symbolkachel nimmt die Farbe der Nachrichtenart. */
-.pfm.neu{ border-color:var(--line-2)!important;
-  background:rgba(var(--s-auf),.035)!important }
-.pfm.neu .pfm-ico{ background:rgba(var(--s-auf),.07)!important; color:var(--tx-2) }
-.pfm.neu .pfm-ico svg{ opacity:.85 }
-
 /* ─── Platz in der Tageskachel ────────────────────────────────────
    Auf schmalen Geräten lief der Inhalt einer belegten Kachel um rund
    8 px über und wurde unten abgeschnitten — "9,00" war halbiert.
@@ -1064,11 +1050,6 @@ body.locked #schnee{opacity:0}
 .menu{position:fixed;inset:0;z-index:45;display:none}
 .menu.on{display:block}
 .menu-bd{position:absolute;inset:0;background:rgba(var(--s-tief),.6);backdrop-filter:blur(4px);animation:fade .25s}
-/* Dieselbe Trübung wie der Menühintergrund. Sie hält den Übergang, während
-   die Seite wechselt und das Menü wieder aufgeht. */
-.blurhalt{position:fixed;inset:0;z-index:40;pointer-events:none;display:none;
-  background:rgba(var(--s-tief),.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-.blurhalt.on{display:block}
 /* Beim Übergeben blendet der Menühintergrund nicht ein, sondern steht sofort —
    die Halteschicht sieht genauso aus, der Wechsel fällt deshalb nicht auf. */
 .menu.sofort .menu-bd{animation:none}
@@ -1156,33 +1137,8 @@ body.menuauf #avatar{transform:scale(.92)}
   opacity:0;visibility:hidden;transform:scale(.97) translateY(-8px);
   transition:opacity .26s var(--ease),transform .32s var(--ease-out),visibility .32s}
 .menu-card.avauf .avgrid{opacity:1;visibility:visible;transform:none}
-/* Dritte Fläche: die Stufen. Sie beginnt erst unter der Stufenbox, damit
-   die aktuelle Stufe stehen bleibt und die Liste darunter herauskommt. */
 .mrows{position:relative}
-.rangbox{position:absolute;inset:-2px -6px -4px;z-index:3;overflow-y:auto;overscroll-behavior:contain;
-  padding:6px 5px 4px;border-radius:var(--r-s);background:rgba(var(--s-hoch),.97);
-  opacity:0;visibility:hidden;transform:translateY(-10px);
-  transition:opacity .3s var(--ease),transform .38s var(--ease-out),visibility .38s}
-.menu-card.rauf .rangbox{opacity:1;visibility:visible;transform:none}
-.menu-card.rauf .mrows > :not(.rangbox){opacity:0;pointer-events:none}
 .mrows > *{transition:opacity .26s var(--ease)}
-.rb-sub{margin:2px 2px 10px;font-size:11px;color:var(--tx-3)}
-.rb-fuss{margin:10px 2px 2px;font-size:10.5px;line-height:1.5;color:var(--tx-3)}
-/* Die Stufen laufen von oben nacheinander ein. */
-.menu-card.rauf .rangbox .rl{animation:rbIn .42s var(--ease-out) both}
-@keyframes rbIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-.menu-card.rauf .rangbox .rl:nth-child(1){animation-delay:.02s}
-.menu-card.rauf .rangbox .rl:nth-child(2){animation-delay:.04s}
-.menu-card.rauf .rangbox .rl:nth-child(3){animation-delay:.06s}
-.menu-card.rauf .rangbox .rl:nth-child(4){animation-delay:.08s}
-.menu-card.rauf .rangbox .rl:nth-child(5){animation-delay:.10s}
-.menu-card.rauf .rangbox .rl:nth-child(6){animation-delay:.12s}
-.menu-card.rauf .rangbox .rl:nth-child(7){animation-delay:.14s}
-.menu-card.rauf .rangbox .rl:nth-child(8){animation-delay:.16s}
-.menu-card.rauf .rangbox .rl:nth-child(9){animation-delay:.18s}
-.menu-card.rauf .rangbox .rl:nth-child(10){animation-delay:.20s}
-.menu-card.rauf .rangbox .rl:nth-child(11){animation-delay:.22s}
-.menu-card.rauf .rangbox .rl:nth-child(12){animation-delay:.24s}
 
 /* Monats-Erinnerung: grün wenn ein, grau wenn aus, orange während des
    Umschaltens — die Glocke wandert durch dieselben Töne wie die Zeile. */
@@ -1507,32 +1463,6 @@ h1.dis i{font-style:italic;color:var(--butter)}
 /* Gesperrt, wo es nichts zu zaehlen gibt — blass, und der Satz daneben
    sagt den Grund. */
 .toggle:disabled{opacity:.38;cursor:not-allowed}
-.shaw{display:flex;align-items:center;gap:11px;margin:-4px 0 14px;font-size:12.5px;color:var(--tx-2)}
-/* ─── Tagesbilanz im Tagesblatt ─── live, was der Tag zaehlt. */
-.shbil{margin-top:14px;padding:12px 13px 11px;border-radius:15px;border:1px solid var(--line-2);
-  background:rgba(var(--s-tief),.22);animation:shEin .3s var(--ease) both}
-.shbil-kopf{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
-.shbil-kopf span{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--tx-3)}
-.shbil-kopf b{font-family:var(--font-dis);font-weight:400;font-size:16px;color:var(--tx);font-variant-numeric:tabular-nums}
-.shbil-balken{display:flex;gap:3px;height:8px}
-.shbil-balken i{min-width:6px;border-radius:99px;transition:flex .4s var(--ease-out)}
-.shbil-teile{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:9px;font-size:12px;color:var(--tx-2)}
-.shbil-teile span::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;
-  background:var(--f);vertical-align:.05em}
-.shbil-teile b{font-weight:600;color:var(--tx);font-variant-numeric:tabular-nums}
-.shbil-leer,.shbil-zusatz{margin:0;font-size:12px;line-height:1.5;color:var(--tx-3)}
-.shbil-zusatz{margin-top:7px}
-.shbil-warn{margin:7px 0 0;font-size:12px;line-height:1.5;color:var(--warn);font-weight:600}
-.shbil-bisher{margin:7px 0 0;padding-top:7px;border-top:1px dashed var(--line-2);font-size:12px;line-height:1.5;color:var(--tx-3)}
-.shhinweis{margin:8px 2px 0;font-size:11.5px;line-height:1.45;color:var(--tx-3)}
-.fnote.shfrei{background:rgba(var(--tx-rgb),.04);border-color:var(--line-2);line-height:1.5;color:var(--tx-2)}
-.fnote.shfrei svg{color:var(--tx-3);align-self:flex-start;margin-top:1px}
-.fnote.shfrei b{color:var(--tx);font-weight:600}
-#sh-scope button:disabled{opacity:.35;cursor:not-allowed}
-#sh-opts .sho.zu,#sh-opts.gewaehlt .sho.zu{opacity:.32;cursor:not-allowed}
-.sho.zu:active{scale:1}
-.zadir button:disabled,.zabtn:disabled{opacity:.35;cursor:not-allowed}
-.shaw.aus{color:var(--tx-3)}
 .toggle.on::after{left:21px;background:var(--butter)}
 
 /* Einstieg und Funnel gehoeren der ganzen Flaeche — dort steht keine Kopfleiste. */
@@ -1650,23 +1580,22 @@ body.nobar .topbar{display:none}
 }
 @media(max-width:520px){.cell .gift{width:13px;height:13px;right:2px;top:2px}}
 
-/* ─── Die Feier ─── */
-.geb{position:fixed;inset:0;z-index:80;display:none;place-items:center;
-  background:radial-gradient(120% 90% at 50% 40%,rgba(var(--s-hoch),.94),rgba(var(--s-tief),.97));
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+/* ─── Die Feier ───
+   Neu am 26.12.2026: ein Bild, eine Zeile, ein Satz. Vorher standen sechs
+   Zeilen untereinander, drei davon in Violett und kursiv. */
+.geb{position:fixed;inset:0;z-index:80;display:none;place-items:center}
 .geb.on{display:grid;animation:qdoneIn .3s var(--ease-out)}
 #gcanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.geb-in{position:relative;z-index:2;text-align:center;padding:26px 22px;max-width:420px}
+.geb-in{position:relative;z-index:2;width:min(360px, 100% - 40px);text-align:center}
 /* Das Profilbild im selben Ausschnitt wie überall, mit einem Hütchen auf
    dem Rahmen. Der Rahmen selbst schneidet nichts ab — die Rundung sitzt am
    Bild, damit das Hütchen darüber hinausragen darf. */
-.geb-bild{position:relative;width:min(46vw,152px);aspect-ratio:1;margin:6px auto 22px;
+.geb-bild{position:relative;width:min(48vw,176px);aspect-ratio:1;margin:0 auto 34px;
   animation:gebbox 1.05s var(--ease-out) both}
 .geb-bild img{width:100%;height:100%;object-fit:cover;object-position:center 86%;display:block;
-  border-radius:30%;background:#fff;border:1px solid rgba(var(--s-auf),.22);
-  box-shadow:0 26px 56px -22px rgba(var(--s-schatten),.8),0 0 54px -16px rgba(var(--marke-rgb),.45)}
+  border-radius:30%;background:#fff;box-shadow:0 30px 60px -28px rgba(var(--s-schatten),.75)}
 .geb-hut{position:absolute;left:50%;top:-31%;width:40%;line-height:0;
-  transform-origin:50% 100%;filter:drop-shadow(0 7px 14px rgba(var(--s-schatten),.5));
+  transform-origin:50% 100%;filter:drop-shadow(0 7px 14px rgba(var(--s-schatten),.4));
   animation:gebHut .72s .6s var(--ease-out) both}
 .geb-hut svg{width:100%;height:auto;display:block}
 @keyframes gebHut{
@@ -1680,52 +1609,23 @@ body.nobar .topbar{display:none}
   70%{transform:scale(.94) rotate(-5deg)}
   100%{opacity:1;transform:scale(1) rotate(0)}
 }
-.geb-eyebrow{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--butter);
-  opacity:0;animation:fadeUp .6s .5s var(--ease-out) forwards}
-.geb-h{font-family:var(--font-dis);font-weight:400;font-size:clamp(30px,8.4vw,44px);
-  line-height:1.06;margin:10px 0 4px;letter-spacing:-.02em;
-  opacity:0;animation:fadeUp .7s .68s var(--ease-out) forwards}
-.geb-h i{font-style:italic;color:var(--butter)}
-.geb-name{font-family:var(--font-dis);font-size:clamp(34px,10vw,52px);line-height:1.02;
-  color:var(--butter);letter-spacing:-.02em;
-  opacity:0;animation:gebname .9s .92s var(--ease-out) forwards}
-@keyframes gebname{
-  0%{opacity:0;transform:translateY(22px) scale(.9)}
-  60%{opacity:1;transform:translateY(0) scale(1.06)}
-  100%{opacity:1;transform:none}
+/* MOJI springt neben dem Bild auf und jubelt mit. */
+.geb-moji{position:absolute;right:-26%;bottom:-13%;width:52%;animation:gebMoji .6s .95s var(--feder) both}
+.geb-moji .mj{--mj:100%}
+@keyframes gebMoji{from{opacity:0;transform:translateY(46px) scale(.4)}}
+.geb-h{margin:0;font-family:var(--font-dis);font-weight:400;font-size:clamp(32px,9.4vw,44px);line-height:1.08;letter-spacing:-.03em;
+  text-wrap:balance;overflow-wrap:anywhere;opacity:0;animation:fadeUp .7s .68s var(--ease-out) forwards}
+.geb-h i{font-style:normal;color:var(--butter)}
+.geb-age{margin:12px 0 0;font-size:16px;line-height:1.5;color:var(--tx-2);
+  text-wrap:balance;opacity:0;animation:fadeUp .6s .95s var(--ease-out) forwards}
+#geb-close{width:100%;height:56px;margin-top:34px;border-radius:19px;font-size:16px;
+  opacity:0;animation:fadeUp .6s 1.4s var(--ease-out) forwards;transition:scale .2s var(--ease)}
+#geb-close:hover{box-shadow:0 12px 34px -14px var(--knopf-schatten)}
+#geb-close:active{scale:.97}
+@media (prefers-reduced-motion:reduce){
+  .geb-bild,.geb-hut,.geb-moji{animation:none}
+  .geb-h,.geb-age,#geb-close{animation:none;opacity:1}
 }
-.geb-age{margin-top:14px;font-size:15px;color:var(--tx-2);
-  opacity:0;animation:fadeUp .6s 1.3s var(--ease-out) forwards}
-.geb-wish{margin-top:10px;font-family:var(--font-dis);font-style:italic;
-  font-size:clamp(19px,5.2vw,24px);line-height:1.25;color:var(--butter-2,var(--g-1));
-  opacity:0;animation:fadeUp .7s 1.62s var(--ease-out) forwards}
-#geb-close{margin-top:26px;opacity:0;animation:fadeUp .6s 2.1s var(--ease-out) forwards}
-
-/* ─── Nur dieser Tag oder die ganze Serie? ───────────────────────
-   Dieselbe Leiste wie beim Passkey, aber mit zwei etwa gleich schweren
-   Entscheidungen. Die passen nicht neben den Text — also bricht sie um:
-   Zeichen und Text oben, die beiden Knoepfe darunter, gleich breit.
-   Der Serienknopf traegt Rot, weil er mehr entfernt; er ist damit die
-   Auskunft, nicht die Empfehlung. */
-/* Die Passkey-Leiste verwischt den Hintergrund, weil dort nichts mehr
-   zu lesen ist. Hier schon: die Frage gilt einem bestimmten Tag, und
-   dessen Datum steht im Blatt darunter. Also nur abdunkeln, nicht
-   verwischen — sonst fragt man ins Blinde. */
-#serbar .pkbar-hg{
-  backdrop-filter:none; -webkit-backdrop-filter:none;
-  background:rgba(var(--s-tief),.3);
-}
-#serbar .pkbar-in{ flex-wrap:wrap; row-gap:11px }
-#serbar .pkbar-txt{ flex:1 1 auto }
-#serbar .pkbar-btns{ flex:1 0 100%; display:flex; gap:8px }
-#serbar .pkbar-btns button{ flex:1; padding:11px 10px }
-#serbar .pkbar-ja{
-  background:rgba(var(--za-minus-rgb-f),.14);
-  border-color:rgba(var(--za-minus-rgb),.5)!important;
-  color:var(--za-minus)!important;
-}
-#serbar .pkbar-ja:hover{ background:rgba(var(--za-minus-rgb-f),.24) }
-#serbar .pkbar-i svg{ width:20px; height:20px }
 
 /* Trenner zwischen Passkey und E-Mail */
 .mi.done svg{color:var(--c-eigen)}
@@ -1735,69 +1635,6 @@ body.nobar .topbar{display:none}
 /* Welche Fassung laeuft — damit sich „hatte sie schon die neue?" klaeren laesst. */
 .mstand{display:block;margin-top:5px;font-size:10.5px;letter-spacing:.04em;color:var(--tx-3);font-variant-numeric:tabular-nums}
 
-/* ─── Passkey-Balken ──────────────────────────────────────────────────
-   Sitzt unten, deckt nur wenig zu und fragt eine Sache. Der Hintergrund
-   dahinter ist antippbar, damit man ihn schnell wieder los ist. */
-.pkbar{position:fixed;inset:0;z-index:80;display:none}
-.pkbar.on{display:block}
-.pkbar-hg{position:absolute;inset:0;background:rgba(var(--s-tief),.5);
-  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
-  opacity:0;transition:opacity .22s var(--ease)}
-.pkbar.da .pkbar-hg{opacity:1}
-.pkbar-in{position:absolute;left:12px;right:12px;
-  bottom:calc(14px + env(safe-area-inset-bottom));
-  display:flex;align-items:center;gap:12px;padding:13px 14px;
-  border-radius:20px;border:1px solid var(--line);
-  background:linear-gradient(165deg,rgba(var(--s-hoch),.97),rgba(var(--s-tief),.97));
-  box-shadow:var(--shadow);
-  transform:translateY(130%);transition:transform .34s var(--ease-out)}
-.pkbar.da .pkbar-in{transform:none}
-@media(min-width:560px){ .pkbar-in{left:50%;right:auto;width:474px;margin-left:-237px} }
-.pkbar-i{flex:none;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;
-  border:1px solid var(--line-2);color:var(--tx-2)}
-.pkbar-i svg{width:19px;height:19px}
-.pkbar.aktiv  .pkbar-i{color:var(--za-plus);border-color:rgba(var(--za-plus-rgb),.4);background:rgba(var(--za-plus-rgb-f),.1)}
-.pkbar.aus    .pkbar-i{color:var(--butter);border-color:var(--butter-dim);background:rgba(var(--marke-rgb),.09)}
-.pkbar.problem .pkbar-i{color:var(--za-minus);border-color:rgba(var(--za-minus-rgb),.4);background:rgba(var(--za-minus-rgb-f),.1)}
-.pkbar-txt{flex:1;min-width:0}
-.pkbar-txt b{display:block;font-size:13.5px;font-weight:600;letter-spacing:-.01em}
-.pkbar-txt small{display:block;margin-top:2px;font-size:11px;line-height:1.4;color:var(--tx-3)}
-.pkbar-btns{flex:none;display:flex;align-items:center;gap:7px}
-.pkbar-btns button{padding:9px 13px;border-radius:12px;font-size:12.5px;font-weight:600;
-  border:1px solid var(--line-2);color:var(--tx-2);transition:.18s var(--ease)}
-.pkbar-no:hover{border-color:var(--line);color:var(--tx)}
-.pkbar-ja{background:var(--butter);border-color:var(--butter)!important;color:var(--on-primary)!important}
-.pkbar-ja:hover{background:var(--butter-2)}
-.pkbar.aktiv .pkbar-ja{background:rgba(255,112,96,.16);border-color:rgba(255,112,96,.5)!important;
-  color:var(--za-minus)!important}
-.pkbar.aktiv .pkbar-ja:hover{background:rgba(255,112,96,.26)}
-.pkbar-btns button:disabled{opacity:.55;cursor:progress}
-@media(max-width:420px){
-  .pkbar-in{flex-wrap:wrap}
-  .pkbar-btns{width:100%;justify-content:flex-end}
-}
-/* Dienstzeiten ab Datum — zweiter Schritt derselben Leiste. Das Datumsfeld
-   bekommt eine eigene Zeile, damit die Knöpfe nicht gequetscht werden. */
-.sab .pkbar-i{color:var(--butter);border-color:var(--butter-dim);background:rgba(var(--marke-rgb),.09)}
-/* [hidden] muss stärker sein als das display:flex darunter — sonst stünden
-   beide Schritte gleichzeitig da. */
-.sab [hidden]{display:none!important}
-.sab-datum{flex:0 0 100%;display:flex;align-items:center;flex-wrap:wrap;gap:9px;
-  margin-top:2px;padding-top:11px;border-top:1px solid var(--line-2)}
-.sab-datum label{font-size:12.5px;color:var(--tx-2)}
-.sab-datum input[type="date"]{flex:1;min-width:132px;padding:9px 11px;border-radius:12px;
-  border:1px solid var(--line-2);background:rgba(var(--s-auf),.04);color:var(--tx);
-  font:inherit;font-size:13px;color-scheme:dark}
-.sab-datum input[type="date"]:focus{outline:none;border-color:var(--butter-dim)}
-.sab-rot{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:8px}
-.sab-rot small{flex:0 0 100%;font-size:12.5px;line-height:1.4;color:var(--tx-2)}
-.sab-rot-w{flex:1;display:flex;gap:8px}
-.sab-rot-w button{flex:1;padding:9px 6px;border-radius:12px;border:1px solid var(--line-2);
-  background:rgba(var(--s-auf),.04);color:var(--tx-2);font:inherit;font-size:13px;font-weight:600;
-  cursor:pointer;transition:transform .16s var(--ease-out),border-color .2s,background .2s,color .2s}
-.sab-rot-w button:active{transform:scale(.95)}
-.sab-rot-w button.on{border-color:var(--butter-dim);background:rgba(var(--marke-rgb),.12);color:var(--butter)}
-.sab-rot-w button small{display:block;margin-top:1px;font-size:10px;font-weight:600;opacity:.7}
 /* Verlauf der Dienstplan-Fassungen */
 .shist{margin-top:12px;padding:15px 15px 4px}
 .shist h3{margin:0 0 2px;font-size:14.5px;font-weight:600}
@@ -1818,14 +1655,6 @@ body.nobar .topbar{display:none}
 .btn-out{background:rgba(var(--tx-rgb),.05);border:1px solid rgba(var(--tx-rgb),.18);color:var(--tx-1)}
 .btn-out:hover{background:rgba(var(--tx-rgb),.09);border-color:var(--butter-dim);color:var(--butter)}
 
-/* Zeilen auf der Passkey-Frage */
-.pkrow{display:flex;align-items:flex-start;gap:13px}
-.pkrow + .pkrow{margin-top:16px;padding-top:16px;border-top:1px solid var(--line-2)}
-.pkrow .oi{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;
-  background:rgba(var(--marke-rgb),.14);color:var(--butter)}
-.pkrow .oi svg{width:18px;height:18px}
-.pkrow b{display:block;font-size:14px;margin-bottom:3px}
-.pkrow small{color:var(--tx-3);font-size:12px;line-height:1.55;display:block}
 
 
 /* ─── Zeitraum eintragen ────────────────────────────────────────────────
@@ -2045,19 +1874,6 @@ body.sigmodus .sig-moji{display:block;animation:exSpaeht .55s .42s var(--feder) 
 /* Der Kalender nimmt die Farbe der Leistung an. */
 body.zrmodus #v-cal .card{border-color:var(--zrf,var(--line));
   box-shadow:0 0 0 1px var(--zrf-schwach,transparent),0 22px 60px -34px var(--zrf-schwach,transparent),var(--shadow)}
-/* Der Umfang ist ein Umschalter mit einem Schieber in der Farbe der
-   Leistung. Vorher drei einzelne Kacheln, und „Nur Nachmittag" brach am
-   Handy auf zwei Zeilen um. */
-#sh-scope{position:relative;gap:0;padding:3px;border-radius:14px;
-  border:1px solid var(--line-2);background:rgba(var(--s-tief),.3)}
-#sh-scope::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;
-  width:calc((100% - 6px) / 3);border-radius:11px;
-  background:var(--zrf-zart,rgba(var(--marke-rgb),.14));
-  box-shadow:inset 0 0 0 1px var(--zrf-schwach,rgba(var(--marke-rgb),.4));
-  transform:translateX(calc(100% * var(--i, 0)));transition:transform .45s var(--ease-out)}
-#sh-scope button{position:relative;z-index:1;padding:10px 4px;border:0;border-radius:11px;
-  background:transparent;font-size:12px;white-space:nowrap;transition:color .24s var(--ease)}
-#sh-scope button.on{background:transparent;color:var(--zrf-tx,var(--butter))}
 body.zrmodus #zr-ok{background:linear-gradient(120deg,var(--zrf-hell),var(--zrf));
   border-color:var(--zrf);color:var(--f-3);
   box-shadow:0 12px 34px -12px var(--zrf-schwach)}
@@ -2325,43 +2141,6 @@ body.locked #tabbar{
   50%{transform:scale(1.07)}
   100%{transform:none;box-shadow:0 0 0 15px rgba(var(--marke-rgb),0)}
 }
-/* Dieses Blatt rollt nicht. Es ist so hoch wie sein Inhalt und wird nur
-   noch am Griff nach unten geschoben — vorher stritten Rollen und Ziehen
-   um denselben Wisch, das ruckelte. Damit der Inhalt sicher hineinpasst,
-   sind die Abstände hier enger als sonst und der Monat wird bei kurzen
-   Bildschirmen flacher. */
-#qcard{overflow:hidden;max-height:94vh;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
-#qsheet .sheet-actions{margin-top:18px}
-#qsheet .qcal{margin-top:2px;padding:12px}
-#qsheet h3{margin-bottom:10px}
-#qsheet .qrow{margin-top:12px !important}
-#qsheet .qsum{margin-top:11px;font-size:12px}
-/* Kurze Bildschirme: der Monat wird flacher, die Zellen bleiben tippbar. */
-@media(max-height:760px){
-  #qsheet .qcal{padding:10px}
-  #qsheet .qcal-head{margin-bottom:8px}
-  #qsheet .qcal-head b{font-size:18px}
-  #qsheet .qcal-head .rnd{width:29px;height:29px}
-  #qsheet .qc{aspect-ratio:auto;height:34px}
-  #qsheet .qsum{margin-top:9px}
-  #qsheet .sheet-actions{margin-top:14px}
-  #qsheet .qf small{margin-bottom:4px}
-}
-@media(max-height:670px){
-  #qsheet .qc{height:30px;font-size:12.5px}
-  #qsheet h3{font-size:21px;margin-bottom:7px}
-}
-/* Das Blatt fährt herein, die Teile darin folgen leicht versetzt nach.
-   Der Griff bleibt ausgenommen, er soll sofort greifbar sein. */
-#qsheet.on .sheet-card > *:not(.sheet-grab){animation:qIn .5s var(--ease-out) both}
-#qsheet.on .sheet-card > *:nth-child(2){animation-delay:.10s}
-#qsheet.on .sheet-card > *:nth-child(3){animation-delay:.15s}
-#qsheet.on .sheet-card > *:nth-child(4){animation-delay:.20s}
-#qsheet.on .sheet-card > *:nth-child(5){animation-delay:.26s}
-#qsheet.on .sheet-card > *:nth-child(6){animation-delay:.32s}
-#qsheet.on .sheet-card > *:nth-child(7){animation-delay:.38s}
-#qsheet.on .sheet-card > *:nth-child(8){animation-delay:.44s}
-#qsheet.on .sheet-card > *:nth-child(9){animation-delay:.50s}
 @keyframes qIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .qrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .qf{flex:1;min-width:132px}
@@ -2475,7 +2254,7 @@ body.locked #tabbar{
   letter-spacing:.06em; color:var(--tee) }
 @media(max-width:379px){ .teek b{ font-size:8px } }
 /* Auf der Getraenkekarte ist Platz, und was noch fehlt, wartet blass. */
-#gk-liste .teekunde{ gap:8px; margin:16px 0 18px }
+#gk-liste .teekunde{ gap:8px; margin:2px 0 4px }
 #gk-liste .teek{ padding:12px 2px 9px; border-radius:17px; border-color:transparent }
 #gk-liste .teekb{ max-width:36px; margin-bottom:7px }
 #gk-liste .teek b{ font-size:10px }
@@ -2671,189 +2450,328 @@ button.tm-kopf:active{ scale:.975 }
   .tm-mehr, .tm-ring path + path, .tm-balken i, .fk-pfeil{ transition:none }
 }
 
+/* ═══ POP-UPS ════════════════════════════════════════════════════════
+   Neu am 26.12.2026. Vorher hatte jedes Fenster sein eigenes Gesicht:
+   Blaetter klebten am unteren Rand, Rueckfragen waren schmale Leisten
+   mit 11 px kleinem Text, die neue Version stand mitten im Bild, und
+   dahinter verschwamm die App. Vier davon verschwanden beim Schliessen
+   schlagartig.
+
+   Jetzt gibt es eine Form fuer alles, was sich ueber die App legt:
+   - eine schwebende Karte mit Abstand zum Rand, dahinter wird es nur
+     dunkler, nie unscharf
+   - Blaetter (.sheet) haben Griff, Kopf mit rundem Kreuz, einen Teil,
+     der rollt, und einen Fuss, der immer zu sehen ist
+   - Rueckfragen (.pkbar) sind dieselbe Karte, und MOJI schaut ueber
+     ihre Kante
+   Auf und zu laufen ueber popAuf() und popZu(). */
+.sheet,.pkbar{position:fixed;inset:0;display:none;
+  --pop-u:max(10px, calc(env(safe-area-inset-bottom, 0px) - 6px));
+  --pop-o:max(var(--oben), 14px);
+  --pop-flaeche:rgb(var(--s-hoch));
+  --pop-feld:rgba(var(--tx-rgb),.055)}
+.sheet{z-index:50}
+.pkbar{z-index:80}
+.sheet.on,.pkbar.on{display:block}
+.sheet.zu,.pkbar.zu{pointer-events:none}
+.sheet-bd,.pkbar-hg{position:absolute;inset:0;background:rgba(var(--s-schatten),.44);touch-action:none;
+  animation:popGrund .32s var(--ease-blend)}
+@keyframes popGrund{from{opacity:0}}
+.sheet-card,.pkbar-in{position:absolute;left:50%;bottom:var(--pop-u);translate:-50% 0;
+  width:min(460px, calc(100% - 16px));animation:popRein .48s var(--ease-blatt)}
+.sheet-card,.pkbar-k{border-radius:34px;background:var(--pop-flaeche);
+  box-shadow:0 34px 80px -34px rgba(var(--s-schatten),.75),inset 0 0 0 1px rgba(255,255,255,.05)}
+@keyframes popRein{from{transform:translateY(calc(100% + 70px))}}
+/* Schliessen ist kuerzer und nimmt Schwung auf, statt wegzuspringen. */
+.sheet.zu .sheet-card,.pkbar.zu .pkbar-in{animation:popRaus .3s cubic-bezier(.4,0,.75,.55) both}
+.sheet.zu .sheet-bd,.pkbar.zu .pkbar-hg{animation:popGrundRaus .3s var(--ease-blend) both}
+@keyframes popRaus{to{transform:translateY(calc(100% + 70px))}}
+@keyframes popGrundRaus{to{opacity:0}}
+
+/* ─── Das Blatt ─── */
+.sheet-card{display:flex;flex-direction:column;overflow:hidden;
+  max-height:calc(100% - var(--pop-u) - var(--pop-o))}
+/* Der Griff ist auch die Zugflaeche. Der Kopf darunter zieht ebenso mit,
+   siehe wireSheetDrag(). */
+.sheet-grab{flex:none;display:block;width:100%;padding:9px 0 11px;
+  cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.sheet-grab:active{cursor:grabbing}
+.grip{width:36px;height:5px;border-radius:5px;background:rgba(var(--tx-rgb),.16);margin:0 auto;
+  transition:background .2s,width .2s}
+.sheet-card.zieht .grip{background:var(--butter);width:52px}
+.sheet-card.zieht{animation:none;transition:none}
+.sheet-card.zurueck{transition:transform .34s var(--ease-out)}
+.sheet-card.weg{transition:transform .26s ease-out}
+.shead{flex:none;position:relative;z-index:1;display:flex;align-items:center;gap:14px;padding:2px 16px 14px 22px}
+.shead-t{flex:1;min-width:0}
+.sheet h3{margin:0;font-family:var(--font-dis);font-weight:400;font-size:26px;line-height:1.12;letter-spacing:-.02em;color:var(--tx)}
+.sheet .sd{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--tx-3)}
+.pop-zu{flex:none;position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(var(--tx-rgb),.07);color:var(--tx-2);transition:scale .2s var(--ease)}
+.pop-zu::after{content:"";position:absolute;inset:-7px}
+.pop-zu svg{width:15px;height:15px}
+.pop-zu:active{scale:.88}
+.shead .pop-zu{align-self:flex-start}
+.sroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:2px 16px 20px;scrollbar-width:none}
+.sroll::-webkit-scrollbar{display:none}
+/* Der Fuss rollt nicht mit, und was unter ihm liegt, laeuft weich aus. */
+.sfuss{flex:none;position:relative;display:flex;gap:10px;padding:4px 16px 16px}
+.sfuss::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:20px;pointer-events:none;
+  background:linear-gradient(to top,var(--pop-flaeche),transparent)}
+.sfuss[hidden],.sfuss [hidden]{display:none}
+.sfuss .btn{flex:1;height:54px;min-width:0;padding:0 16px;border-radius:18px;font-size:15px;font-weight:650;
+  transition:scale .2s var(--ease),opacity .24s var(--ease)}
+.sfuss .btn:hover{transform:none}
+.sfuss .btn:active{scale:.97}
+.sfuss .btn-g{border:0;background:rgba(var(--tx-rgb),.07);color:var(--tx)}
+.sfuss .btn-g:disabled{opacity:.4}
+
+/* ─── Die Rueckfrage ─── */
+.pkbar-moji{position:relative;display:block;width:112px;margin:0 auto -13px;animation:popGuck .56s .16s var(--feder) both}
+.pkbar-moji .mj{--mj:112px}
+@keyframes popGuck{from{transform:translateY(86%)}}
+.pkbar-k{position:relative;overflow:hidden;padding:28px 16px 16px;text-align:center}
+.pkbar-k > .pop-zu{position:absolute;top:14px;right:14px;z-index:1}
+.pkbar-b{display:block;max-width:300px;margin:0 auto;font-family:var(--font-dis);font-weight:400;font-size:25px;line-height:1.16;
+  letter-spacing:-.02em;color:var(--tx);text-wrap:balance;overflow-wrap:anywhere}
+.pkbar-s{display:block;max-width:300px;margin:9px auto 0;font-size:14px;line-height:1.5;color:var(--tx-2);text-wrap:balance}
+.pkbar-s:empty{display:none}
+.pkbar-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.pkbar-no,.pkbar-ja{height:54px;min-width:0;padding:0 8px;border-radius:18px;font-size:15px;font-weight:600;white-space:nowrap;
+  transition:scale .2s var(--ease),opacity .24s var(--ease)}
+.pkbar-no{background:rgba(var(--tx-rgb),.07);color:var(--tx)}
+.pkbar-ja{background:linear-gradient(120deg,var(--butter-2),var(--butter));color:var(--on-primary)}
+/* Rot heisst: danach ist etwas weg. */
+.pkbar-ja.rot,.pkbar.aktiv .pkbar-ja{background:var(--dl-rot);color:#fff}
+.pkbar-no:active,.pkbar-ja:active{scale:.96}
+.pkbar-btns button:disabled{opacity:.55;cursor:progress}
+/* Um welche Art es geht: ein rundes Zeichen an MOJIs Seite. */
+.pkbar-i{position:absolute;right:-8px;bottom:20px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:var(--pop-flaeche);box-shadow:0 8px 20px -10px rgba(var(--s-schatten),.8);animation:popZeichen .42s .46s var(--feder) both}
+.pkbar-i svg{width:20px;height:20px}
+@keyframes popZeichen{from{opacity:0;transform:scale(.3)}}
+/* Ein Tag aus einer Serie: solange gefragt wird, macht das Tagesblatt
+   Platz und kommt danach wieder. Abgedunkelt ist dann schon. */
+#serbar .pkbar-hg{background:none}
+#sheet .sheet-card{transition:translate .38s var(--ease-blatt)}
+#serbar.on:not(.zu) ~ #sheet .sheet-card{translate:-50% calc(100% + 70px)}
+/* Am Tablet steht die Karte in der Mitte. */
+@media(min-width:700px) and (min-height:640px){
+  .sheet-card,.pkbar-in{top:50%;bottom:auto;translate:-50% -50%;animation-name:popMitte}
+  .sheet-card{max-height:min(740px, calc(100% - 80px))}
+  .sheet.zu .sheet-card,.pkbar.zu .pkbar-in{animation-name:popMitteRaus}
+  .sheet-card.weg{opacity:0;transition:transform .26s ease-out,opacity .22s}
+  #serbar.on:not(.zu) ~ #sheet .sheet-card{translate:-50% -50%;opacity:0}
+}
+@keyframes popMitte{from{opacity:0;transform:translateY(48px) scale(.96)}}
+@keyframes popMitteRaus{to{opacity:0;transform:translateY(30px) scale(.97)}}
+
+/* ─── Dienstzeiten: ab wann? ─── Zwei gleich schwere Antworten, darum
+   zwei Kacheln und kein Knopf, der die eine empfiehlt. */
+.sab [hidden]{display:none!important}
+.pkwahl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.pkwahl button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:16px 8px 15px;
+  border-radius:22px;background:var(--pop-feld);transition:scale .2s var(--ease)}
+.pkwahl button:active{scale:.96}
+.pkwahl svg{width:42px;height:42px;padding:11px;margin-bottom:8px;border-radius:15px;
+  background:rgba(var(--marke-rgb),.12);color:var(--butter)}
+.pkwahl b{font-size:15px;font-weight:650;color:var(--tx)}
+.pkwahl small{font-size:12px;line-height:1.35;color:var(--tx-3)}
+.sab-datum{display:block;margin-top:18px}
+.sab-datum input[type="date"]{display:flex;align-items:center;justify-content:center;width:100%;height:58px;padding:0 16px;border:0;border-radius:18px;
+  background:var(--pop-feld);color:var(--tx);font:inherit;font-size:18px;font-weight:600;text-align:center;
+  -webkit-appearance:none;appearance:none;color-scheme:dark}
+.sab-datum input::-webkit-date-and-time-value{margin:0;text-align:center}
+.sab-datum input[type="date"]:focus{outline:none;box-shadow:0 0 0 2px var(--butter)}
+:root[data-theme="light"] .sab-datum input{color-scheme:light}
+@media(prefers-color-scheme:light){ :root:not([data-theme="dark"]) .sab-datum input{color-scheme:light} }
+.sab-rot{display:block;margin-top:18px}
+.sab-rot > small{display:block;font-size:13px;line-height:1.45;color:var(--tx-2);text-wrap:balance}
+.sab-rot-w{display:flex;gap:8px;margin-top:10px}
+.sab-rot-w button{flex:1;min-width:0;padding:11px 4px;border-radius:16px;background:var(--pop-feld);color:var(--tx-2);
+  font-size:14px;font-weight:650;transition:scale .2s var(--ease),background-color .24s var(--ease),color .24s var(--ease)}
+.sab-rot-w button:active{scale:.95}
+.sab-rot-w button.on{background:rgba(var(--marke-rgb),.14);color:var(--butter);box-shadow:inset 0 0 0 2px var(--butter)}
+.sab-rot-w button small{display:block;margin-top:2px;font-size:11px;font-weight:500;opacity:.75}
+
+/* ─── Es gibt eine neue Version ─── Ein Tipp irgendwo laedt neu. Danach
+   laeuft der Knopf voll, erst dann wird geladen: sonst wirkt der Sprung
+   wie ein Fehler. */
+.neuv{z-index:90;cursor:pointer}
+.neuv-ja{position:relative;display:block;width:100%;margin-top:22px;overflow:hidden}
+.neuv-ja i{position:absolute;inset:0;background:rgba(255,255,255,.28);transform:scaleX(0);transform-origin:0 50%}
+.neuv-ja span{position:relative}
+.neuv.laedt .neuv-ja i{animation:neuvBalken .92s var(--ease-out) forwards}
+@keyframes neuvBalken{to{transform:none}}
+@keyframes neuvDreh{to{transform:rotate(360deg)}}
+
 /* ─── Tagesblatt ──────────────────────────────────────────────────────
-   Neu am 27.09.2026, in der Sprache von „Mehrere Tage eintragen":
-   oben ein Kalenderblatt mit Wochentag und Tag, das die Farbe der
-   gewählten Art annimmt; darunter die vier Arten als Kacheln zwei und
-   zwei. Die gewählte leuchtet mit Haken, die anderen treten zurück,
-   bleiben aber antippbar — umentscheiden ist ein Tipp. Umfang als
-   Umschalter wie beim Zeitraum, der Knopf sagt, was er einträgt.
+   Oben ein Kalenderblatt, das die Farbe der gewaehlten Art annimmt. Dann
+   vier Kacheln. Ist eine gewaehlt, ruecken sie zu einer Reihe zusammen
+   und machen Platz fuer das, was diese Art braucht — vorher schob der
+   Rest den Knopf zum Eintragen aus dem Bild. Umentscheiden ist weiter
+   ein Tipp.
    Die Farbe der Art liegt als --zrf… am Blatt selbst, damit Umschalter
    und Knopf dieselben Regeln nutzen wie der Zeitraum. */
 #sheet{--zrf:var(--butter);--zrf-hell:var(--butter-2);--zrf-zart:rgba(var(--marke-rgb),.12);
   --zrf-schwach:rgba(var(--marke-rgb),.32);--zrf-tx:var(--butter)}
-#sheet .sheet-card{padding:12px 20px calc(22px + env(safe-area-inset-bottom))}
-#sheet .sheet-actions{margin-top:18px}
-#sheet .shkonto{margin-top:12px}
-#sheet .sheet-actions .btn{min-width:0;white-space:nowrap}
-#sheet #sh-scopewrap .shlab{margin-top:16px}
-/* Beim Öffnen steigen Kopf, Kacheln und Knöpfe nacheinander herauf. */
-#sheet.frisch .shkopf,#sheet.frisch .sheet-actions,#sheet.frisch .fnote{animation:qIn .5s var(--ease-out) both}
+/* Beim Öffnen steigen Kopf und Kacheln nacheinander herauf. */
+#sheet.frisch .shkopf,#sheet.frisch .sfuss,#sheet.frisch .fnote{animation:qIn .5s var(--ease-out) both}
 #sheet.frisch .shkopf{animation-delay:.06s}
 #sheet.frisch .fnote{animation-delay:.1s}
-#sheet.frisch .sheet-actions{animation-delay:.3s}
+#sheet.frisch .sfuss{animation-delay:.26s}
 #sheet.frisch .sho{animation:shoIn .55s var(--ease-out) both}
 #sheet.frisch .sho:nth-child(1){animation-delay:.1s}
-#sheet.frisch .sho:nth-child(2){animation-delay:.15s}
-#sheet.frisch .sho:nth-child(3){animation-delay:.2s}
-#sheet.frisch .sho:nth-child(4){animation-delay:.25s}
+#sheet.frisch .sho:nth-child(2){animation-delay:.14s}
+#sheet.frisch .sho:nth-child(3){animation-delay:.18s}
+#sheet.frisch .sho:nth-child(4){animation-delay:.22s}
 @keyframes shoIn{from{opacity:0;transform:translateY(12px) scale(.95)}to{opacity:1;transform:none}}
-/* Schließen ist die kürzere Umkehrung: die Karte geht nach unten weg. */
-#sheet.zu .sheet-card{animation:shRaus .26s var(--ease) both}
-#sheet.zu .sheet-bd{animation:shGrundRaus .26s var(--ease) both}
-@keyframes shRaus{to{transform:translateY(100%)}}
-@keyframes shGrundRaus{to{opacity:0}}
-
-.shkopf{display:flex;align-items:center;gap:14px;margin:0 0 16px}
-.shblatt{flex:none;width:54px;height:60px;border-radius:17px;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:2px;
-  background-color:var(--zrf-zart);border:1px solid var(--zrf-schwach);color:var(--zrf-tx);
-  transition:background-color .4s var(--ease),border-color .4s var(--ease),color .4s var(--ease),box-shadow .4s var(--ease)}
-.shblatt u{text-decoration:none;font-size:9.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+#sheet .shkopf{padding-left:18px}
+#sheet .shkopf .shead-t{align-self:center}
+#sheet .shkopf .sd{display:flex;align-items:center;gap:6px;font-size:12.5px;font-variant-numeric:tabular-nums}
+#sheet .shkopf .sd svg{width:13px;height:13px;flex:none}
+#sheet h3 i{font-style:normal;color:var(--tx-3)}
+.shblatt{flex:none;width:54px;height:58px;border-radius:18px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;background-color:var(--zrf-zart);color:var(--zrf-tx);
+  transition:background-color .4s var(--ease),color .4s var(--ease)}
+.shblatt u{text-decoration:none;font-size:11px;font-weight:700;opacity:.85}
 .shblatt b{font-family:var(--font-dis);font-weight:400;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
-#sheet.hat .shblatt{background-color:var(--zrf);border-color:var(--zrf);color:var(--f-3);
-  box-shadow:0 12px 26px -12px var(--zrf-schwach)}
+#sheet.hat .shblatt{background-color:var(--zrf);color:var(--f-3)}
 /* Wechselt die Art, federt das Blatt kurz nach. */
 .shblatt.neu{animation:shBlatt .55s var(--ease-out)}
 @keyframes shBlatt{0%{transform:scale(.88) rotate(-5deg)}60%{transform:scale(1.06) rotate(1deg)}100%{transform:none}}
-.shkopf-t{min-width:0}
-#sheet h3{font-size:21px;line-height:1.15;margin:0 0 4px}
-#sheet .sd{display:flex;align-items:center;gap:6px;margin:0;font-size:12px}
-#sheet .sd svg{width:13px;height:13px;flex:none}
 
 /* Die vier Arten, zwei und zwei. */
-#sh-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.sho{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0;
-  padding:12px 12px 11px;border-radius:17px;border:1px solid var(--line-2);
-  background-color:rgba(var(--s-tief),.22);text-align:left;
-  transition:border-color .3s var(--ease),background-color .3s var(--ease),opacity .3s var(--ease),
-             box-shadow .3s var(--ease),scale .2s var(--ease)}
+#sh-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sho{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;
+  padding:14px 13px 13px;border-radius:22px;background-color:var(--pop-feld);text-align:left;
+  transition:background-color .3s var(--ease),opacity .3s var(--ease),scale .2s var(--ease)}
 .sho:active{scale:.96}
-.sho-i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
-  color:var(--so);background:var(--so-zart);transition:background .3s var(--ease),color .3s var(--ease)}
-.sho-i svg{width:19px;height:19px}
+.sho-i{position:relative;width:42px;height:42px;border-radius:15px;display:grid;place-items:center;
+  color:var(--so);background:var(--so-zart);transition:background-color .3s var(--ease),color .3s var(--ease)}
+.sho-i svg{width:20px;height:20px}
 .sho-t{display:block;min-width:0;width:100%}
-.sho b{display:block;font-size:14px;font-weight:650;letter-spacing:-.01em;color:var(--tx);
+.sho b{display:block;font-size:15px;font-weight:650;letter-spacing:-.01em;color:var(--tx);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sho small{display:block;margin-top:2px;font-size:11px;line-height:1.35;color:var(--tx-3)}
-.sho[data-t=urlaub]{--so:var(--c-urlaub);--so-zart:rgba(var(--c-urlaub-rgb-f),.16);--so-rand:rgba(var(--c-urlaub-rgb),.75)}
-.sho[data-t=krank] {--so:var(--c-krank); --so-zart:rgba(var(--c-krank-rgb-f),.16); --so-rand:rgba(var(--c-krank-rgb),.75)}
-.sho[data-t=zeit]  {--so:var(--c-zeit);  --so-zart:rgba(var(--c-zeit-rgb-f),.16);  --so-rand:rgba(var(--c-zeit-rgb),.75)}
-.sho[data-t=eigen] {--so:var(--c-eigen); --so-zart:rgba(var(--c-eigen-rgb-f),.16); --so-rand:rgba(var(--c-eigen-rgb),.75)}
-.sho.on{border-color:var(--so-rand);background-color:var(--so-zart);box-shadow:0 0 0 3px var(--so-zart)}
-.sho.on .sho-i{background:var(--so);color:var(--f-3);animation:shoPop .5s var(--ease-out)}
-@keyframes shoPop{0%{transform:scale(.8)}55%{transform:scale(1.14)}100%{transform:none}}
-#sh-opts.gewaehlt .sho:not(.on){opacity:.48}
-@media (hover:hover) and (pointer:fine){
-  .sho:hover{border-color:var(--so-rand)}
-  #sh-opts.gewaehlt .sho:not(.on):hover{opacity:.8}
+.sho b i{font-style:normal}
+.sho small{display:block;margin-top:2px;font-size:12px;line-height:1.35;color:var(--tx-3)}
+.sho[data-t=urlaub]{--so:var(--c-urlaub);--so-zart:rgba(var(--c-urlaub-rgb-f),.2)}
+.sho[data-t=krank] {--so:var(--c-krank); --so-zart:rgba(var(--c-krank-rgb-f),.2)}
+.sho[data-t=zeit]  {--so:var(--c-zeit);  --so-zart:rgba(var(--c-zeit-rgb-f),.2)}
+.sho[data-t=eigen] {--so:var(--c-eigen); --so-zart:rgba(var(--c-eigen-rgb-f),.2)}
+/* Gewaehlt: eine Reihe, nur Zeichen und Name. */
+#sh-opts.gewaehlt{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#sh-opts.gewaehlt .sho{align-items:center;gap:6px;padding:10px 2px 9px;border-radius:20px;text-align:center}
+#sh-opts.gewaehlt .sho small,#sh-opts.gewaehlt .sho b i{display:none}
+#sh-opts.gewaehlt .sho b{font-size:11px;font-weight:600;letter-spacing:-.02em}
+#sh-opts.gewaehlt .sho:not(.on){opacity:.6}
+/* Schmale Handys: die Dienstzeit bleibt ohne Uhr in einer Zeile, und die
+   Namen der Arten haben Platz. */
+@media(max-width:389px){ #sheet .shkopf{gap:12px} #sheet .shkopf .sd svg{display:none} }
+@media(max-width:359px){
+  .sho b i{display:none}
+  #sh-opts.gewaehlt{gap:4px}
+  #sh-opts.gewaehlt .sho{padding:10px 0 9px}
+  #sh-opts.gewaehlt .sho b{font-size:9.5px;letter-spacing:-.03em}
 }
-/* Der Haken in der Ecke der gewählten Art. */
-.sho-haken{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;
-  display:grid;place-items:center;background:var(--so);color:var(--f-3);
+.sho.on{background-color:var(--so-zart)}
+.sho.on .sho-i{background-color:var(--so);color:var(--f-3);animation:shoPop .5s var(--ease-out)}
+@keyframes shoPop{0%{transform:scale(.8)}55%{transform:scale(1.12)}100%{transform:none}}
+#sh-opts .sho.zu,#sh-opts.gewaehlt .sho.zu{opacity:.34;cursor:not-allowed}
+.sho.zu:active{scale:1}
+/* Der Haken sitzt am Zeichen der gewaehlten Art. */
+.sho-haken{position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;
+  display:grid;place-items:center;background:var(--tx);color:var(--pop-flaeche);
   scale:0;transition:scale .42s var(--ease-out)}
-.sho-haken svg{width:11px;height:11px}
+.sho-haken svg{width:10px;height:10px}
 .sho.on .sho-haken{scale:1}
 /* Der Knopf trägt die Farbe der Art, sobald eine gewählt ist. */
-#sheet.hat #sh-save{background:linear-gradient(120deg,var(--zrf-hell),var(--zrf));
-  border-color:var(--zrf);color:var(--f-3);box-shadow:0 12px 34px -12px var(--zrf-schwach)}
-@media (prefers-reduced-motion:reduce){
-  #sheet.frisch .shkopf,#sheet.frisch .sheet-actions,#sheet.frisch .fnote,#sheet.frisch .sho,
-  .shblatt.neu,.sho.on .sho-i,#sheet.zu .sheet-card,#sheet.zu .sheet-bd{animation:none}
-}
-/* Kontingent-Zeile im Tagesblatt: was steht noch zur Verfügung, und was
-   bleibt nach diesem Eintrag übrig. */
-.shkonto{margin:2px 0 0;padding:10px 12px;border-radius:13px;
-  border:1px solid var(--line-2);background:rgba(var(--s-tief),.35);
-  font-size:11.5px;line-height:1.5;color:var(--tx-2)}
-.shkonto b{font-weight:600;color:var(--tx)}
-.shkonto i{font-style:normal;color:var(--tx-3)}
-.shkonto.urlaub{border-color:rgba(var(--c-urlaub-rgb),.3);background:rgba(var(--c-urlaub-rgb-f),.07)}
-.shkonto.urlaub b{color:var(--c-urlaub)}
-.shkonto.zeit{border-color:rgba(191,208,242,.3);background:rgba(191,208,242,.07)}
-.shkonto.zeit b{color:var(--c-arbeit)}
+#sheet.hat #sh-save{background:linear-gradient(120deg,var(--zrf-hell),var(--zrf));color:var(--f-3);box-shadow:none}
+#sheet .sfuss{margin-top:-4px}
+#sheet #sh-del{flex:0 0 auto}
 
-/* Zeitausgleich: erst Einlösen oder Sammeln, dann die Menge, dann die
-   beiden Tagesknöpfe. Alles mit etwas Luft, damit es nicht gedrängt wirkt. */
-.shlab{display:block;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--tx-3);margin:18px 0 10px}
-.zadir{display:flex;gap:9px}
-.zadir button{flex:1;padding:13px 6px;border-radius:14px;border:1px solid var(--line-2);
-  font-size:13px;font-weight:500;color:var(--tx-3);transition:.2s var(--ease)}
-.zadir button:hover:not(.on){border-color:var(--line);color:var(--tx-2)}
-.zadir button.on{font-weight:600}
-.zadir button[data-dir=minus].on{border-color:rgba(255,112,96,.5);
-  background:rgba(var(--za-minus-rgb-f),.13);color:var(--za-minus)}
-.zadir button[data-dir=plus].on{border-color:rgba(95,224,160,.5);
-  background:rgba(var(--za-plus-rgb-f),.13);color:var(--za-plus)}
-.zastepper{display:flex;align-items:center;gap:11px}
-.zabtn{flex:none;width:54px;height:62px;border-radius:16px;display:grid;place-items:center;
-  border:1px solid var(--line-2);color:var(--tx-2);background:rgba(var(--s-tief),.45);
-  transition:.18s var(--ease)}
-.zabtn:hover{border-color:var(--butter-dim);color:var(--butter)}
-.zabtn:active{transform:scale(.93)}
+/* Ein Umschalter fuer beides: Umfang und Einloesen/Sammeln. Der Schieber
+   nimmt die Farbe der Art an; --n sind die Felder, --i ist das gewaehlte. */
+.pseg{position:relative;display:flex;margin-top:14px;padding:4px;border-radius:19px;background:var(--pop-feld)}
+.pseg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--n,3));border-radius:15px;
+  background:linear-gradient(var(--zrf-zart),var(--zrf-zart)),var(--pop-flaeche);box-shadow:0 3px 10px -5px rgba(var(--s-schatten),.5);
+  transform:translateX(calc(100% * var(--i,0)));transition:transform .45s var(--ease-out)}
+.pseg button{position:relative;z-index:1;flex:1;min-width:0;height:42px;border-radius:15px;
+  font-size:13.5px;font-weight:600;white-space:nowrap;color:var(--tx-2);transition:color .24s var(--ease),scale .2s var(--ease)}
+.pseg button:active{scale:.96}
+.pseg button.on{color:var(--zrf-tx)}
+.pseg button:disabled{opacity:.35;cursor:not-allowed}
+/* Rot heisst einloesen, gruen heisst sammeln. */
+.zadir{--n:2}
+.zadir.minus{--zrf-zart:rgba(var(--za-minus-rgb-f),.2);--zrf-tx:var(--za-minus)}
+.zadir.plus{--zrf-zart:rgba(var(--za-plus-rgb-f),.2);--zrf-tx:var(--za-plus)}
+.zastepper{display:flex;align-items:center;gap:10px;margin:16px 0 12px}
+.zabtn{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  background:var(--pop-feld);color:var(--tx);transition:scale .2s var(--ease),opacity .24s var(--ease)}
+.zabtn:active{scale:.9}
+.zabtn:disabled{opacity:.35;cursor:not-allowed}
 .zabtn svg{width:20px;height:20px}
-.zawert{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:6px;
-  height:62px;border-radius:16px;background:rgba(var(--s-tief),.35);border:1px solid var(--line-2);
+.zawert{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:5px;
   -webkit-user-select:none;user-select:none}
-.zawert b{font-family:var(--font-dis);font-weight:400;font-size:29px;line-height:62px;
+.zawert b{font-family:var(--font-dis);font-weight:400;font-size:44px;line-height:1.1;letter-spacing:-.03em;
   font-variant-numeric:tabular-nums;color:var(--tx);transition:color .2s}
-.zawert u{text-decoration:none;font-size:12px;color:var(--tx-3)}
+.zawert u{text-decoration:none;font-size:15px;color:var(--tx-3)}
 .zawert.plus  b{color:var(--za-plus)}
 .zawert.minus b{color:var(--za-minus)}
-.zatag{display:flex;gap:9px;margin-top:11px}
-.zatag button{flex:1;padding:12px 8px;border-radius:14px;text-align:center;
-  border:1px solid var(--line-2);color:var(--tx-2);transition:.18s var(--ease)}
-.zatag button b{display:block;font-size:13px;font-weight:600}
-.zatag button small{display:block;margin-top:3px;font-size:11px;color:var(--tx-3)}
-.zatag button:hover:not(:disabled){border-color:var(--line);color:var(--tx)}
-.zatag button.on{border-color:var(--c-arbeit);background:rgba(var(--c-arbeit-rgb-f),.11);color:var(--c-arbeit)}
-.zatag button:disabled{opacity:.3;cursor:not-allowed}
-#sh-zawrap{padding-bottom:4px}
+.zatag{display:flex;gap:8px}
+.zatag button{flex:1;display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:0;height:42px;line-height:42px;
+  border-radius:15px;background:var(--pop-feld);white-space:nowrap;transition:scale .2s var(--ease),background-color .24s var(--ease)}
+.zatag button b{font-size:13px;font-weight:600;color:var(--tx)}
+.zatag button small{font-size:12px;color:var(--tx-3);font-variant-numeric:tabular-nums}
+.zatag button:active{scale:.96}
+.zatag button.on{background:rgba(var(--c-zeit-rgb-f),.24);box-shadow:inset 0 0 0 2px var(--c-zeit)}
+.zatag button:disabled{opacity:.35;cursor:not-allowed}
+.sheet-card textarea{display:block;width:100%;min-height:64px;margin-top:14px;padding:14px 16px;border:0;border-radius:19px;
+  background:var(--pop-feld);color:var(--tx);font-size:16px;line-height:1.4;outline:none;resize:none}
+.sheet-card textarea:focus{box-shadow:0 0 0 2px var(--zrf)}
+.shaw{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;
+  padding:12px 14px 12px 16px;border-radius:19px;background:var(--pop-feld);font-size:13px;line-height:1.35;color:var(--tx-2)}
+.shaw.aus{color:var(--tx-3)}
+.shhinweis{margin:9px 4px 0;font-size:12px;line-height:1.45;color:var(--tx-3)}
+.shlab{display:block;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--tx-3);margin:18px 0 10px}
 
+/* Was der Tag mit diesem Eintrag zaehlt, live. Darunter in einer leisen
+   Zeile, was danach auf dem Konto steht. */
+.shbil{margin-top:14px;padding:13px 16px 14px;border-radius:22px;background:var(--pop-feld);animation:shEin .34s var(--ease) both}
+.shbil-kopf{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
+.shbil-kopf span{font-size:13px;color:var(--tx-2)}
+.shbil-kopf b{font-family:var(--font-dis);font-weight:400;font-size:20px;line-height:1.1;color:var(--tx);font-variant-numeric:tabular-nums}
+.shbil-balken{display:flex;gap:3px;height:8px}
+.shbil-balken i{min-width:6px;border-radius:99px;transition:flex .4s var(--ease-out)}
+.shbil-teile{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:9px;font-size:12.5px;color:var(--tx-2)}
+.shbil-teile span::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;
+  background:var(--f);vertical-align:.05em}
+.shbil-teile b{font-weight:600;color:var(--tx);font-variant-numeric:tabular-nums}
+.shbil-leer,.shbil-zusatz{margin:0;font-size:12.5px;line-height:1.5;color:var(--tx-3)}
+.shbil-zusatz{margin-top:7px}
+.shbil-warn{margin:7px 0 0;font-size:12.5px;line-height:1.5;color:var(--warn);font-weight:600}
+.shbil-bisher{margin:7px 0 0;font-size:12.5px;line-height:1.5;color:var(--tx-3)}
+.shkonto{margin:12px 6px 0;text-align:center;font-size:12.5px;line-height:1.5;color:var(--tx-2);font-variant-numeric:tabular-nums}
+.shkonto b{font-weight:650;color:var(--tx)}
+.shkonto i{font-style:normal;color:var(--tx-3)}
+.fnote{display:flex;align-items:center;gap:11px;padding:13px 16px;margin-bottom:12px;border-radius:19px;
+  background:rgba(var(--c-feier-rgb-f),.22);font-size:13px;line-height:1.45;color:var(--tx-2)}
+.fnote b{font-weight:650;color:var(--tx)}
+.fnote svg{width:18px;height:18px;color:var(--c-feier);flex:none}
+.fnote.shfrei{align-items:flex-start;background:var(--pop-feld)}
+.fnote.shfrei svg{margin-top:1px;color:var(--tx-3)}
 @keyframes shEin{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
-.sheinein{animation:shEin .3s var(--ease) both}
+/* Einen Hauch spaeter, damit die Kacheln beim Zusammenruecken Platz haben. */
+.sheinein{animation:shEin .34s .1s var(--ease) both}
 
-/* Bottom-Sheet */
-.sheet{position:fixed;inset:0;z-index:50;display:none}
-.sheet.on{display:block}
-.sheet-bd{position:absolute;inset:0;background:rgba(var(--s-tief),.68);backdrop-filter:blur(6px);animation:fade .3s}
-.sheet-card{position:absolute;left:50%;bottom:0;translate:-50% 0;width:min(520px,100%);
-  background:linear-gradient(175deg,rgba(var(--s-hoch),.99),rgba(var(--s-tief),.99));border:1px solid var(--line);
-  border-bottom:none;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:10px 22px calc(26px + env(safe-area-inset-bottom));
-  animation:slideUp .44s var(--ease-out);max-height:88vh;overflow-y:auto;
-  overscroll-behavior:contain}
-@keyframes slideUp{from{transform:translateY(100%)}}
-/* Der Griff ist auch die Zugfläche — bewusst hoch genug für den Daumen. */
-.sheet-grab{display:block;width:100%;padding:9px 0 13px;margin:-3px 0 5px;
-  cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
-.sheet-grab:active{cursor:grabbing}
-.grip{width:42px;height:4px;border-radius:4px;background:var(--line-2);margin:0 auto;
-  transition:background .2s,width .2s}
-.sheet-grab:hover .grip{background:var(--tx-3)}
-.sheet-card.zieht .grip{background:var(--butter);width:56px}
-.sheet-card.zieht{animation:none;transition:none}
-.sheet-card.zurueck{transition:transform .34s var(--ease-out)}
-.sheet-card.weg{transition:transform .26s ease-out}
-.sheet-card h3{font-family:var(--font-dis);font-size:25px;font-weight:400;margin:0 0 2px}
-.sheet-card .sd{color:var(--tx-3);font-size:12.5px;margin:0 0 18px}
-.scope{display:flex;gap:9px;margin:0 0 6px}
-.scope button{flex:1;padding:13px 5px;border-radius:14px;border:1px solid var(--line-2);font-size:12.5px;font-weight:500;
-  color:var(--tx-3);transition:.2s}
-.scope button.on{background:rgba(var(--marke-rgb),.14);border-color:rgba(var(--marke-rgb),.45);color:var(--butter);font-weight:600}
-.sheet-card textarea{width:100%;padding:13px;border-radius:14px;border:1px solid var(--line-2);background:rgba(var(--s-tief),.6);
-  font-size:16px;outline:none;resize:vertical;min-height:70px;margin-bottom:4px}
-.sheet-card textarea:focus{border-color:rgba(var(--marke-rgb),.5)}
-.sheet-actions{display:flex;gap:10px;margin-top:6px}
-.sheet-actions .btn{flex:1}
-.fnote{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;
-  background:rgba(169,155,255,.1);border:1px solid rgba(169,155,255,.32);margin-bottom:16px;font-size:12.5px}
-.fnote svg{width:17px;height:17px;color:var(--c-feier);flex:none}
-.warnnote{display:flex;gap:11px;text-align:left;padding:13px 14px;border-radius:14px;
-  background:rgba(var(--marke-rgb),.09);border:1px solid var(--butter-dim);margin:0 0 18px;
-  font-size:12.5px;line-height:1.5;color:var(--tx-2)}
-.warnnote svg{width:17px;height:17px;color:var(--butter);flex:none;margin-top:1px}
-.warnnote b{color:var(--butter);font-weight:600}
+@media (prefers-reduced-motion:reduce){
+  .sheet-bd,.pkbar-hg,.sheet-card,.pkbar-in,.pkbar-moji,.pkbar-i,
+  .sheet.zu .sheet-card,.sheet.zu .sheet-bd,.pkbar.zu .pkbar-in,.pkbar.zu .pkbar-hg{animation:none}
+  #sheet .sheet-card,.pseg::before{transition:none}
+  #sheet.frisch .shkopf,#sheet.frisch .sfuss,#sheet.frisch .fnote,#sheet.frisch .sho,
+  .shblatt.neu,.sho.on .sho-i,.shbil,.sheinein{animation:none}
+}
 
 /* ─── Monatsübersicht ────────────────────────────────────────────────────
    Bis 27.09.2026 zeigte die Karte nur einen dünnen Balken; die Zahlen lagen
@@ -2917,41 +2835,6 @@ button.tm-kopf:active{ scale:.975 }
     vertical-align:.08em;background:var(--ml-farbe)}
 }
 @media (prefers-reduced-motion:reduce){ .mbbar span,.ml{animation:none} }
-
-/* ─── Neue Fassung ─────────────────────────────────────────────────────
-   Sie liegt über allem, zeichnet den Hintergrund weich und wartet auf einen
-   Tipp. Danach dreht sich das Zeichen und ein Balken läuft durch — erst dann
-   wird geladen, sonst wirkt der Sprung wie ein Fehler. */
-.neuv{position:fixed;inset:0;z-index:70;display:none;place-items:center;cursor:pointer;
-  background:rgba(var(--s-tief),.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.neuv.on{display:grid;animation:fade .32s}
-/* Dieselbe Karte wie im Kalender: durchscheinend, gleicher Rand, gleiche
-   Rundung — sie soll wie ein Teil der App wirken, nicht wie ein Fremdkörper. */
-.neuv-karte{position:relative;width:min(84vw,304px);padding:22px 22px 20px;text-align:center;
-  background:linear-gradient(165deg,rgba(var(--s-hoch),.40),rgba(var(--s-tief),.28));
-  border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow);
-  backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);
-  animation:neuvRein .52s var(--ease-out) both}
-@keyframes neuvRein{
-  0%{opacity:0;transform:scale(.88) translateY(14px)}
-  62%{opacity:1;transform:scale(1.02)}
-  100%{opacity:1;transform:none}
-}
-.neuv-ico{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 14px;
-  border-radius:15px;background:rgba(var(--marke-rgb),.12);color:var(--butter)}
-.neuv-ico svg{width:22px;height:22px}
-.neuv.laedt .neuv-ico svg{animation:neuvDreh 1s linear infinite}
-@keyframes neuvDreh{to{transform:rotate(360deg)}}
-.neuv-karte b{display:block;font-family:var(--font-dis);font-weight:400;
-  font-size:19px;line-height:1.25;letter-spacing:-.01em}
-.neuv-karte small{display:block;margin-top:7px;font-size:12.5px;color:var(--tx-3)}
-.neuv-bar{display:block;height:4px;border-radius:99px;margin-top:16px;overflow:hidden;
-  background:rgba(var(--s-auf),.09);opacity:0;transition:opacity .2s}
-.neuv.laedt .neuv-bar{opacity:1}
-.neuv-bar i{display:block;height:100%;width:0;border-radius:99px;
-  background:linear-gradient(90deg,var(--butter-dim),var(--butter))}
-.neuv.laedt .neuv-bar i{animation:neuvBalken .92s var(--ease-out) forwards}
-@keyframes neuvBalken{to{width:100%}}
 
 /* ─── Begrüßung nach dem Anmelden ──────────────────────────────────────
    Neu gezeichnet am 11. November 2026 (Marco: "schaut nicht sauber aus").
@@ -4073,21 +3956,10 @@ body.halloflug #av-zaehler{visibility:hidden}
 .mk-wort{height:17px;width:auto;display:block}
 .mk-band span{font-size:8.5px;letter-spacing:.17em;text-transform:uppercase;color:rgba(var(--tx-rgb),.5)}
 
-.rl{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:13px;margin-bottom:7px;
-  border:1px solid var(--line-2);
-  background:linear-gradient(120deg,var(--rft),transparent 74%)}
-.rl.zu{opacity:.42}
-.rl.hier{border-color:var(--rf);box-shadow:0 0 0 1px var(--rfl)}
-.rl-nr{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
-  font-size:11px;font-weight:700;color:var(--f-1);background:var(--rf)}
-.rl-t{flex:1;min-width:0}
-.rl-t b{display:block;font-size:13px}
-.rl-t small{display:block;font-size:10px;color:var(--tx-3)}
-.rl-hier{flex:none;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--rf)}
 
-.exh-jahr{display:block;font-size:9px;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--tx-3);margin:14px 0 4px}
-.exh-jahr:first-child{margin-top:2px}
+.exh-jahr{display:block;font-size:13px;font-weight:600;color:var(--tx-2);margin:18px 6px 8px}
+.exh-jahr:first-child{margin-top:0}
+.exh-g{padding:2px 14px;border-radius:22px;background:var(--pop-feld)}
 /* Die Zeile trug zwei Daten nebeneinander ohne ein Wort dazwischen:
    "Dezember" links, "27.11.2025" rechts. Das liest sich, als waere der
    Dezember der 27. November. Links steht aber der aufgezeichnete Monat
@@ -4097,83 +3969,45 @@ body.halloflug #av-zaehler{visibility:hidden}
    Jetzt steht es untereinander und ausgeschrieben, wie die Zeilen im
    Profilmenue: Monat gross, darunter wann. Dazu der gruene Haken, der
    auch auf der Kachel steht. */
-.exh-z{display:flex;align-items:center;gap:11px;padding:9px 0;
-  border-bottom:1px solid rgba(var(--s-auf),.055)}
-.exh-z:last-child{border-bottom:none}
-.exh-hk{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
-  background:rgba(var(--za-plus-rgb-f),.13);color:var(--za-plus)}
-.exh-hk svg{width:14px;height:14px}
+.exh-z{display:flex;align-items:center;gap:12px;padding:11px 0}
+.exh-z + .exh-z{border-top:1px solid rgba(var(--tx-rgb),.07)}
+.exh-hk{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(var(--za-plus-rgb-f),.2);color:var(--za-plus)}
+.exh-hk svg{width:15px;height:15px}
 .exh-t{flex:1;min-width:0}
-.exh-t b{display:block;font-size:13.5px;font-weight:600;line-height:1.3;color:var(--tx)}
-.exh-t small{display:block;margin-top:1px;font-size:11px;line-height:1.4;color:var(--tx-3)}
+.exh-t b{display:block;font-size:15px;font-weight:600;line-height:1.3;color:var(--tx)}
+.exh-t small{display:block;margin-top:1px;font-size:12px;line-height:1.4;color:var(--tx-3)}
 
 /* ─── Postfach ────────────────────────────────────────────────────────
-   Vorher wuchs das Blatt mit dem Inhalt nach oben und der Griff wanderte
-   mit — beim Lesen war er nicht mehr zu erwischen. Jetzt steht das Blatt
-   auf voller Höhe: Kopf und Fuß bleiben, nur die Liste rollt.
-   Der Text war mit 13 px auf 68 % Deckkraft zu blass; Fließtext liegt
-   jetzt bei 15 px auf 88 %, und gelesene Nachrichten werden nicht mehr
-   heruntergedimmt — man soll sie ja noch lesen können. */
-#pfcard{
-  height:calc(100vh - 14px);
-  height:calc(100dvh - 14px);
-  max-height:none;
-  /* Oben die Aussparung des Geraets mitrechnen — sonst sitzt der Griff
-     unter der Uhr des Telefons. An den Seiten dieselben 20 px wie im
-     Menue und im uebrigen App-Raster, nicht 18. */
-  padding:calc(8px + var(--oben)) 0 0;
-  display:flex;flex-direction:column;
-  overflow:hidden}
-.pf-kopf{display:flex;align-items:center;gap:13px;flex:none;
-  padding:2px 20px 15px;border-bottom:1px solid var(--line-2)}
-.pf-marke{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;flex:none;
-  background:rgba(var(--marke-rgb),.13);color:var(--butter);border:1px solid var(--butter-dim)}
-.pf-marke svg{width:20px;height:20px}
-.pf-kopf-t{flex:1;min-width:0}
-.pf-kopf-t h3{margin:0 0 1px;font-size:23px}
-.pf-kopf-t .sd{margin:0;font-size:12px}
-/* Dasselbe Kaestchen wie im Profilmenue (.mzurueck) — ein rundes Kreuz
-   daneben las sich wie ein anderer Knopf. */
-.pf-zu{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none;
-  border:1px solid var(--karte-rand);background:var(--karte);color:var(--tx-2);
-  box-shadow:var(--karte-schatten);transition:.2s var(--ease)}
-.pf-zu:hover{border-color:var(--butter-dim);color:var(--butter)}
-.pf-zu:active{transform:scale(.93)}
-.pf-zu svg{width:17px;height:17px}
-#pf-liste{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;
-  -webkit-overflow-scrolling:touch;padding:16px 20px 26px}
-.pf-fuss{flex:none;display:flex;justify-content:center;
-  padding:12px 20px calc(16px + env(safe-area-inset-bottom));
-  border-top:1px solid var(--line-2);background:rgba(var(--s-tief),.55)}
-.pf-fuss .btn{width:100%;max-width:300px}
+   Das Blatt steht immer auf voller Höhe: Kopf und Fuß bleiben, nur die
+   Liste rollt. Fließtext liegt bei 15 px auf 88 %, und gelesene
+   Nachrichten werden nicht heruntergedimmt — man soll sie ja noch lesen
+   können. */
+#pfcard:not(.leer){height:calc(100% - var(--pop-u) - var(--pop-o))}
+@media(min-width:700px) and (min-height:640px){ #pfcard:not(.leer){height:min(740px, calc(100% - 80px))} }
 
 /* ─── Eine Nachricht je Karte ─────────────────────────────────────
    Bis 14.09.2026 stand jede Nachricht sofort in voller Laenge da. Drei
    lange Texte untereinander liest niemand, und ob eine schon gelesen
    war, sah man kaum. Jetzt ist es eine Liste: Titel, Datum, Zustand —
    angetippt klappt der Text auf, und damit gilt sie als gelesen. */
-.pfm{border:1px solid var(--karte-rand);border-radius:20px;margin-bottom:11px;
-  background:var(--karte);box-shadow:var(--karte-schatten);overflow:hidden;
-  transition:border-color .3s var(--ease),background .3s var(--ease)}
-.pfm.neu{border-color:rgba(var(--marke-rgb),.34);
-  background:linear-gradient(170deg,rgba(var(--marke-rgb),.10),var(--karte) 62%)}
+.pfm{border-radius:22px;margin-bottom:10px;background:var(--pop-feld);overflow:hidden}
+.pfm:last-child{margin-bottom:0}
 .pfm-kopf{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
-  padding:14px 14px;transition:.18s var(--ease)}
-.pfm-kopf:active{transform:scale(.995)}
-.pfm-ico{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none;
-  background:rgba(var(--tx-rgb),.06);color:var(--tx-3);transition:.3s var(--ease)}
-.pfm.neu .pfm-ico{background:rgba(var(--marke-rgb),.16);color:var(--butter)}
-.pfm-ico svg{width:19px;height:19px}
+  padding:13px 14px;transition:scale .2s var(--ease)}
+.pfm-kopf:active{scale:.98}
+.pfm-ico{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;flex:none;
+  background:rgba(var(--tx-rgb),.06);color:var(--tx-3)}
+.pfm.neu .pfm-ico{background:rgba(var(--marke-rgb),.12);color:var(--butter)}
+.pfm-ico svg{width:20px;height:20px}
 .pfm-t{flex:1;min-width:0}
-.pfm-t b{display:block;font-size:14.5px;line-height:1.3;font-weight:600;color:var(--tx-2)}
-.pfm.neu .pfm-t b{font-weight:700;color:var(--tx)}
-.pfm-t i{display:block;margin-top:2px;font-style:normal;font-size:11.5px;color:var(--tx-3);
+.pfm-t b{display:block;font-size:15px;line-height:1.3;font-weight:600;color:var(--tx)}
+.pfm.neu .pfm-t b{font-weight:700}
+.pfm-t i{display:block;margin-top:2px;font-style:normal;font-size:12px;color:var(--tx-3);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* Der Zustand, unuebersehbar: ungelesen eine Pille in der Markenfarbe,
-   gelesen ein Haken. Vorher war es ein blasser Rahmenton. */
-.pfm-marke{flex:none;font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--on-primary);background:linear-gradient(120deg,var(--butter-2),var(--butter));
-  padding:4px 8px;border-radius:8px;box-shadow:0 6px 16px -8px var(--knopf-schatten)}
+/* Der Zustand: ungelesen eine Pille in der Markenfarbe, gelesen ein Haken. */
+.pfm-marke{flex:none;font-size:11.5px;font-weight:700;line-height:1;color:var(--on-primary);
+  background:var(--butter);padding:6px 9px;border-radius:99px}
 .pfm-haken{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
   background:rgba(var(--c-eigen-rgb-f),.22);color:var(--c-eigen)}
 .pfm-haken svg{width:12px;height:12px}
@@ -4195,15 +4029,14 @@ body.halloflug #av-zaehler{visibility:hidden}
 .pfm-bild{display:grid;place-items:center;margin:2px 0 14px}
 .pfm-bild img{width:104px;max-width:52%;height:auto;display:block;
   filter:drop-shadow(0 14px 26px rgba(var(--marke-rgb),.32))}
-.pfm-fuss{display:flex;align-items:center;gap:10px;margin-top:15px;padding-top:12px;
-  border-top:1px solid var(--line-2)}
-.pfm-von{flex:1;min-width:0;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;
+.pfm-fuss{display:flex;align-items:center;gap:10px;margin-top:16px}
+.pfm-von{flex:1;min-width:0;font-size:12px;
   color:var(--tx-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pfm-fertig{display:inline-flex;align-items:center;gap:6px;flex:none;
-  font-size:11.5px;color:var(--c-eigen)}
+  font-size:12px;color:var(--c-eigen)}
 .pfm-fertig svg{width:13px;height:13px}
-.pfleer{text-align:center;color:var(--tx-3);font-size:13.5px;padding:40px 0 8px;line-height:1.6}
-.pfleer svg{display:block;width:34px;height:34px;margin:0 auto 12px;color:var(--tx-3);opacity:.5}
+.pfleer{margin:0;padding:34px 0 20px;text-align:center;font-size:14px;line-height:1.6;color:var(--tx-2)}
+.pfleer .mj{--mj:132px;margin-bottom:16px}
 
 #ex-card{position:relative;padding:18px}
 
@@ -4482,15 +4315,30 @@ body.halloflug #av-zaehler{visibility:hidden}
   .exbrief p{margin-bottom:6px;font-size:12.5px;line-height:1.4}
   .exbr-kopf{padding-bottom:8px;margin-bottom:8px}
 }
-.toast{position:fixed;left:50%;width:max-content;max-width:min(430px, calc(100% - 28px));bottom:calc(90px + env(safe-area-inset-bottom));translate:-50% 0;z-index:80;padding:14px 22px;border-radius:999px;
-  background:rgba(var(--s-hoch),.98);border:1px solid var(--butter-dim);box-shadow:var(--shadow);font-size:13.5px;
-  display:flex;align-items:center;gap:10px;opacity:0;pointer-events:none;transition:.34s var(--ease-out)}
-.toast.on{opacity:1;transform:translateY(-6px)}
+/* ─── Die Meldung ───
+   Eine dunkle Pille in beiden Fassungen, damit sie sich vom Blatt abhebt.
+   Bis 26.12.2026 trug jede einen Haken, auch „Speichern nicht moeglich".
+   Jetzt sagt das Zeichen, was los ist: Haken, Hinweis oder Fehler. */
+.toast{position:fixed;left:50%;width:max-content;max-width:min(420px, calc(100% - 32px));bottom:calc(92px + env(safe-area-inset-bottom));
+  translate:-50% 0;z-index:95;padding:10px 20px 10px 10px;border-radius:26px;
+  background:#1E1329;color:#fff;box-shadow:0 20px 44px -18px rgba(20,6,32,.7);font-size:14px;font-weight:550;line-height:1.35;
+  display:flex;align-items:center;gap:11px;opacity:0;transform:translateY(16px) scale(.96);pointer-events:none;
+  transition:opacity .24s var(--ease),transform .24s var(--ease),scale .2s var(--ease)}
+:root[data-theme="dark"] .toast{background:#352A44}
+@media(prefers-color-scheme:dark){ :root:not([data-theme="light"]) .toast{background:#352A44} }
+.toast.on{opacity:1;transform:none;animation:toastRein .5s var(--feder)}
+@keyframes toastRein{from{opacity:0;transform:translateY(38px) scale(.84)}}
 /* Der Hinweis ist normalerweise nicht antippbar. Bleibt er stehen, muss er
    es sein — sonst käme der Fingertipp nie an. */
-.toast.klickbar{pointer-events:auto;cursor:pointer;border-color:var(--butter)}
-.toast.klickbar:active{transform:translateY(-6px) scale(.97)}
-.toast svg{width:17px;height:17px;color:var(--butter)}
+.toast.klickbar{pointer-events:auto;cursor:pointer}
+.toast.klickbar:active{scale:.97}
+.toast-z{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#80CD82;color:#0F2A10}
+.toast.tipp .toast-z{background:#C643FE;color:#fff}
+.toast.nein .toast-z{background:#FF7A85;color:#3A0510}
+.toast-z svg{width:16px;height:16px}
+.toast.on .toast-z path{stroke-dasharray:24;animation:toastStrich .42s .16s var(--ease-out) both}
+@keyframes toastStrich{from{stroke-dashoffset:24}}
+@media(prefers-reduced-motion:reduce){ .toast.on,.toast.on .toast-z path{animation:none} }
 
 /* Feste Leiste am unteren Rand. Vorher schwebte hier eine Pille 18 px über
    dem Rand; die kostete Höhe und stand mitten im Bild. (Ihr Vorbild war die
@@ -5122,7 +4970,7 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
    Ein Untermenü ist jetzt ein eigener Bildschirm: fest am Fenster,
    deckend, mit eigenem Lauf. Nichts davon hängt mehr an der Höhe des
    Menüs darunter. */
-.avgrid, .konten, .datenbox, .uabox, .rangbox, .dlbox, #konten, #uabox{
+.avgrid, .konten, .datenbox, .uabox, .dlbox, #konten, #uabox{
   position:fixed; inset:0; z-index:6;
   width:auto; height:auto; max-height:none;
   margin:0; border:none; border-radius:0;
@@ -5142,12 +4990,12 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
    Flaeche rollt selbst, darum braucht sie die Angabe auch selbst. */
 #menu, .menu-card, .avgrid, .konten, .datenbox, .uabox, .dlbox{ touch-action:pan-y }
 /* Nur noch aufblenden, nicht mehr schieben und schrumpfen. */
-.avgrid, .konten, .datenbox, .uabox, .rangbox, .dlbox, #konten, #uabox{
+.avgrid, .konten, .datenbox, .uabox, .dlbox, #konten, #uabox{
   transform:none; transition:opacity .28s var(--ease-blend), visibility .28s;
 }
 .menu-card.avauf .avgrid, .menu-card.kauf #konten, .menu-card.dtauf #datenbox,
 .menu-card.uaauf #uabox,
-.menu-card.rauf .rangbox, .menu-card.dlauf .dlbox{ transform:none }
+.menu-card.dlauf .dlbox{ transform:none }
 
 /* Ein z-index wirkt nur innerhalb des eigenen Stapels. Die Flaechen
    liegen in .mbody, und .mbody bekommt durch seine Einblendung (eine
@@ -5158,7 +5006,7 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
    sich deshalb .mbody als Ganzes. */
 .menu-card.avauf .mbody, .menu-card.kauf .mbody, .menu-card.dtauf .mbody,
 .menu-card.uaauf .mbody, .menu-card.hbauf .mbody,
-.menu-card.rauf .mbody, .menu-card.dlauf .mbody{ z-index:6 }
+.menu-card.dlauf .mbody{ z-index:6 }
 
 /* ═══ EINE FORM FUER ALLE UNTERSEITEN ═══════════════════════════════
    Neu am 25.12.2026. Vorher hatte jede ihren eigenen Kopf: mal nur ein
@@ -5343,10 +5191,11 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
    Ausblenden. */
 .hallo.fliegt .hallo-grund{ animation:halloGrundWeg .8s .2s var(--ease-blend) forwards }
 #geb.aurahg.on    { animation:var(--aura-anim), qdoneIn .3s var(--ease-blend) }
+#geb.aurahg.zu    { animation:var(--aura-anim), popGrundRaus .3s var(--ease-blend) both }
 
 @media (prefers-reduced-motion:reduce){
   .aurahg, #hallo.on, #hallo.weg,
-  #geb.aurahg.on{ animation:none }
+  #geb.aurahg.on, #geb.aurahg.zu{ animation:none }
   /* Ohne Animation haelt kein forwards die Deckkraft — von Hand setzen,
      sonst bleibt das Abgeblendete sichtbar stehen. */
   #splash.done, #hallo.weg{ opacity:0 }
@@ -6590,8 +6439,6 @@ body.ohnewolken .bg{ opacity:0 }
 
     <!-- ─────────── KALENDER ─────────── -->
     <section class="view pt" id="v-cal">
-      <!-- Eine schmale Zeile statt der Klappkarte. Der Inhalt liegt jetzt im
-           Blatt #qsheet — so verschiebt sich der Kalender beim Öffnen nie. -->
       <!-- Die Kachel zeigt die drei Arten schon als Zeichen und sagt, was sie
            tut. Ein Tipp klappt darunter die Wahl auf; ist eine Art gewählt,
            verschwindet die Kachel und der Kalender rückt nach oben. Die
@@ -7031,91 +6878,106 @@ body.ohnewolken .bg{ opacity:0 }
   </div>
 </div>
 
-<!-- Liegt beim Zurückgehen ins Menü über der Seite, damit der Hintergrund
-     durchgehend unscharf bleibt und nicht kurz scharf aufblitzt. -->
-<div class="blurhalt" id="blurhalt" aria-hidden="true"></div>
-
-<!-- Kleiner Balken für den Passkey: fragt kurz nach, statt eine ganze Seite
-     aufzuziehen. Beschriftung und Farbe richten sich nach dem Zustand. -->
-<!-- Rueckfrage beim Hinauswischen aus den Dienstzeiten. -->
+<!-- ═══ RUECKFRAGEN ═══ Eine Karte fuer alle: MOJI schaut ueber die Kante,
+     darunter eine Frage, ein Satz und zwei gleich grosse Knoepfe. Links
+     bleibt alles, rechts passiert etwas; rot, wenn danach etwas weg ist.
+     Fuehren beide Knoepfe weiter, kommt oben rechts ein Kreuz dazu. -->
+<!-- Beim Verlassen der Dienstzeiten mit ungesicherten Aenderungen. -->
 <div class="pkbar" id="hrbar" aria-hidden="true">
   <div class="pkbar-hg" data-hrzu></div>
   <div class="pkbar-in" role="dialog" aria-modal="true" aria-labelledby="hrbar-b">
-    <span class="pkbar-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5v5"/><circle cx="12" cy="16.6" r=".8" fill="currentColor"/><circle cx="12" cy="12" r="9"/></svg></span>
-    <span class="pkbar-txt"><b id="hrbar-b">Änderungen verwerfen?</b><small>Du hast noch nicht gespeichert.</small></span>
-    <span class="pkbar-btns">
-      <button class="pkbar-no" data-hrzu>Behalten</button>
-      <button class="pkbar-ja" id="hrbar-ja">Verwerfen</button>
-    </span>
+    <span class="pkbar-moji" aria-hidden="true"><span class="mj"></span></span>
+    <div class="pkbar-k">
+      <b class="pkbar-b" id="hrbar-b">Änderungen verwerfen?</b>
+      <small class="pkbar-s">Du hast noch nicht gespeichert.</small>
+      <span class="pkbar-btns">
+        <button class="pkbar-no" data-hrzu>Behalten</button>
+        <button class="pkbar-ja rot" id="hrbar-ja">Verwerfen</button>
+      </span>
+    </div>
   </div>
 </div>
 
-<!-- Rueckfrage beim Aussteigen aus dem Zeit-Assistenten. Dieselbe
-     Leiste wie beim Passkey, nur mit eigenem Text. -->
+<!-- Beim Aussteigen aus dem Zeit-Assistenten. Hier ist Bleiben der
+     Hauptweg: „Weitermachen“ neben „Abbrechen“ liess offen, was man
+     eigentlich abbricht. -->
 <div class="pkbar" id="zabar" aria-hidden="true">
   <div class="pkbar-hg" data-zazu></div>
   <div class="pkbar-in" role="dialog" aria-modal="true" aria-labelledby="zabar-b">
-    <span class="pkbar-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5v5"/><circle cx="12" cy="16.6" r=".8" fill="currentColor"/><circle cx="12" cy="12" r="9"/></svg></span>
-    <span class="pkbar-txt"><b id="zabar-b">Später weitermachen?</b><small>Deine Zeiten trägst du dann im Profilmenü ein.</small></span>
-    <span class="pkbar-btns">
-      <button class="pkbar-no" data-zazu>Weitermachen</button>
-      <button class="pkbar-ja" id="zabar-ja">Abbrechen</button>
-    </span>
+    <span class="pkbar-moji" aria-hidden="true"><span class="mj" data-pose="winkt"></span></span>
+    <div class="pkbar-k">
+      <b class="pkbar-b" id="zabar-b">Später eintragen?</b>
+      <small class="pkbar-s">Du findest deine Zeiten dann im Profilmenü.</small>
+      <span class="pkbar-btns">
+        <button class="pkbar-no" id="zabar-ja">Ja, später</button>
+        <button class="pkbar-ja" data-zazu>Weitermachen</button>
+      </span>
+    </div>
   </div>
 </div>
 
+<!-- Passkey: eine Sache fragen, Text und Farbe je nach Zustand. -->
 <div class="pkbar" id="pkbar" aria-hidden="true">
   <div class="pkbar-hg" data-close="pkbar"></div>
   <div class="pkbar-in" role="dialog" aria-modal="true" aria-labelledby="pkbar-b">
-    <span class="pkbar-i" id="pkbar-i"></span>
-    <span class="pkbar-txt"><b id="pkbar-b">—</b><small id="pkbar-s">—</small></span>
-    <span class="pkbar-btns">
-      <button class="pkbar-no" id="pkbar-no">Abbrechen</button>
-      <button class="pkbar-ja" id="pkbar-ja">Weiter</button>
-    </span>
+    <span class="pkbar-moji" aria-hidden="true"><span class="mj" data-pose="schluessel"></span></span>
+    <div class="pkbar-k">
+      <b class="pkbar-b" id="pkbar-b">—</b>
+      <small class="pkbar-s" id="pkbar-s">—</small>
+      <span class="pkbar-btns">
+        <button class="pkbar-no" id="pkbar-no">Abbrechen</button>
+        <button class="pkbar-ja" id="pkbar-ja">Weiter</button>
+      </span>
+    </div>
   </div>
 </div>
 
 <!-- Beim Speichern geänderter Dienstzeiten: gelten sie schon immer, oder
      erst ab einem Tag? Beides kommt vor und lässt sich nicht erraten —
      ein Tippfehler soll überall verschwinden, ein echter Wechsel aber die
-     alten Monate in Ruhe lassen. Zwei Schritte in derselben Leiste: erst
+     alten Monate in Ruhe lassen. Zwei Schritte auf derselben Karte: erst
      die Frage, dann das Datum. -->
 <div class="pkbar sab" id="sab" aria-hidden="true">
   <div class="pkbar-hg" data-close="sab"></div>
   <div class="pkbar-in" role="dialog" aria-modal="true" aria-labelledby="sab-b">
-    <span class="pkbar-i" id="sab-i"></span>
-    <span class="pkbar-txt"><b id="sab-b">—</b><small id="sab-s">—</small></span>
-    <span class="pkbar-btns" id="sab-schritt1">
-      <button class="pkbar-no" id="sab-korr">Nur korrigieren</button>
-      <button class="pkbar-ja" id="sab-wechsel">Ab einem Datum</button>
-    </span>
-    <span class="sab-datum" id="sab-schritt2" hidden>
-      <label for="sab-ab">Neue Zeiten gelten ab</label>
-      <input type="date" id="sab-ab">
-      <span class="sab-rot" id="sab-rot" hidden>
-        <small id="sab-rot-t">—</small>
-        <span class="sab-rot-w" id="sab-rot-w"></span>
+    <span class="pkbar-moji" aria-hidden="true"><span class="mj" id="sab-mj" data-pose="uhr"></span></span>
+    <div class="pkbar-k" id="sab-karte">
+      <button class="pop-zu" data-close="sab" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <b class="pkbar-b" id="sab-b">—</b>
+      <small class="pkbar-s" id="sab-s"></small>
+      <span class="pkwahl" id="sab-schritt1">
+        <button id="sab-korr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 108-8 8.5 8.5 0 00-6.4 3L4 8.6"/><path d="M4 4v4.6h4.6"/></svg><b>Schon immer</b><small>Ändert auch alte Monate</small></button>
+        <button id="sab-wechsel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg><b>Ab einem Datum</b><small>Alte Monate bleiben</small></button>
       </span>
-      <span class="pkbar-btns">
-        <button class="pkbar-no" id="sab-zurueck">Zurück</button>
-        <button class="pkbar-ja" id="sab-ok">Übernehmen</button>
+      <span class="sab-datum" id="sab-schritt2" hidden>
+        <input type="date" id="sab-ab" aria-labelledby="sab-b">
+        <span class="sab-rot" id="sab-rot" hidden>
+          <small id="sab-rot-t">—</small>
+          <span class="sab-rot-w" id="sab-rot-w"></span>
+        </span>
+        <span class="pkbar-btns">
+          <button class="pkbar-no" id="sab-zurueck">Zurück</button>
+          <button class="pkbar-ja" id="sab-ok">Übernehmen</button>
+        </span>
       </span>
-    </span>
+    </div>
   </div>
 </div>
-
 
 <!-- Zurücksetzen eines Tages, der zu einer Serie gehört: erst fragen. -->
 <div class="pkbar" id="serbar" aria-hidden="true">
   <div class="pkbar-hg" data-close="serbar"></div>
   <div class="pkbar-in" role="dialog" aria-modal="true" aria-labelledby="ser-b">
-    <span class="pkbar-i" id="ser-i"></span>
-    <span class="pkbar-txt"><b id="ser-b">—</b><small id="ser-s">—</small></span>
-    <span class="pkbar-btns">
-      <button class="pkbar-no" id="ser-tag">Nur diesen Tag</button>
-      <button class="pkbar-ja" id="ser-alle">Ganze Serie</button>
-    </span>
+    <span class="pkbar-moji" aria-hidden="true"><span class="mj"></span><span class="pkbar-i" id="ser-i"></span></span>
+    <div class="pkbar-k">
+      <button class="pop-zu" data-close="serbar" aria-label="Abbrechen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <b class="pkbar-b" id="ser-b">—</b>
+      <small class="pkbar-s" id="ser-s">—</small>
+      <span class="pkbar-btns">
+        <button class="pkbar-no" id="ser-tag">Nur diesen Tag</button>
+        <button class="pkbar-ja rot" id="ser-alle">Ganze Serie</button>
+      </span>
+    </div>
   </div>
 </div>
 
@@ -7149,50 +7011,33 @@ body.ohnewolken .bg{ opacity:0 }
 </div>
 
 <!-- Verlauf der Exporte -->
-<div class="sheet" id="vsheet">
+<div class="sheet" id="vsheet" aria-hidden="true">
   <div class="sheet-bd" data-close="vsheet"></div>
-  <div class="sheet-card" id="vcard">
+  <div class="sheet-card" id="vcard" role="dialog" aria-modal="true" aria-labelledby="vcard-h">
     <div class="sheet-grab" id="v-grab" aria-label="Zum Schließen nach unten schieben"><div class="grip"></div></div>
-    <h3>Verlauf</h3>
-    <p class="sd" id="vl-sub">—</p>
-    <div id="vl-liste"></div>
-    <div class="sheet-actions">
-      <button class="btn btn-g" data-close="vsheet">Schließen</button>
-    </div>
+    <header class="shead">
+      <div class="shead-t"><h3 id="vcard-h">Verlauf</h3><p class="sd" id="vl-sub">—</p></div>
+      <button class="pop-zu" data-close="vsheet" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="sroll" id="vl-roll"><div id="vl-liste"></div></div>
   </div>
 </div>
 
 <!-- Die Getraenkekarte: alle zehn Bubble Teas, geoeffnet aus Meine Firma -->
-<div class="sheet" id="gsheet">
+<div class="sheet" id="gsheet" aria-hidden="true">
   <div class="sheet-bd" data-close="gsheet"></div>
-  <div class="sheet-card" id="gcard">
+  <div class="sheet-card" id="gcard" role="dialog" aria-modal="true" aria-labelledby="gcard-h">
     <div class="sheet-grab" id="g-grab" aria-label="Zum Schließen nach unten schieben"><div class="grip"></div></div>
-    <h3>Getränkekarte</h3>
-    <p class="sd" id="gk-sub">—</p>
-    <div id="gk-liste"></div>
-    <div class="sheet-actions">
-      <button class="btn btn-g" data-close="gsheet">Schließen</button>
-    </div>
-  </div>
-</div>
-
-<!-- Alle Stufen -->
-<div class="sheet" id="rsheet">
-  <div class="sheet-bd" data-close="rsheet"></div>
-  <div class="sheet-card" id="rcard">
-    <div class="sheet-grab" id="r-grab" aria-label="Zum Schließen nach unten schieben"><div class="grip"></div></div>
-    <h3>Stufen</h3>
-    <p class="sd" id="rl-sub">—</p>
-    <div id="rl-liste"></div>
-    <p class="hint" style="margin-top:14px">Jeder exportierte Monat zählt einmal. Alle vier Monate geht es eine Stufe hoch.</p>
-    <div class="sheet-actions">
-      <button class="btn btn-g" data-close="rsheet">Schließen</button>
-    </div>
+    <header class="shead">
+      <div class="shead-t"><h3 id="gcard-h">Getränkekarte</h3><p class="sd" id="gk-sub">—</p></div>
+      <button class="pop-zu" data-close="gsheet" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="sroll" id="gk-roll"><div id="gk-liste"></div></div>
   </div>
 </div>
 
 <!-- ═══════════════════ GEBURTSTAG ═══════════════════ -->
-<div class="geb aurahg" id="geb">
+<div class="geb aurahg" id="geb" role="dialog" aria-modal="true" aria-labelledby="geb-h" aria-hidden="true">
   <canvas id="gcanvas"></canvas>
   <div class="geb-in">
     <div class="geb-bild">
@@ -7210,28 +7055,28 @@ body.ohnewolken .bg{ opacity:0 }
           <circle cx="29" cy="9" r="3" fill="rgba(var(--s-auf),.6)"/>
         </svg>
       </span>
+      <span class="geb-moji" aria-hidden="true"><span class="mj" data-pose="jubel"></span></span>
     </div>
-    <div class="geb-eyebrow">Heute ist dein Tag</div>
-    <h2 class="geb-h">Alles Gute zum <i>Geburtstag</i></h2>
-    <div class="geb-name" id="geb-name">—</div>
-    <div class="geb-age" id="geb-age">—</div>
-    <div class="geb-wish">Schön, dass es dich gibt.</div>
-    <button class="btn btn-p btn-sm" id="geb-close">Danke!</button>
+    <h2 class="geb-h" id="geb-h">Alles Gute, <i id="geb-name">—</i>!</h2>
+    <p class="geb-age" id="geb-age">—</p>
+    <button class="btn btn-p" id="geb-close">Danke!</button>
   </div>
 </div>
 
 <!-- Tages-Sheet -->
-<div class="sheet" id="sheet">
+<div class="sheet" id="sheet" aria-hidden="true">
   <div class="sheet-bd" data-close="sheet"></div>
-  <div class="sheet-card">
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sh-title">
     <div class="sheet-grab" id="sh-grab" aria-label="Zum Schließen nach unten schieben"><div class="grip"></div></div>
-    <div class="shkopf">
+    <header class="shead shkopf">
       <span class="shblatt" id="sh-blatt" aria-hidden="true"><u id="sh-wt">—</u><b id="sh-tag">—</b></span>
-      <div class="shkopf-t">
+      <div class="shead-t">
         <h3 id="sh-title">—</h3>
         <p class="sd" id="sh-sub">—</p>
       </div>
-    </div>
+      <button class="pop-zu" data-close="sheet" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="sroll" id="sh-roll">
     <div id="sh-holiday" class="fnote" style="display:none">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.3 9.4l6.1-.8z"/></svg>
       <span id="sh-holiday-t"></span>
@@ -7242,11 +7087,8 @@ body.ohnewolken .bg{ opacity:0 }
       <span id="sh-frei-t"></span>
     </div>
     <div id="sh-opts"></div>
-    <!-- Was noch da ist: bei Urlaub die Tage, beim Zeitausgleich das Konto. -->
-    <p class="shkonto" id="sh-konto" style="display:none">—</p>
     <div id="sh-scopewrap" style="display:none">
-      <small class="shlab">Umfang</small>
-      <div class="scope" id="sh-scope" style="margin:0">
+      <div class="pseg" id="sh-scope" role="group" aria-label="Umfang">
         <button data-s="full">Ganzer Tag</button>
         <button data-s="vm">Vormittag</button>
         <button data-s="nm">Nachmittag</button>
@@ -7257,12 +7099,10 @@ body.ohnewolken .bg{ opacity:0 }
          grün heißt sammeln. Die Zahl ist bewusst kein Eingabefeld — sie wird
          nur über die beiden Knöpfe in Viertelstunden verstellt. -->
     <div id="sh-zawrap" style="display:none">
-      <small class="shlab">Was hast du gemacht?</small>
-      <div class="zadir" id="sh-zadir">
+      <div class="pseg zadir" id="sh-zadir" role="group" aria-label="Einlösen oder sammeln">
         <button data-dir="minus">Einlösen</button>
         <button data-dir="plus">Sammeln</button>
       </div>
-      <small class="shlab">Wie viel?</small>
       <div class="zastepper">
         <button class="zabtn" id="sh-zaminus" aria-label="Eine Viertelstunde weniger">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>
@@ -7278,31 +7118,34 @@ body.ohnewolken .bg{ opacity:0 }
       <p class="shhinweis" id="sh-za-h" hidden></p>
     </div>
     <div id="sh-textwrap" style="display:none">
-      <small class="shlab">Vermerk</small>
-      <textarea id="sh-text" placeholder="z. B. Schulung, Behördenweg, Pflegefreistellung …"></textarea>
+      <textarea id="sh-text" rows="2" aria-label="Vermerk" placeholder="Zum Beispiel Schulung oder Behördenweg"></textarea>
     </div>
     <!-- Was der Tag mit diesem Eintrag zaehlt — live, aus derselben
          Rechnung wie Kalender, Monatsuebersicht und PDF (evalDay). -->
     <div class="shbil" id="sh-bil" style="display:none"></div>
-    <div class="sheet-actions">
-      <button class="btn btn-p" id="sh-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg><span id="sh-save-t">Art wählen</span></button>
-      <button class="btn btn-g" id="sh-del">Zurücksetzen</button>
+    <!-- Was noch da ist: bei Urlaub die Tage, beim Zeitausgleich das Konto. -->
+    <p class="shkonto" id="sh-konto" style="display:none">—</p>
     </div>
+    <!-- Der Fuss kommt erst, wenn es etwas zu tun gibt. -->
+    <footer class="sfuss" id="sh-fuss" hidden>
+      <button class="btn btn-g" id="sh-del" hidden>Zurücksetzen</button>
+      <button class="btn btn-p" id="sh-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg><span id="sh-save-t">Eintragen</span></button>
+    </footer>
   </div>
 </div>
 
-<!-- Neue Fassung: Kachel in der Bildmitte, Hintergrund weich gezeichnet.
-     Ein Tipp irgendwo darauf lädt neu — mit sichtbarem Fortschritt, damit
-     der Moment nicht wie ein Absturz aussieht. -->
-<div class="neuv" id="neuv" role="button" tabindex="0" aria-hidden="true"
-     aria-label="Neue Version laden">
-  <div class="neuv-karte">
-    <span class="neuv-ico" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8.1 8.1 0 00-15.5-2"/><path d="M4 5v4h4"/><path d="M4 13a8.1 8.1 0 0015.5 2"/><path d="M20 19v-4h-4"/></svg>
-    </span>
-    <b>Es gibt eine neue Version</b>
-    <small id="neuv-sub">Tippen um neu zu laden</small>
-    <span class="neuv-bar" aria-hidden="true"><i></i></span>
+<!-- Neue Fassung: dieselbe Karte wie die Rueckfragen. Ein Tipp irgendwo
+     lädt neu — mit sichtbarem Fortschritt, damit der Moment nicht wie ein
+     Absturz aussieht. -->
+<div class="pkbar neuv" id="neuv" aria-hidden="true">
+  <div class="pkbar-hg"></div>
+  <div class="pkbar-in" role="dialog" aria-modal="true" aria-labelledby="neuv-b">
+    <span class="pkbar-moji" aria-hidden="true"><span class="mj" id="neuv-mj" data-pose="jubel"></span></span>
+    <div class="pkbar-k">
+      <b class="pkbar-b" id="neuv-b">Neue Version ist da</b>
+      <small class="pkbar-s">Einmal tippen, dann geht es weiter.</small>
+      <button class="pkbar-ja neuv-ja" id="neuv-ja"><i aria-hidden="true"></i><span id="neuv-sub">Jetzt laden</span></button>
+    </div>
   </div>
 </div>
 
@@ -7332,26 +7175,16 @@ body.ohnewolken .bg{ opacity:0 }
 </div>
 
 <!-- Postfach — Ankündigungen, gelesen wird pro Nachricht gemerkt -->
-<div class="sheet" id="pfsheet">
+<div class="sheet" id="pfsheet" aria-hidden="true">
   <div class="sheet-bd" data-close="pfsheet"></div>
-  <div class="sheet-card" id="pfcard">
+  <div class="sheet-card" id="pfcard" role="dialog" aria-modal="true" aria-labelledby="pfcard-h">
     <div class="sheet-grab" id="pf-grab" aria-label="Zum Schließen nach unten schieben"><div class="grip"></div></div>
-    <header class="pf-kopf">
-      <span class="pf-marke" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg>
-      </span>
-      <span class="pf-kopf-t">
-        <h3>Postfach</h3>
-        <p class="sd" id="pf-sub">—</p>
-      </span>
-      <button class="pf-zu" id="pf-zu" aria-label="Postfach schließen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
+    <header class="shead">
+      <div class="shead-t"><h3 id="pfcard-h">Postfach</h3><p class="sd" id="pf-sub">—</p></div>
+      <button class="pop-zu" id="pf-zu" data-close="pfsheet" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
-    <div id="pf-liste"></div>
-    <footer class="pf-fuss">
-      <button class="btn btn-g" id="pf-alle">Alle gelesen</button>
-    </footer>
+    <div class="sroll" id="pf-liste"></div>
+    <footer class="sfuss" id="pf-fuss"><button class="btn btn-g" id="pf-alle">Alle gelesen</button></footer>
   </div>
 </div>
 
@@ -7361,7 +7194,7 @@ body.ohnewolken .bg{ opacity:0 }
 <!-- Profil löschen — zweite Rückfrage mit Schieberegler.
      Ein Knopf lässt sich verrutschen, ein Zug über die ganze Breite nicht. -->
 
-<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span id="toast-t"></span></div>
+<div class="toast" id="toast" role="status"><span class="toast-z" id="toast-z" aria-hidden="true"></span><span id="toast-t"></span></div>
 
 
 <!-- Die Leiste steht hier unten im Quelltext und NICHT in #app.
@@ -7547,12 +7380,67 @@ function fmtDate(iso){ if(!iso) return '—'; const p = iso.split('-'); return p
    Vortag. Auf einer Arbeitsaufzeichnung, die zum Dienstgeber geht, ist
    ein falsches Erstellungsdatum kein Schoenheitsfehler. */
 const heuteIso = () => { const d = new Date(); return key(d.getFullYear(), d.getMonth(), d.getDate()); };
-function toast(msg, bleib){
-  const el = $('#toast'); $('#toast-t').textContent = msg;
+/* art: 'gut' (Vorgabe, Haken), 'tipp' (Hinweis) oder 'nein' (ging nicht). */
+const TOAST_ZEICHEN = { gut:'M5 12.5l4.6 4.6L19 7.4', tipp:'M12 11v6M12 7v.01', nein:'M12 6.5v7M12 17.4v.01' };
+function toast(msg, bleib, art){
+  const el = $('#toast'), a = TOAST_ZEICHEN[art] ? art : 'gut';
+  $('#toast-t').textContent = msg;
+  $('#toast-z').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + TOAST_ZEICHEN[a] + '"/></svg>';
+  el.classList.toggle('tipp', a === 'tipp');
+  el.classList.toggle('nein', a === 'nein');
+  /* Kommt gleich die naechste, federt sie neu herein. */
+  el.classList.remove('on'); void el.offsetWidth;
   el.classList.add('on');
   el.classList.toggle('klickbar', !!bleib);
   clearTimeout(toast._t);
   if(!bleib) toast._t = setTimeout(()=>el.classList.remove('on'), 2600);
+}
+
+/* ─── Pop-ups: ein Weg auf, ein Weg zu ───
+   Fuer Blaetter (.sheet), Rueckfragen (.pkbar) und die Feier. Vorher
+   hatte jedes seine eigenen Zeilen dafuer, und vier davon verschwanden
+   ohne Bewegung. Beim Schliessen traegt es kurz .zu und nimmt in der
+   Zeit keine Tipps mehr an. */
+const POP_DAUER = 290;
+function popOffen(el){ return !!el && el.classList.contains('on') && !el.classList.contains('zu'); }
+function popAuf(el){
+  if(!el) return;
+  clearTimeout(el._popZu);
+  mjWecken(el);
+  el.classList.remove('zu');
+  el.classList.add('on');
+  el.setAttribute('aria-hidden', 'false');
+}
+function popZu(el){
+  if(!popOffen(el)) return;
+  el.setAttribute('aria-hidden', 'true');
+  const karte = el.querySelector('.sheet-card');
+  const raeum = () => el.classList.remove('on', 'zu', 'frisch');
+  clearTimeout(el._popZu);
+  /* Mit dem Finger hinausgeworfen (.weg) ist die Karte schon draussen. */
+  if(zaRuhig() || (karte && karte.classList.contains('weg'))){ raeum(); return; }
+  el.classList.add('zu');
+  el._popZu = setTimeout(raeum, POP_DAUER);
+}
+/* Aendert sich der Inhalt, waechst die Karte weich mit statt zu springen. */
+function popHoehe(karte, tu){
+  const vor = karte ? karte.offsetHeight : 0;
+  if(karte && karte._hoehe) karte._hoehe.cancel();
+  tu();
+  if(!vor || zaRuhig() || typeof karte.animate !== 'function') return;
+  const nach = karte.offsetHeight;
+  if(Math.abs(vor - nach) < 2) return;
+  karte._hoehe = karte.animate([{ height:vor + 'px' }, { height:nach + 'px' }],
+    { duration:380, easing:'cubic-bezier(.32,.72,0,1)' });
+}
+/* Escape schliesst immer nur das Oberste: zuerst die Rueckfrage, dann das
+   Blatt darunter. true heisst, es gab etwas zu schliessen. */
+function popEscape(){
+  const wege = [['pkbar', pkBarZu], ['serbar', serBarZu], ['sab', sabZu], ['hrbar', hrBarZu], ['zabar', zaAbbrechenZu],
+    ['geb', schliesseFeier], ['sheet', closeSheet], ['pfsheet', pfZu], ['vsheet', verlaufZu], ['gsheet', gkZu]];
+  const w = wege.find(x => popOffen($('#' + x[0])));
+  if(w) w[1]();
+  return !!w;
 }
 
 /* ─── Neue Fassung ────────────────────────────────────────────────────
@@ -7560,7 +7448,7 @@ function toast(msg, bleib){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-26-0118';
+const APP_STAND = '2026-12-26-1021';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -7585,22 +7473,20 @@ try{ const ms = document.getElementById('m-stand'); if(ms) ms.textContent = stan
 function neuZeigen(){
   const el = $('#neuv');
   el.classList.remove('laedt');
-  $('#neuv-sub').textContent = 'Tippen um neu zu laden';
-  el.classList.add('on');
-  el.setAttribute('aria-hidden', 'false');
+  $('#neuv-mj').dataset.pose = 'jubel';
+  $('#neuv-sub').textContent = 'Jetzt laden';
+  popAuf(el);
   document.body.classList.add('locked');
 }
 function neuLaden(){
   const el = $('#neuv');
   if(!el.classList.contains('on') || el.classList.contains('laedt')) return;
   el.classList.add('laedt');
+  $('#neuv-mj').dataset.pose = 'uhr';
   $('#neuv-sub').textContent = 'Wird geladen …';
   setTimeout(() => location.reload(), 960);
 }
 $('#neuv').addEventListener('click', neuLaden);
-$('#neuv').addEventListener('keydown', e => {
-  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); neuLaden(); }
-});
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible') pruefeStand();
 });
@@ -8251,7 +8137,7 @@ function save(){
   /* Vor jedem Sichern gutschreiben und den Stand nachziehen — so trägt ihn
      auch die Cloud. */
   try{ if(ME){ urlaubGutschreiben(ME); kontenRechnen(ME); } }catch(e){ console.warn('[MOJI] Konten', e); }
-  try{ localStorage.setItem(STORE, JSON.stringify(DB)); }catch(e){ toast('Speichern nicht möglich'); }
+  try{ localStorage.setItem(STORE, JSON.stringify(DB)); }catch(e){ toast('Speichern nicht möglich', false, 'nein'); }
   cloudQueue();
 }
 let DB = load();
@@ -8616,7 +8502,7 @@ async function pkAdd(knopf){
   }catch(e){
     console.warn('[MOJI] Passkey anlegen:', e);
     PK_FEHLER = pkText(e);
-    toast(PK_FEHLER);
+    toast(PK_FEHLER, false, 'nein');
     paintPasskey();
     return false;
   }finally{
@@ -8664,20 +8550,20 @@ async function pkReset(){
     await pkRefresh();
     toast('Passkey deaktiviert');
     return true;
-  }catch(e){ toast('Deaktivieren nicht möglich'); return false; }
+  }catch(e){ toast('Deaktivieren nicht möglich', false, 'nein'); return false; }
 }
 
-/* ─── Der kleine Balken ───────────────────────────────────────────────
+/* ─── Die Rückfrage dazu ───────────────────────────────────────────────
    Ein Tipp auf die Menüzeile fragt genau eine Sache: aktiv → deaktivieren,
    orange → aktivieren, rot → nochmal versuchen. Sonst nichts. */
 function pkBarAuf(){
   const el = $('#pkbar'); if(!el) return;
   const stand = pkStand();
-  if(stand === 'laden'){ pkRefresh(); toast('Passkey wird geprüft …'); return; }
+  if(stand === 'laden'){ pkRefresh(); toast('Passkey wird geprüft …', false, 'tipp'); return; }
 
   el.classList.remove('aktiv','aus','problem');
   el.classList.add(stand);
-  $('#pkbar-i').innerHTML = PK_KEY;
+  $('#pkbar .mj').classList.toggle('bang', stand === 'problem');
 
   if(stand === 'aktiv'){
     $('#pkbar-b').textContent = 'Passkey deaktivieren?';
@@ -8699,16 +8585,9 @@ function pkBarAuf(){
   }
   $('#pkbar-ja').disabled = false;
   $('#pkbar-no').disabled = false;
-  el.classList.add('on');
-  el.setAttribute('aria-hidden','false');
-  requestAnimationFrame(() => el.classList.add('da'));
+  popAuf(el);
 }
-function pkBarZu(){
-  const el = $('#pkbar'); if(!el || !el.classList.contains('on')) return;
-  el.classList.remove('da');
-  el.setAttribute('aria-hidden','true');
-  setTimeout(() => el.classList.remove('on'), 300);
-}
+function pkBarZu(){ popZu($('#pkbar')); }
 async function pkBarJa(){
   const stand = pkStand();
   const ja = $('#pkbar-ja'), no = $('#pkbar-no');
@@ -10803,21 +10682,13 @@ function radZahl(von, bis, schritt, wert, beschriften, aendert){
 
 
 /* ─── Aussteigen ─────────────────────────────────────────────────── */
-function zaAbbrechenFragen(){
-  const el = $('#zabar'); if(!el) return;
-  el.classList.add('on');
-  el.setAttribute('aria-hidden','false');
-  requestAnimationFrame(() => el.classList.add('da'));
-}
-function zaAbbrechenZu(){
-  const el = $('#zabar'); if(!el || !el.classList.contains('on')) return;
-  el.classList.remove('da');
-  el.setAttribute('aria-hidden','true');
-  setTimeout(() => el.classList.remove('on'), 320);
-}
+function zaAbbrechenFragen(){ popAuf($('#zabar')); }
+function zaAbbrechenZu(){ popZu($('#zabar')); }
 $('#za-zu').addEventListener('click', zaAbbrechenFragen);
 $('#zabar').addEventListener('click', e => {
-  if(e.target.closest('[data-zazu]')) zaAbbrechenZu();
+  if(!e.target.closest('[data-zazu]')) return;
+  mjTut($('#zabar .mj'), 'froh hopp');
+  zaAbbrechenZu();
 });
 $('#zabar-ja').addEventListener('click', () => {
   zaAbbrechenZu();
@@ -12591,17 +12462,17 @@ function malFirmaKopf(){
 /* Die Getraenkekarte. Bis 25.12.2026 steckte sie in den Angaben zur Firma;
    jetzt liegt sie hinter der Pille mit der Zahl. */
 function gkAuf(){
-  if($('#gsheet').classList.contains('on')) return;
+  if(popOffen($('#gsheet'))) return;
   const g = teeGesamt();
   $('#gk-sub').textContent = 'Schick deinem Team einen Tee, einmal am Tag. Jeder zählt für euch beide.';
   $('#gk-liste').innerHTML = teeGitterHtml(g.level);
   if(window.__gReset) window.__gReset();
-  $('#gcard').scrollTop = 0;
-  $('#gsheet').classList.add('on');
+  popAuf($('#gsheet'));
+  $('#gk-roll').scrollTop = 0;
   document.body.classList.add('locked');
 }
 function gkZu(){
-  $('#gsheet').classList.remove('on');
+  popZu($('#gsheet'));
   document.body.classList.remove('locked');
 }
 /* Alle zehn Becher als Gitter. Steht auf der Getraenkekarte und
@@ -12658,7 +12529,7 @@ function becherTipp(e){
 }
 $('#v-firma').addEventListener('pointerdown', becherTipp);
 $('#gsheet').addEventListener('pointerdown', becherTipp);
-$('#gsheet').addEventListener('click', e => { if(e.target.dataset.close === 'gsheet') gkZu(); });
+$('#gsheet').addEventListener('click', e => { if(e.target.closest('[data-close="gsheet"]')) gkZu(); });
 $('#fi-tee').addEventListener('click', gkAuf);
 /* Ab der ersten Beruehrung bleibt die Reihenfolge, wie sie ist. */
 $('#v-firma').addEventListener('pointerdown', () => { FI.beruehrt = true; });
@@ -12731,16 +12602,16 @@ $('#fi-team').addEventListener('click', async e => {
     if(z && z.wartet && !z.schon_heute){
       TEE_PAARE[an].heuteSchon = false;
       malTeam(true);
-      toast('Erst wenn du einen zurückbekommst');
+      toast('Erst wenn du einen zurückbekommst', false, 'tipp');
     }
-    else if(z && z.schon_heute) toast('Heute hast du schon einen geschickt');
+    else if(z && z.schon_heute) toast('Heute hast du schon einen geschickt', false, 'tipp');
     else if(jetzt > vorher) toast('Level ' + jetzt + ' · ' + TEE[jetzt - 1].n + ' freigeschaltet');
     else toast('Bubble Tea unterwegs');
   }catch(err){
     console.warn('[MOJI] Tee senden', err);
     b.disabled = false;
     b.classList.remove('laeuft');
-    toast('Hat nicht geklappt — noch einmal versuchen');
+    toast('Hat nicht geklappt — noch einmal versuchen', false, 'nein');
   }
 });
 /* Der Becher fliegt vom Knopf zum Bild, dort springen ein paar Perlen auf.
@@ -13727,39 +13598,7 @@ async function teileKarte(){
     toast('Text kopiert — jetzt einfügen und abschicken');
     return;
   }catch(e){}
-  toast('Teilen geht auf diesem Gerät leider nicht');
-}
-
-/* Alle Ränge untereinander */
-function malRangliste(){
-  const nr = stufe();
-  $('#rl-sub').textContent = 'Du stehst auf Stufe ' + nr + ' von ' + RAENGE.length
-    + ' · ' + expAnzahl() + (expAnzahl() === 1 ? ' Monat' : ' Monate') + ' exportiert';
-  $('#rl-liste').innerHTML = RAENGE.map((r, i) => {
-    const n = i + 1, hier = n === nr, offen = n > nr;
-    const v = rangVars(r);
-    const stil = Object.keys(v).map(k => k + ':' + v[k]).join(';');
-    return '<div class="rl' + (hier ? ' hier' : '') + (offen ? ' zu' : '')
-      + '" style="' + stil + '">'
-      + '<span class="rl-nr">' + n + '</span>'
-      + '<span class="rl-t"><b>' + r.n + '</b><small>ab ' + stufeAb(n)
-      + (stufeAb(n) === 1 ? ' Monat' : ' Monaten') + '</small></span>'
-      + (hier ? '<span class="rl-hier">hier</span>' : '')
-      + '</div>';
-  }).join('');
-}
-function rangAuf(){
-  if($('#rsheet').classList.contains('on')) return;
-  malRangliste();
-  if(window.__rReset) window.__rReset();
-  $('#rcard').scrollTop = 0;
-  $('#rsheet').classList.add('on');
-  document.body.classList.add('locked');
-}
-function rangZu(){
-  $('#rsheet').classList.remove('on');
-  document.body.classList.remove('locked');
-  zurueckInsMenu();
+  toast('Teilen geht auf diesem Gerät leider nicht', false, 'nein');
 }
 
 /* Der Verlauf: in der Exportansicht steckt nur ein Knopf, die Liste liegt
@@ -13793,24 +13632,24 @@ function malVerlauf(){
     : 'Noch nichts exportiert.';
   let jahr = null, h = '';
   v.forEach(o => {
-    if(o.y !== jahr){ jahr = o.y; h += '<span class="exh-jahr">' + jahr + '</span>'; }
+    if(o.y !== jahr){ h += (jahr === null ? '' : '</div>') + '<span class="exh-jahr">' + o.y + '</span><div class="exh-g">'; jahr = o.y; }
     h += '<div class="exh-z">'
       + '<span class="exh-hk" aria-hidden="true">' + PK_HAKEN + '</span>'
       + '<span class="exh-t"><b>' + MONTHS[o.m] + '</b>'
       + '<small>abgegeben am ' + fmtStempel(o.ts) + (ME.buero && ME.buero[o.y + '-' + o.m] ? ' · im Büro' : '') + '</small></span></div>';
   });
-  box.innerHTML = h;
+  box.innerHTML = h + (jahr === null ? '' : '</div>');
 }
 function verlaufAuf(){
-  if($('#vsheet').classList.contains('on')) return;
+  if(popOffen($('#vsheet'))) return;
   malVerlauf();
   if(window.__vReset) window.__vReset();
-  $('#vcard').scrollTop = 0;
-  $('#vsheet').classList.add('on');
+  popAuf($('#vsheet'));
+  $('#vl-roll').scrollTop = 0;
   document.body.classList.add('locked');
 }
 function verlaufZu(){
-  $('#vsheet').classList.remove('on');
+  popZu($('#vsheet'));
   document.body.classList.remove('locked');
 }
 
@@ -14639,7 +14478,7 @@ async function jrTeilen(){
     catch(e){ if(e && e.name === 'AbortError') return; }
   }
   try{ await navigator.clipboard.writeText(text); toast('Text kopiert — jetzt einfügen und abschicken'); }
-  catch(e){ toast('Teilen geht auf diesem Gerät nicht'); }
+  catch(e){ toast('Teilen geht auf diesem Gerät nicht', false, 'nein'); }
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -14880,11 +14719,12 @@ function malPostfach(){
   $('#pf-sub').textContent = neu === 0
     ? 'Alles gelesen'
     : neu + (neu === 1 ? ' neue Nachricht' : ' neue Nachrichten');
-  $('#pf-alle').disabled = neu === 0;
+  $('#pf-fuss').hidden = neu === 0;
+  $('#pfcard').classList.toggle('leer', !liste.length);
   if(!liste.length){
-    $('#pf-liste').innerHTML = '<p class="pfleer">'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg>'
-      + 'Noch keine Nachrichten.<br>Hier melden wir uns, wenn es etwas Neues gibt.</p>';
+    $('#pf-liste').innerHTML = '<p class="pfleer"><span class="mj" data-pose="brief" aria-hidden="true"></span>'
+      + 'Noch keine Nachrichten.</p>';
+    mjWecken($('#pf-liste'));
     return;
   }
   const HAKEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" '
@@ -14899,7 +14739,7 @@ function malPostfach(){
       +     '<i>' + postDatum(n.datum) + ' · ' + (n.von ? esc(n.von) : 'MOJI') + '</i></span>'
       +   (ist
           ? '<span class="pfm-haken" aria-label="Gelesen">' + HAKEN + '</span>'
-          : '<span class="pfm-marke">neu</span>')
+          : '<span class="pfm-marke">Neu</span>')
       +   '<svg class="pfm-pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
       + '</button>'
       + (auf
@@ -14988,21 +14828,20 @@ $('#pf-liste').addEventListener('click', e => {
   malPostfach();
 });
 function pfAuf(){
-  if($('#pfsheet').classList.contains('on')) return;
+  if(popOffen($('#pfsheet'))) return;
   _pfOffen = undefined;            /* beim Oeffnen neu entscheiden */
   malPostfach();
   if(window.__pfReset) window.__pfReset();
+  popAuf($('#pfsheet'));
   $('#pf-liste').scrollTop = 0;
-  $('#pfsheet').classList.add('on');
   document.body.classList.add('locked');
 }
 function pfZu(){
-  $('#pfsheet').classList.remove('on');
+  popZu($('#pfsheet'));
   document.body.classList.remove('locked');
   zurueckInsMenu();
 }
 $('#postfach').addEventListener('click', () => { _vonMenu = true; pfAuf(); });
-$('#pf-zu').addEventListener('click', pfZu);
 $('#mk-zu').addEventListener('click', karteZu);
 /* Ein Tipp dreht die Karte um — wie bisher. Vorne steht, wer und wie
    weit; hinten die Angaben, fuer die vorne kein Platz ist.
@@ -15035,12 +14874,9 @@ $('#jr-banner').addEventListener('click', e => jrAuf({ x:e.clientX || innerWidth
    Karten oben rechts), waere das ein Versprechen ohne Folge: etwas
    gibt nach und dann passiert nichts. */
 $('#mk-teilen').addEventListener('click', teileKarte);
-$('#rsheet').addEventListener('click', e => { if(e.target.dataset.close === 'rsheet') rangZu(); });
-$('#vsheet').addEventListener('click', e => { if(e.target.dataset.close === 'vsheet') verlaufZu(); });
+$('#vsheet').addEventListener('click', e => { if(e.target.closest('[data-close="vsheet"]')) verlaufZu(); });
 $('#ex-histbtn').addEventListener('click', verlaufAuf);
-$('#pfsheet').addEventListener('click', e => {
-  if(e.target.dataset.close === 'pfsheet') pfZu();
-});
+$('#pfsheet').addEventListener('click', e => { if(e.target.closest('[data-close="pfsheet"]')) pfZu(); });
 $('#pf-alle').addEventListener('click', () => pfMerke(alleNachrichten().map(n => n.id)));
 
 /* ═══════════════════════════════════════════════════════════
@@ -15871,7 +15707,7 @@ function monatSetzen(r){
 function monatBlaettern(r, sofortDa){
   if(_blaettert) return;
   if(!monatMoeglich(r)){
-    toast('Weiter zurück als Jänner ' + START.y + ' geht es nicht.');
+    toast('Weiter zurück als Jänner ' + START.y + ' geht es nicht.', false, 'tipp');
     blattZurueck();
     return;
   }
@@ -16025,23 +15861,28 @@ function feiern(tag){
   const geb = gebInMonat(CAL.m); if(!geb) return;
   const alter = CAL.y - geb.jahr;
   $('#geb-img').src = avDatei(avNummer());
-  $('#geb-name').textContent = ME.vorname + (ME.nachname ? ' ' + ME.nachname : '') + '!';
-  $('#geb-age').textContent = alter > 0 && alter < 130
-    ? 'Heute werden es ' + alter + ' Jahre — der ' + tag + '. ' + MONTHS[CAL.m] + ' gehört dir.'
-    : 'Der ' + tag + '. ' + MONTHS[CAL.m] + ' gehört dir.';
+  $('#geb-name').textContent = ME.vorname;
+  /* Das Geschenk laesst sich den ganzen Monat antippen, darum steht hier
+     das Datum und nicht „heute". */
+  $('#geb-age').textContent = (alter > 0 && alter < 130 ? alter + ' Jahre am ' : 'Dein Tag ist der ') + tag + '. ' + MONTHS[CAL.m]
+    + '. Schön, dass es dich gibt.';
   const ov = $('#geb');
   ov.classList.remove('on');
   void ov.offsetWidth;                 /* erzwingt den Neustart der Animationen */
-  ov.classList.add('on');
+  popAuf(ov);
   document.body.classList.add('locked');
   try{ konfetti(); }catch(err){ console.warn('Konfetti nicht möglich', err); }
   /* Kein Zeitschloss: das Fenster bleibt, bis jemand „Danke!" drückt. */
 }
 function schliesseFeier(){
   clearTimeout(_gTimer);
-  $('#geb').classList.remove('on');
+  popZu($('#geb'));
   document.body.classList.remove('locked');
-  const cv = $('#gcanvas'); if(cv){ cancelAnimationFrame(cv.__anim); cv.__anim = null; }
+  /* Das Konfetti faellt weiter, bis die Karte ausgeblendet ist. */
+  _gTimer = setTimeout(() => {
+    if($('#geb').classList.contains('on')) return;
+    const cv = $('#gcanvas'); if(cv){ cancelAnimationFrame(cv.__anim); cv.__anim = null; }
+  }, POP_DAUER + 20);
 }
 $('#geb-close').addEventListener('click', schliesseFeier);
 
@@ -16184,15 +16025,15 @@ function openSheet(y, m, d){
   SH._planText = plan.cfg ? { vm: plan.cfg.vmOn && plan.vm > 0 ? plan.cfg.vmFrom + '–' + plan.cfg.vmTo : '',
                               nm: plan.cfg.nmOn && plan.nm > 0 ? plan.cfg.nmFrom + '–' + plan.cfg.nmTo : '' } : { vm:'', nm:'' };
 
-  /* Kopf: das Kalenderblatt mit Wochentag und Tag, daneben ausgeschrieben
-     und darunter der Dienstplan des Tages. Das Jahr nur, wenn es nicht
-     das laufende ist. */
+  /* Kopf: das Kalenderblatt mit Monat und Tag, daneben der Wochentag und
+     darunter der Dienstplan des Tages. Das Jahr nur, wenn es nicht das
+     laufende ist. Vorher stand das Datum zweimal da und brach um. */
   const wt = new Date(y, m, d).getDay();
   SH.hatte = !!ev;
-  $('#sh-wt').textContent = DOWSHORT[wt];
+  $('#sh-wt').textContent = MSHORT[m];
   $('#sh-tag').textContent = d;
-  $('#sh-title').textContent = DOWFULL[wt] + ', ' + d + '. ' + MONTHS[m]
-    + (y !== new Date().getFullYear() ? ' ' + y : '');
+  $('#sh-title').innerHTML = DOWFULL[wt] + (y !== new Date().getFullYear() ? ' <i>' + y + '</i>' : '');
+  $('#sh-title').setAttribute('aria-label', DOWFULL[wt] + ', ' + d + '. ' + MONTHS[m] + ' ' + y);
   const planTxt = plan.vm + plan.nm > 0
     ? (plan.cfg.vmOn ? plan.cfg.vmFrom+'–'+plan.cfg.vmTo : '') +
       (plan.cfg.vmOn && plan.cfg.nmOn ? ' · ' : '') +
@@ -16227,29 +16068,28 @@ function openSheet(y, m, d){
     const grund = SH.type === t ? '' : shGesperrt(t);
     return '<button class="sho'+(SH.type===t?' on':'')+(grund?' zu':'')+'" data-t="'+t+'" aria-pressed="'+(SH.type===t)+'"'
       + (grund ? ' disabled' : '') + '>'
-      + '<span class="sho-i">'+ICONS[t]+'</span>'
+      + '<span class="sho-i">'+ICONS[t]+'<span class="sho-haken" aria-hidden="true">'+SHO_HAKEN+'</span></span>'
       + '<span class="sho-t"><b>'+SHO_NAME[t]+'</b><small>'+(grund || SHO_SATZ[t])+'</small></span>'
-      + '<span class="sho-haken" aria-hidden="true">'+SHO_HAKEN+'</span>'
       + '</button>';
   }).join('');
   _shArt = undefined;
   paintSheet();
   if(window.__sheetReset) window.__sheetReset();   /* unverschoben beginnen */
   const blatt = $('#sheet');
-  clearTimeout(_shZu);
-  blatt.classList.remove('zu');
-  blatt.classList.add('on', 'frisch');
+  popAuf(blatt);
+  blatt.classList.add('frisch');
+  $('#sh-roll').scrollTop = 0;
   clearTimeout(_shFrisch);
   _shFrisch = setTimeout(() => blatt.classList.remove('frisch'), 900);
   document.body.classList.add('locked');
 }
 /* Die Kacheln sagen in einem Satz, was die Art bewirkt. */
-const SHO_NAME = { urlaub:'Urlaub', krank:'Krankenstand', zeit:'Zeitausgleich', eigen:'Eigener Vermerk' };
+const SHO_NAME = { urlaub:'Urlaub', krank:'Krankenstand', zeit:'Zeitausgleich', eigen:'<i>Eigener </i>Vermerk' };
 const SHO_SATZ = { urlaub:'Vom Urlaub abgezogen', krank:'Ohne Abzug vom Urlaub',
-                   zeit:'Sammeln oder einlösen', eigen:'Freier Text, z.\u00a0B. Schulung' };
+                   zeit:'Sammeln oder einlösen', eigen:'Zum Beispiel Schulung' };
 const SHO_HAKEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" '
   + 'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>';
-let _shZu = null, _shFrisch = null, _shArt;
+let _shFrisch = null, _shArt;
 /* Die Farbe der gewählten Art geht aufs Blatt — Kalenderblatt, Umschalter
    und Knopf lesen sie von dort. Aus den Farbmarken der Fassung, damit sie
    im Hellen wie im Dunkeln stimmt. */
@@ -16320,18 +16160,15 @@ function malKontingent(){
       const neu = standMit(k, { t:'zeit', za:za }) || {};
       el.innerHTML = 'Zeitausgleich-Konto: <b>' + fmtVz(jetzt.za || 0) + ' h</b>'
         + (Math.abs((neu.za || 0) - (jetzt.za || 0)) > 0.001
-            ? ' <i>· nach diesem Tag ' + fmtVz(neu.za || 0) + ' h</i>' : '');
+            ? ' <i>· danach ' + fmtVz(neu.za || 0) + ' h</i>' : '');
     }
   }
   zeigen('#sh-konto', zeig);
 }
 function paintSheet(){
   const za = SH.type === 'zeit';
-  /* Ist eine Art gewählt, treten die anderen weg — mitanimiert über die
-     Höhe, damit das Blatt nicht springt. Ein Tipp auf die gewählte Art
-     holt alle zurück. */
   /* Die gewählte Art leuchtet mit Haken, die anderen treten zurück und
-     bleiben antippbar. */
+     bleiben antippbar. Ein Tipp auf die gewählte nimmt sie zurück. */
   $$('#sh-opts .sho').forEach(o => {
     const dran = o.dataset.t === SH.type;
     o.classList.toggle('on', dran);
@@ -16348,9 +16185,12 @@ function paintSheet(){
     }
     _shArt = SH.type;
   }
-  /* Kurz, damit es neben „Abbrechen" passt — welche Art, sagt die Farbe. */
-  $('#sh-save-t').textContent = !SH.type ? 'Art wählen' : SH.hatte ? 'Speichern' : 'Eintragen';
-  $('#sh-del').textContent = SH.hatte ? 'Zurücksetzen' : 'Abbrechen';
+  /* Welche Art, sagt die Farbe. Ohne Wahl gibt es nichts einzutragen, ohne
+     Eintrag nichts zurueckzusetzen — dann steht der Knopf auch nicht da. */
+  $('#sh-save-t').textContent = SH.hatte ? 'Speichern' : 'Eintragen';
+  $('#sh-save').hidden = !SH.type;
+  $('#sh-del').hidden = !SH.hatte;
+  $('#sh-fuss').hidden = !SH.type && !SH.hatte;
   /* Beim Zeitausgleich entscheidet die Zahl, nicht Vormittag oder Nachmittag.
      Ohne Dienst und am Feiertag gibt es keinen Umfang. Halbe Tage nur,
      wo es zwei Dienstbloecke gibt — sonst ist der halbe der ganze Tag. */
@@ -16426,7 +16266,11 @@ function malZa(){
   const halb = r25(geplant / 2);
   const minus = SH.zaDir === 'minus';
 
-  $$('#sh-zadir button').forEach(b => b.classList.toggle('on', b.dataset.dir === SH.zaDir));
+  const rtg = $('#sh-zadir');
+  $$('button', rtg).forEach(b => b.classList.toggle('on', b.dataset.dir === SH.zaDir));
+  rtg.classList.toggle('minus', minus);
+  rtg.classList.toggle('plus', !minus);
+  rtg.style.setProperty('--i', minus ? 0 : 1);
   $('#sh-zah').textContent = (minus ? '−' : '+') + fmtH(SH.zaH);
   const w = $('#sh-zah').closest('.zawert');
   w.classList.toggle('minus', minus);
@@ -16452,9 +16296,6 @@ function zaOben(){
   return Math.max(ZA_SCHRITT, SH._feiertag ? 24 : r25(24 - g - (SH._pause || 0)));
 }
 
-/* Schließen: die Karte geht nach unten weg, erst dann ist das Blatt zu.
-   Kam sie schon mit dem Finger nach unten geworfen (.weg), ist sie
-   bereits draußen — dann sofort. */
 /* ─── Was an einem Tag gehen kann ─────────────────────────────────
    Nachgerechnet am 27.09.2026: Urlaub und Krankenstand an einem Tag
    ohne Dienst zaehlten nichts, am Feiertag gilt ohnehin der Feiertag
@@ -16553,18 +16394,25 @@ function shAwGrund(){
   return 'An diesem Tag hast du keinen Dienst';
 }
 function closeSheet(){
-  const bl = $('#sheet');
   document.body.classList.remove('locked');
-  clearTimeout(_shZu);
-  let still = false;
-  try{ still = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
-  const karte = bl.querySelector('.sheet-card');
-  if(!bl.classList.contains('on') || still || (karte && karte.classList.contains('weg'))){
-    bl.classList.remove('on', 'zu', 'frisch'); return;
-  }
-  bl.classList.add('zu');
-  _shZu = setTimeout(() => bl.classList.remove('on', 'zu', 'frisch'), 250);
+  popZu($('#sheet'));
 }
+/* Was sich im Blatt aendert, bewegt sich: die Karte waechst mit, und die
+   vier Kacheln ruecken an ihren neuen Platz. Gemessen wird innerhalb der
+   Karte, denn die veraendert dabei selbst ihre Hoehe. */
+function shUmbau(tu){
+  const k = $$('#sh-opts .sho'), wo = x => [x.offsetLeft + x.offsetWidth / 2, x.offsetTop + x.offsetHeight / 2, x.offsetWidth];
+  const vor = k.map(wo);
+  popHoehe($('#sheet .sheet-card'), tu);
+  if(zaRuhig()) return;
+  k.forEach((x, i) => {
+    const n = wo(x), dx = vor[i][0] - n[0], dy = vor[i][1] - n[1];
+    if(!n[2] || typeof x.animate !== 'function' || Math.abs(dx) + Math.abs(dy) < 2) return;
+    x.animate([{ transform:'translate(' + dx + 'px,' + dy + 'px) scale(' + Math.max(.7, Math.min(1.35, vor[i][2] / n[2])).toFixed(3) + ')' },
+               { transform:'none' }], { duration:420, easing:'cubic-bezier(.32,.72,0,1)' });
+  });
+}
+const shMal = () => shUmbau(paintSheet);
 /* Nach dem Eintragen blitzt der Tag im Kalender kurz auf — wie beim Zeitraum. */
 function tagBlitz(k){
   FLASH = new Set([k]); FLASH_ORDER = [k];
@@ -16586,20 +16434,20 @@ function wireSheetDrag(griffId, blattId, zu, rollId, karteWahl, grundWahl){
   const blatt = document.getElementById(blattId);
   const griff = document.getElementById(griffId);
   const karte = blatt && blatt.querySelector(karteWahl || '.sheet-card');
-  /* Beim Postfach rollt nicht die Karte, sondern die Liste darin. Ohne
-     das hier würde ein Wisch nach unten mitten im Lesen das Blatt zuziehen. */
+  /* Es rollt nicht die Karte, sondern ein Teil darin. Ohne das hier würde
+     ein Wisch nach unten mitten im Lesen das Blatt zuziehen. */
   const rollStand = () => {
     const r = rollId && document.getElementById(rollId);
     return r ? r.scrollTop : (karte ? karte.scrollTop : 0);
   };
   const grund = blatt && blatt.querySelector(grundWahl || '.sheet-bd');
   if(!karte) return () => {};
-  let start = 0, weg = 0, zeit = 0, zieht = false, offen = false, vomGriff = false;
+  let start = 0, weg = 0, zeit = 0, zieht = false, offen = false, vomGriff = false, amKopf = false;
 
   const auf = () => {
     karte.classList.remove('zieht','zurueck','weg');
     karte.style.transform = '';
-    if(grund) grund.style.opacity = '';
+    if(grund) grund.style.opacity = grund.style.transition = '';
     zieht = offen = vomGriff = false; weg = 0;
   };
 
@@ -16610,6 +16458,9 @@ function wireSheetDrag(griffId, blattId, zu, rollId, karteWahl, grundWahl){
   function ab(e, vomGriffHer){
     if(e.pointerType === 'mouse' && e.button !== 0) return;
     if(!vomGriffHer && tabu(e.target)) return;
+    /* Der Kopf rollt nicht mit: dort zieht der Finger auch dann, wenn die
+       Liste darunter schon weitergerollt ist. */
+    amKopf = !!(e.target && e.target.closest && e.target.closest('.shead'));
     zieht = true; offen = vomGriffHer; vomGriff = vomGriffHer;
     start = e.clientY; weg = 0; zeit = performance.now();
     if(vomGriffHer){
@@ -16624,7 +16475,7 @@ function wireSheetDrag(griffId, blattId, zu, rollId, karteWahl, grundWahl){
     if(!offen){
       /* Erst ab acht Pixeln entscheiden, wohin die Bewegung will. */
       if(Math.abs(dy) < 8) return;
-      if(dy < 0 || rollStand() > 1){ zieht = false; return; }
+      if(dy < 0 || (!amKopf && rollStand() > 1)){ zieht = false; return; }
       offen = true;
       karte.classList.add('zieht'); karte.classList.remove('zurueck','weg');
       try{ if(e.pointerId != null) e.currentTarget.setPointerCapture(e.pointerId); }catch(err){}
@@ -16646,7 +16497,8 @@ function wireSheetDrag(griffId, blattId, zu, rollId, karteWahl, grundWahl){
     /* Entweder weit genug gezogen oder schnell genug gewischt. */
     if(weg > Math.min(150, hoch * .3) || (schwung > .55 && weg > 30)){
       karte.classList.add('weg');
-      karte.style.transform = 'translateY(' + (hoch + 40) + 'px)';
+      karte.style.transform = 'translateY(' + (hoch + 70) + 'px)';
+      if(grund){ grund.style.transition = 'opacity .24s'; grund.style.opacity = '0'; }
       setTimeout(() => { zu(); auf(); }, 250);
     } else {
       karte.classList.add('zurueck');
@@ -16690,11 +16542,10 @@ function wireSheetDrag(griffId, blattId, zu, rollId, karteWahl, grundWahl){
   return auf;
 }
 $('#hallo').addEventListener('click', grussEnde);
-window.__sheetReset = wireSheetDrag('sh-grab', 'sheet', closeSheet);
+window.__sheetReset = wireSheetDrag('sh-grab', 'sheet', closeSheet, 'sh-roll');
 window.__pfReset    = wireSheetDrag('pf-grab', 'pfsheet', pfZu, 'pf-liste');
-window.__rReset     = wireSheetDrag('r-grab',  'rsheet',  rangZu);
-window.__vReset     = wireSheetDrag('v-grab',  'vsheet',  verlaufZu);
-window.__gReset     = wireSheetDrag('g-grab',  'gsheet',  gkZu);
+window.__vReset     = wireSheetDrag('v-grab',  'vsheet',  verlaufZu, 'vl-roll');
+window.__gReset     = wireSheetDrag('g-grab',  'gsheet',  gkZu, 'gk-roll');
 /* Die zwei Blaetter der Anmeldung — gleiche Geste, anderes Gehaeuse. */
 window.__mailReset  = wireSheetDrag('mail-grab', 'lg-mailstep', () => blattZu('lg-mailstep', true),
                                     null, '.blatt-karte', '.blatt-grund');
@@ -16704,11 +16555,11 @@ $('#sh-opts').addEventListener('click', e => {
   const b = e.target.closest('[data-t]'); if(!b || b.disabled) return;
   /* Ein Tipp auf eine andere Art wechselt, nochmal auf die gewählte nimmt sie zurück. */
   SH.type = SH.type === b.dataset.t ? null : b.dataset.t;
-  paintSheet();
+  shMal();
 });
 $('#sh-scope').addEventListener('click', e => {
   const b = e.target.closest('[data-s]'); if(!b || b.disabled) return;
-  SH.scope = b.dataset.s; paintSheet();
+  SH.scope = b.dataset.s; shMal();
 });
 $('#sh-text').addEventListener('input', e => SH.text = e.target.value);
 /* Die Menge lässt sich nur über diese beiden Knöpfe verstellen, immer in
@@ -16716,14 +16567,14 @@ $('#sh-text').addEventListener('input', e => SH.text = e.target.value);
    über die Stunden, die an dem Tag geplant sind. */
 function zaSetz(v){
   SH.zaH = Math.max(ZA_SCHRITT, Math.min(zaOben(), r25(v)));
-  paintSheet();
+  shMal();
 }
 $('#sh-zadir').addEventListener('click', e => {
   const b = e.target.closest('[data-dir]'); if(!b || b.disabled) return;
   /* Von einer Einloesung, die nichts zaehlte, bewusst zu Sammeln: mit
      einer Stunde neu anfangen, nicht die alte Menge umdrehen. */
   if(SH._zaTot && b.dataset.dir === 'plus' && SH.zaDir === 'minus'){ SH._zaTot = false; SH.zaH = ZA_START; }
-  SH.zaDir = b.dataset.dir; paintSheet();
+  SH.zaDir = b.dataset.dir; shMal();
 });
 $('#sh-zaminus').addEventListener('click', () => zaSetz(SH.zaH - ZA_SCHRITT));
 $('#sh-zaplus') .addEventListener('click', () => zaSetz(SH.zaH + ZA_SCHRITT));
@@ -16737,9 +16588,9 @@ $('#sh-save').addEventListener('click', () => {
   if(!SH.type) return;
   const k = key(SH.y, SH.m, SH.d);
   if(SH.type === 'zeit'){
-    if(SH.zaH <= 0){ toast('Bitte Stunden wählen'); return; }
+    if(SH.zaH <= 0){ toast('Bitte Stunden wählen', false, 'tipp'); return; }
     if(SH.zaDir === 'minus' && ((SH._geplant || 0) <= 0 || SH._feiertag)){
-      toast(SH._feiertag ? 'Am Feiertag gibt es nichts einzulösen' : 'An einem dienstfreien Tag gibt es nichts einzulösen');
+      toast(SH._feiertag ? 'Am Feiertag gibt es nichts einzulösen' : 'An einem dienstfreien Tag gibt es nichts einzulösen', false, 'tipp');
       return;
     }
     const za = r25(SH.zaDir === 'minus' ? -SH.zaH : SH.zaH);
@@ -16891,20 +16742,13 @@ function serFrage(keys){
   i.innerHTML = ICONS[e.t] || '';
   i.style.color = (TYPES[e.t] && TYPES[e.t].color) || '';
   const n = serieTageZahl(keys);
-  $('#ser-b').textContent = art + ' · ' + n + (n === 1 ? ' Tag' : ' Tage');
+  $('#ser-b').textContent = art + ' zurücksetzen?';
   $('#ser-s').textContent = fmtDay(datAusKey(keys[0])) + ' bis '
                           + fmtDay(datAusKey(keys[keys.length - 1]));
   $('#ser-alle').textContent = 'Alle ' + n + (n === 1 ? ' Tag' : ' Tage');
-  el.classList.add('on');
-  el.setAttribute('aria-hidden','false');
-  requestAnimationFrame(() => el.classList.add('da'));
+  popAuf(el);
 }
-function serBarZu(){
-  const el = $('#serbar'); if(!el || !el.classList.contains('on')) return;
-  el.classList.remove('da');
-  el.setAttribute('aria-hidden','true');
-  setTimeout(() => el.classList.remove('on'), 300);
-}
+function serBarZu(){ popZu($('#serbar')); }
 $('#serbar').addEventListener('click', e => {
   if(e.target.closest('[data-close="serbar"]')){ serBarZu(); return; }
   if(e.target.closest('#ser-tag')){
@@ -16920,8 +16764,7 @@ $('#serbar').addEventListener('click', e => {
 });
 
 $('#sh-del').addEventListener('click', () => {
-  /* Ohne Eintrag gibt es nichts zurückzusetzen — dann schließt der Knopf nur. */
-  if(!SH.hatte){ closeSheet(); return; }
+  if(!SH.hatte) return;
   const serie = serieVon(SH.y, SH.m, SH.d);
   /* Nur fragen, wenn es etwas zu entscheiden gibt. */
   if(serie.length > 1){ serFrage(serie); return; }
@@ -17203,7 +17046,7 @@ $('#zrk-opts').addEventListener('click', e => {
   const b = e.target.closest('[data-zt]'); if(!b) return;
   zrAn(b.dataset.zt);
 });
-$('#zr-weg').addEventListener('click', () => { zrAus(); toast('Abgebrochen'); });
+$('#zr-weg').addEventListener('click', () => { zrAus(); toast('Abgebrochen', false, 'tipp'); });
 /* Ein Tipp auf ein ausgefülltes Feld nimmt den Tag wieder heraus: Von
    fängt ganz von vorn an, Bis fragt nur das Ende neu. */
 $('#zrs-von').addEventListener('click', () => {
@@ -17225,7 +17068,7 @@ function qFinish(title, sub, keys){
 }
 $('#zr-ok').addEventListener('click', () => {
   if(_qBusy) return;
-  if(!qRange()){ toast('Zuerst die Tage im Kalender antippen'); return; }
+  if(!qRange()){ toast('Zuerst die Tage im Kalender antippen', false, 'tipp'); return; }
   const hit = [];
   /* Die Kennung haelt die Tage zusammen: erster bis letzter Tag, damit
      sie auch in der Datenbank lesbar bleibt. Daran erkennt das
@@ -17251,7 +17094,7 @@ $('#zr-ok').addEventListener('click', () => {
     ME.events[k] = { t:Q.type, s:'full', text:text, aw:false, ser:ser };
     hit.push(k); return true;
   });
-  if(!hit.length){ toast('In diesem Zeitraum liegt kein Arbeitstag'); return; }
+  if(!hit.length){ toast('In diesem Zeitraum liegt kein Arbeitstag', false, 'tipp'); return; }
   frei.forEach(([k, ev]) => { ME.events[k] = ev; hit.push(k); });
   hit.sort();
   freiAufraeumen();
@@ -17625,7 +17468,7 @@ $('#sig-neu').addEventListener('click', sigLeeren);
 $('#sig-zu').addEventListener('click', sigZu);
 $('#sig-ok').addEventListener('click', () => {
   const bild = sigBild();
-  if(!bild){ toast('Bitte zuerst unterschreiben'); return; }
+  if(!bild){ toast('Bitte zuerst unterschreiben', false, 'tipp'); return; }
   SIG_BILD = bild;
   sigFalten().then(von => { sigZu(); buildPdf(exList(), von); });
 });
@@ -18266,7 +18109,7 @@ function exOverlay(list, von){
           if(laeuft || !teilen) return;
           laeuft = true;
           try{ await teilen(); fertig(); }
-          catch(e){ if(!e || e.name !== 'AbortError') toast('Teilen hat nicht geklappt'); }
+          catch(e){ if(!e || e.name !== 'AbortError') toast('Teilen hat nicht geklappt', false, 'nein'); }
           laeuft = false;
         };
         const kT = $('#ex-teilen', ov), kS = $('#ex-senden', ov);
@@ -18554,8 +18397,8 @@ function bueroKennung(){
    Historie vor dem 13. September 2026. */
 async function buildPdf(list, von = null){
   if(_busy) return;
-  if(!list.length){ toast('Kein Monat gewählt'); return; }
-  if(!window.jspdf || !window.jspdf.jsPDF){ toast('PDF-Bibliothek nicht geladen — bitte online neu laden'); return; }
+  if(!list.length){ toast('Kein Monat gewählt', false, 'tipp'); return; }
+  if(!window.jspdf || !window.jspdf.jsPDF){ toast('PDF-Bibliothek nicht geladen — bitte online neu laden', false, 'nein'); return; }
   _busy = true;
   $('#ex-go').disabled = true;
   const ov = exOverlay(list, von), t0 = performance.now();
@@ -18631,7 +18474,7 @@ async function buildPdf(list, von = null){
   }catch(err){
     console.error(err);
     if(ov){ ov.stop(); if(ov.el) ov.el.remove(); }
-    toast('Export fehlgeschlagen');
+    toast('Export fehlgeschlagen', false, 'nein');
   }
   /* Und wieder fort: beim naechsten Export wird neu unterschrieben. */
   SIG_BILD = null;
@@ -18764,7 +18607,7 @@ function pdfZeigen(inhalt, name, datei, e){
     if(was === 'speichern') pdfSpeichern(_pdfv && _pdfv.adresse, name);
     if(was === 'teilen' && datei){
       navigator.share({ files:[datei], title:name }).catch(err => {
-        if(!err || err.name !== 'AbortError') toast('Teilen hat nicht geklappt');
+        if(!err || err.name !== 'AbortError') toast('Teilen hat nicht geklappt', false, 'nein');
       });
     }
     if(was === 'zoom') pdfvLupe(el);
@@ -18860,10 +18703,6 @@ let _menuZu = null;
    Menü stehen — sonst landet man ohne Grund im Kalender. Diese Merkfahne
    wird beim Öffnen gesetzt und beim Zurückkehren verbraucht. */
 let _vonMenu = false;
-function blurHalten(an){
-  const el = $('#blurhalt'); if(!el) return;
-  el.classList.toggle('on', !!an);
-}
 function zurueckInsMenu(){
   if(!_vonMenu) return;
   _vonMenu = false;
@@ -18877,7 +18716,6 @@ function zurueckInsMenu(){
      Zurückgehen aus jedem Untermenü auftrat. Jetzt steht das Menü sofort
      wieder da, und zwar ohne Einlaufen: es war ja schon da. */
   const m = $('#menu');
-  blurHalten(false);
   /* Karten und Postfach liegen nur DARUEBER, das Menue steht noch da.
      Bis 26.12.2026 baute es sich trotzdem ganz neu auf — man sah es
      kurz neu laden. Jetzt bleibt es, wie es ist. */
@@ -18951,13 +18789,6 @@ $('#pkbar').addEventListener('click', e => {
   if(e.target.dataset.close === 'pkbar'){ pkBarZu(); return; }
   if(e.target.closest('#pkbar-no')){ pkBarZu(); return; }
   if(e.target.closest('#pkbar-ja')) pkBarJa();
-});
-document.addEventListener('keydown', e => {
-  if(e.key === 'Escape' && $('#pkbar').classList.contains('on')) pkBarZu();
-  if(e.key === 'Escape' && $('#serbar').classList.contains('on')) serBarZu();
-  /* Escape bricht die Frage nach dem Gültigkeitsdatum ab — der Entwurf
-     bleibt dabei stehen, man landet wieder im Bearbeiten. */
-  if(e.key === 'Escape' && $('#sab').classList.contains('on')) sabZu();
 });
 /* ─── Osterei ───────────────────────────────────────────────────────
    Ein Tipp auf den Schriftzug, und das Maennchen schaut vorbei. Kein
@@ -19129,7 +18960,7 @@ async function abmeldenMitAbschied(){
   $('#lg-mail').value = ''; _mailPrev = ''; mailPaint();
   loginScreen();
   /* Ungesichertes wird nicht weggeworfen — aber gesagt. */
-  if(offen) setTimeout(() => toast('Letzte Änderungen noch nicht gesichert. Sie warten hier auf dich.'), GRUSS_WEG);
+  if(offen) setTimeout(() => toast('Letzte Änderungen noch nicht gesichert. Sie warten hier auf dich.', false, 'tipp'), GRUSS_WEG);
 }
 /* ─── Profil löschen ──────────────────────────────────────────────────
    Vorher lief hier ein blindes delete auf die Tabelle. In der Datenbank
@@ -19304,7 +19135,7 @@ async function loeschenJetzt(){
       dlZurueck();
       $('#dl-satz').textContent = 'Das hat nicht geklappt. Probier es später noch einmal.';
       mjTut($('#dl-mj'), 'oje');
-      if(!dlOffen()) toast('Löschen hat nicht geklappt');
+      if(!dlOffen()) toast('Löschen hat nicht geklappt', false, 'nein');
       return;
     }
   }
@@ -19341,7 +19172,7 @@ async function loeschenJetzt(){
 function hoursSichern(abIso){
   if(abIso){
     if(!schedWechsel(ME, abIso, DRAFT)){
-      toast('Das Datum liegt vor einem früheren Wechsel.');
+      toast('Das Datum liegt vor einem früheren Wechsel.', false, 'nein');
       return false;
     }
   } else {
@@ -19363,7 +19194,7 @@ $('#hr-save').addEventListener('click', () => {
   if(f){
     DRAFT.tab = f.w; _hrOffen = f.w + '-' + f.d;
     renderZeiten($('#sched-edit'), DRAFT, null);
-    toast(DOWFULL[f.d] + (clamp(DRAFT.weekCount || 1, 1, 4) > 1 ? ' in Woche ' + (f.w + 1) : '') + ': ' + f.text);
+    toast(DOWFULL[f.d] + (clamp(DRAFT.weekCount || 1, 1, 4) > 1 ? ' in Woche ' + (f.w + 1) : '') + ': ' + f.text, false, 'tipp');
     return;
   }
   if(schedGleich(ME.sched, DRAFT)){ hoursSichern(null); return; }
@@ -19480,49 +19311,39 @@ function hoursRaus(){
   hrBarAuf();
 }
 function hrBarAuf(){
-  const el = $('#hrbar'); if(!el) return;
-  el.classList.add('on');
-  el.setAttribute('aria-hidden','false');
-  requestAnimationFrame(() => el.classList.add('da'));
+  $('#hrbar .mj').classList.add('bang');          /* MOJI zittert um deine Aenderungen … */
+  popAuf($('#hrbar'));
 }
-function hrBarZu(){
-  const el = $('#hrbar'); if(!el || !el.classList.contains('on')) return;
-  el.classList.remove('da');
-  el.setAttribute('aria-hidden','true');
-  setTimeout(() => el.classList.remove('on'), 320);
-}
-$('#hrbar').addEventListener('click', e => { if(e.target.closest('[data-hrzu]')) hrBarZu(); });
+function hrBarZu(){ popZu($('#hrbar')); }
+$('#hrbar').addEventListener('click', e => {
+  if(!e.target.closest('[data-hrzu]')) return;
+  $('#hrbar .mj').classList.remove('bang');       /* … und freut sich, wenn du bleibst. */
+  mjTut($('#hrbar .mj'), 'froh hopp');
+  hrBarZu();
+});
 $('#hrbar-ja').addEventListener('click', () => {
   hrBarZu(); DRAFT = null; go('v-cal'); zurueckInsMenu();
 });
 wireWischRaus('v-hours', hoursRaus, hrGeaendert);
 
-/* ─── Die Leiste mit der Frage ───────────────────────────────── */
-const SAB_UHR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-  + 'stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/>'
-  + '<path d="M12 7v5.2l3.2 2"/></svg>';
+/* ─── Seit wann gelten sie? ───────────────────────────────── */
 /* Der Versatz vor der Wochenwahl im Datumsschritt: geht man zurueck zu
-   „Nur korrigieren" oder schliesst, gilt wieder er — sonst kippte der
+   „Schon immer" oder schliesst, gilt wieder er — sonst kippte der
    Rhythmus des ganzen Plans rueckwirkend (Pruefung vor dem Ausrollen). */
 let SAB_ALT = null;
 function sabAuf(){
   const el = $('#sab'); if(!el) return;
   SAB_ALT = DRAFT ? { offset: DRAFT.offset, basis: DRAFT.basis } : null;
-  $('#sab-i').innerHTML = SAB_UHR;
   sabSchritt(1);
-  el.classList.add('on');
-  el.setAttribute('aria-hidden', 'false');
-  requestAnimationFrame(() => el.classList.add('da'));
+  popAuf(el);
 }
 function sabZu(){
-  const el = $('#sab'); if(!el || !el.classList.contains('on')) return;
+  const el = $('#sab'); if(!popOffen(el)) return;
   if(DRAFT && SAB_ALT) Object.assign(DRAFT, SAB_ALT);
-  el.classList.remove('da');
-  el.setAttribute('aria-hidden', 'true');
-  setTimeout(() => el.classList.remove('on'), 300);
+  popZu(el);
 }
 /* Nur die laufende Woche getauscht, die Zeiten selbst gleich? Dann fragt
-   die Leiste nach dem Rhythmus statt nach „neuen Zeiten" — bei einem
+   die Karte nach der Woche statt nach den Zeiten — bei einem
    Wochendreher hat sich keine Zeit geaendert (Marco, 02.11.2026). */
 function sabNurWoche(){
   if(!DRAFT || !ME) return false;
@@ -19530,15 +19351,9 @@ function sabNurWoche(){
 }
 function sabSchritt(n){
   const eins = n === 1, woche = sabNurWoche();
-  $('#sab-b').textContent = eins
-    ? (woche ? 'War die Woche schon immer vertauscht?' : 'Gelten die neuen Zeiten schon immer?')
-    : (woche ? 'Ab welchem Tag gilt der neue Rhythmus?' : 'Ab welchem Tag gelten sie?');
-  $('#sab-s').textContent = eins
-    ? (woche ? 'Dann korrigieren — der Rhythmus stimmt danach auch rückwirkend. Hat er sich erst jetzt verschoben, etwa durch einen Tausch: ab einem Datum.'
-             : 'Ein Tippfehler soll überall verschwinden. Ein echter Wechsel darf die alten Monate nicht anfassen.')
-    : 'Alles davor bleibt ' + (woche ? 'im bisherigen Rhythmus' : 'mit den bisherigen Zeiten')
-      + ' gerechnet — auch schon abgegebene Monate.';
-  $('label[for="sab-ab"]').textContent = woche ? 'Neuer Rhythmus gilt ab' : 'Neue Zeiten gelten ab';
+  $('#sab-b').textContent = !eins ? 'Ab welchem Tag?' : woche ? 'Seit wann ist die Woche so?' : 'Seit wann gelten die Zeiten?';
+  $('#sab-s').textContent = eins ? '' : 'Davor bleibt alles, wie es war.';
+  $('#sab-mj').dataset.pose = eins ? 'uhr' : 'plan';
   if(eins && DRAFT && SAB_ALT) Object.assign(DRAFT, SAB_ALT);
   $('#sab-schritt1').hidden = !eins;
   $('#sab-schritt2').hidden = eins;
@@ -19561,7 +19376,6 @@ function sabSchritt(n){
        klar, welcher Plan dazwischen gegolten hat. */
     feld.min = grenze ? tagDanach(grenze) : '2015-01-01';
     sabRotMalen();
-    setTimeout(() => feld.focus(), 60);
   }
 }
 /* Bei 2 bis 4 Wochen: nach welcher Woche wird in der Woche des Stichtags
@@ -19583,13 +19397,13 @@ function sabRotMalen(){
   if(box.hidden) return;
   const mo = new Date(ab.getFullYear(), ab.getMonth(), ab.getDate() - (ab.getDay() + 6) % 7);
   const cur = rhythmusWoche(DRAFT, ab);
-  $('#sab-rot-t').textContent = 'In der Woche ab Montag, ' + mo.getDate() + '. ' + MONTHS[mo.getMonth()]
-    + ' (KW ' + isoWeek(mo) + '): wie arbeitest du da?';
+  $('#sab-rot-t').textContent = 'Wie arbeitest du in der Woche ab Montag, ' + mo.getDate() + '. ' + MONTHS[mo.getMonth()]
+    + ' (KW ' + isoWeek(mo) + ')?';
   $('#sab-rot-w').innerHTML = Array.from({ length:wc }, (_, i) => '<button data-sabrot="' + i + '"'
     + (i === cur ? ' class="on"' : '') + '>' + esc(wocheErkennbar(DRAFT, i)) + '<small>Woche ' + (i + 1) + '</small></button>').join('');
 }
-$('#sab-ab').addEventListener('input', sabRotMalen);
-$('#sab-ab').addEventListener('change', sabRotMalen);
+$('#sab-ab').addEventListener('input', () => popHoehe($('#sab-karte'), sabRotMalen));
+$('#sab-ab').addEventListener('change', () => popHoehe($('#sab-karte'), sabRotMalen));
 $('#sab-rot-w').addEventListener('click', e => {
   const b = e.target.closest('[data-sabrot]'); if(!b || !DRAFT) return;
   const ab = sabAbDatum(); if(!ab) return;
@@ -19599,14 +19413,14 @@ $('#sab-rot-w').addEventListener('click', e => {
   sabRotMalen();
 });
 $('#sab-korr').addEventListener('click', () => { if(hoursSichern(null)) sabZu(); });
-$('#sab-wechsel').addEventListener('click', () => sabSchritt(2));
-$('#sab-zurueck').addEventListener('click', () => sabSchritt(1));
+$('#sab-wechsel').addEventListener('click', () => popHoehe($('#sab-karte'), () => sabSchritt(2)));
+$('#sab-zurueck').addEventListener('click', () => popHoehe($('#sab-karte'), () => sabSchritt(1)));
 $('#sab-ok').addEventListener('click', () => {
   const v = $('#sab-ab').value;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){ toast('Bitte ein Datum wählen.'); return; }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){ toast('Bitte ein Datum wählen.', false, 'tipp'); return; }
   if(hoursSichern(v)) sabZu();
 });
-$('#sab').addEventListener('click', e => { if(e.target.dataset.close === 'sab') sabZu(); });
+$('#sab').addEventListener('click', e => { if(e.target.closest('[data-close="sab"]')) sabZu(); });
 
 /* ─── Verlauf der Fassungen ──────────────────────────────────────
    Ohne diese Liste stünde ein versehentlich falsch gesetztes Datum für
@@ -19688,9 +19502,10 @@ $('#tabbar').addEventListener('click', e => {
 /* Hier hing ein Horcher an #fabbar fuer die Knoepfe "Kalender" und
    "Export". Die gibt es seit der Leiste unten nicht mehr; seine beiden
    Sonderfaelle stehen jetzt im Horcher an #tabbar. */
-$('#sheet').addEventListener('click', e => { if(e.target.dataset.close === 'sheet') closeSheet(); });
+$('#sheet').addEventListener('click', e => { if(e.target.closest('[data-close="sheet"]')) closeSheet(); });
 document.addEventListener('keydown', e => {
-  if(e.key === 'Escape'){ closeSheet(); pfZu(); dlZu(); firmaZu(); menuZu(); if(zrModus()) zrAus(); }
+  if(e.key !== 'Escape' || popEscape()) return;
+  dlZu(); firmaZu(); menuZu(); if(zrModus()) zrAus();
 });
 /* Überall antippen beendet das Intro — nicht nur die Pille */
 /* Kein Überspringen: die vier Sekunden gehören der Marke. */
@@ -19704,12 +19519,12 @@ $('#sh-textwrap').insertAdjacentHTML('beforeend',
   + '<span id="sh-aw-t">Stunden als Arbeitszeit zählen</span></div>');
 $('#sh-aw').addEventListener('click', () => {
   if(shAwStunden() <= 0) return;
-  SH.aw = !SH.aw; paintSheet();
+  SH.aw = !SH.aw; shMal();
 });
 
 window.addEventListener('unhandledrejection', e => {
   console.error('Unbehandelter Fehler:', e.reason);
-  toast('Etwas ist schiefgelaufen');
+  toast('Etwas ist schiefgelaufen', false, 'nein');
 });
 ['gesturestart','gesturechange','gestureend'].forEach(ev =>
   document.addEventListener(ev, e => e.preventDefault(), { passive:false }));

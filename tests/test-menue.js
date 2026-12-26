@@ -1145,8 +1145,8 @@ window.__WEITER = function(){
   kunde[4].dispatchEvent(new window.MouseEvent('pointerdown', { bubbles:true }));
   ok('Ein Tipp laesst genau den einen glitzern',
      kunde[4].classList.contains('glitzer') && !kunde[3].classList.contains('glitzer'));
-  document.querySelector('#gsheet .btn').click();
-  ok('Und sie geht wieder zu', !document.getElementById('gsheet').classList.contains('on')
+  document.querySelector('#gsheet .pop-zu').dispatchEvent(new window.MouseEvent('click', { bubbles:true }));
+  ok('Und sie geht wieder zu', document.getElementById('gsheet').classList.contains('zu')
      && !document.body.classList.contains('locked'));
   /* Der Hinweis zum Dienstgeber sass als eigener Kasten zwischen den
      Angaben und den Getraenken — dort trennte er, statt zu erklaeren. */
@@ -1409,7 +1409,7 @@ setTimeout(() => {
     ['Seitlich zieht der Finger, nicht der Browser', /#menu, \.menu-card, \.avgrid, \.konten, \.datenbox, \.uabox, \.dlbox\{ touch-action:pan-y \}/],
     ['Zeilen fahren nicht mehr von der Seite herein', /@keyframes miInVoll\{\s*from\{\s*opacity:0\s*\}\s*\}/],
     ['Karte skaliert beim Oeffnen nicht mehr', /@keyframes menuBlende\{\s*from\{\s*opacity:0\s*\}\s*\}/],
-    ['Untermenues sind fest am Fenster', /\.avgrid, \.konten, \.datenbox, \.uabox, \.rangbox, \.dlbox, #konten, #uabox\{\s*\n\s*position:fixed; inset:0/],
+    ['Untermenues sind fest am Fenster', /\.avgrid, \.konten, \.datenbox, \.uabox, \.dlbox, #konten, #uabox\{\s*\n\s*position:fixed; inset:0/],
     /* Die Leiste liegt ueber diesen Flaechen. Was darunter geriet, war
        nicht mehr zu treffen: die letzte Bilderreihe, der Speichern-Knopf. */
     ['Und lassen unten Platz fuer die Leiste',
@@ -1757,7 +1757,7 @@ setTimeout(() => {
    ['Er sagt der App auch, dass gewartet wird',
     /returns table \(punkte integer, level integer, schon_heute boolean, wartet boolean\)/.test(sql)],
    ['Die App nennt den Grund weiter',
-    roh.includes("toast('Erst wenn du einen zurückbekommst')")],
+    roh.includes("toast('Erst wenn du einen zurückbekommst', false, 'tipp')")],
    /* Umgeschaltet wird aus dem Menue heraus — also soll man danach
       auch wieder dort stehen. */
    ['Der Fassungswechsel merkt sich das offene Menue',
@@ -1927,7 +1927,9 @@ setTimeout(() => {
     (() => { const i = roh.indexOf('function kartenFlug('), f = roh.slice(i, roh.indexOf('\n}\n', i));
       return f.includes('opacity:') && f.includes('transform:') && !/(left|top|width|height|filter)\s*:\s*(l\.|p)/.test(f); })()],
    ['Wer Bewegung abgestellt hat, bekommt keine',
-    roh.includes("try{ still = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}")],
+    /* Bis 26.12.2026 traf diese Pruefung aus Versehen das Tagesblatt. */
+    (() => { const i = roh.indexOf('function kartenFlug('), f = roh.slice(i, roh.indexOf('\n}\n', i));
+      return f.includes('ruhigGestellt() || document.hidden){ fertig(); return; }'); })()],
    ['Beide Wege benutzen denselben Flug',
     roh.includes('  kartenFlug(true, () => {') && roh.includes('  kartenFlug(false, () => {')],
    ['Der Stapel blendet nicht mehr nur auf',

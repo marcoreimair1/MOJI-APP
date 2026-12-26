@@ -330,8 +330,8 @@ die beiden erst aus, wenn der Entwurf dem gespeicherten Plan gleicht (`schedGlei
 die Leiste unten zurück, und ein Tipp auf *Kalender* oder *Export* ließ die Änderung still fallen.
 Hinaus geht es dann nur über *Speichern*, *Verwerfen* oder *Zurück* — und *Zurück* fragt nach.
 
-**Nur die Woche getauscht?** Dann fragt die Leiste beim Speichern nicht nach „neuen Zeiten",
-sondern *War die Woche schon immer vertauscht?* (`sabNurWoche()`). *Nur korrigieren* stellt den
+**Nur die Woche getauscht?** Dann fragt MOJI beim Speichern nicht nach den Zeiten,
+sondern *Seit wann ist die Woche so?* (`sabNurWoche()`). *Schon immer* stellt den
 Rhythmus auch rückwirkend richtig, *Ab einem Datum* schlägt den Montag dieser Woche vor statt
 des nächsten Monatsersten — die Karte *Diese Woche* hat ja nach ihr gefragt.
 
@@ -882,24 +882,56 @@ Pille sah aus wie ein Suchfeld. Neu gebaut:
 Das Rechnen ist unverändert: Sonntage, Feiertage und dienstfreie Tage werden übersprungen, alle
 Tage bekommen eine gemeinsame Serien-Kennung. Geprüft in `tests/test-zeitraum.js`.
 
-### Das Tagesblatt *(27. September 2026)*
+### Pop-ups: eine Form für alle *(26. Dezember 2026)*
+
+Alles, was sich über die App legt, hatte bis dahin sein eigenes Gesicht: Blätter klebten am unteren
+Rand, Rückfragen waren schmale Leisten mit 11 px kleinem Text, die neue Version stand mitten im Bild
+und dahinter verschwamm die App. Vier davon verschwanden beim Schließen ohne Bewegung, und jede
+Meldung trug einen Haken — auch „Speichern nicht möglich“.
+
+Jetzt gibt es eine schwebende Karte (34 px Rundung, Abstand zum Rand), dahinter wird es nur dunkler,
+nie unscharf. Am Tablet steht sie in der Mitte. Zwei Bauarten:
+
+| Bauart | Teile | Wofür |
+|---|---|---|
+| Blatt (`.sheet`) | Griff, Kopf mit rundem Kreuz (`.shead`, `.pop-zu`), ein Teil, der rollt (`.sroll`), ein Fuß, der immer zu sehen ist (`.sfuss`) | Tag, Postfach, Verlauf, Getränkekarte |
+| Rückfrage (`.pkbar`) | MOJI schaut über die Kante (`.pkbar-moji`), darunter eine Frage, ein Satz, zwei gleich große Knöpfe | Verwerfen, Später eintragen, Passkey, Serie, Dienstzeiten, neue Version |
+
+- **Links bleibt alles, rechts passiert etwas** — rot, wenn danach etwas weg ist (`.rot`). Führen
+  beide Knöpfe weiter, kommt oben rechts ein Kreuz dazu.
+- **Ein Weg auf, ein Weg zu:** `popAuf(el)` und `popZu(el)`. Beim Schließen trägt das Pop-up
+  `POP_DAUER` ms lang `.zu` und nimmt keine Tipps mehr an; mit dem Finger hinausgeworfen oder bei
+  abgestellter Bewegung ist es sofort weg. `popOffen(el)` sagt, ob es wirklich offen ist.
+- **Die Karte wächst mit:** `popHoehe(karte, tu)` misst vorher und nachher und bewegt die Höhe.
+- **Escape** schließt nur das Oberste (`popEscape()`), zuerst die Frage, dann das Blatt darunter.
+  Die neue Version lässt sich nicht wegdrücken.
+- **Meldungen:** `toast(msg, bleib, art)` mit `gut` (Haken, Vorgabe), `tipp` (Hinweis) oder `nein`
+  (ging nicht). Eine Prüfung achtet darauf, dass kein „nicht möglich“ einen Haken bekommt.
+- **Weg sind** das Blatt mit der Stufenliste (seit dem Kartenstapel nicht mehr zu öffnen), die
+  Halteschicht hinter dem Menü und die Reste des alten Zeitraum-Blatts.
+
+Geprüft in `tests/test-popups.js`.
+
+### Das Tagesblatt *(27. September 2026, neu 26. Dezember 2026)*
 
 Das Blatt, das ein Tipp auf einen Tag öffnet, spricht jetzt dieselbe Sprache wie *Mehrere Tage
 eintragen*:
 
-- **Kopf:** ein Kalenderblatt mit Wochentag und Tag (`.shblatt`), daneben ausgeschrieben
-  *Mittwoch, 16. September* (Jahr nur, wenn nicht das laufende) und der Dienstplan mit Uhr.
+- **Kopf:** ein Kalenderblatt mit Monat und Tag (`.shblatt`), daneben groß der Wochentag (Jahr
+  nur, wenn nicht das laufende) und der Dienstplan. Vorher stand das Datum zweimal da und brach um.
   Ist eine Art gewählt, nimmt das Kalenderblatt ihre Farbe an und federt kurz nach.
 - **Die vier Arten als Kacheln zwei und zwei** (`.sho`): Zeichen, Name, ein Satz, was sie
-  bewirkt (*Vom Urlaub abgezogen*, *Ohne Abzug vom Urlaub* …). Die gewählte leuchtet mit Haken,
-  die anderen treten zurück, bleiben aber antippbar — umentscheiden ist ein Tipp. Vorher
-  klappten die übrigen weg und man musste die gewählte erst wieder abwählen.
+  bewirkt (*Vom Urlaub abgezogen*, *Ohne Abzug vom Urlaub* …). Ist eine gewählt, rücken sie zu
+  einer Reihe zusammen (`shUmbau()`) und machen Platz für das, was diese Art braucht — vorher schob
+  der Rest den Knopf zum Eintragen aus dem Bild. Umentscheiden ist weiter ein Tipp.
 - **Farbe am Blatt:** `shFarbe()` legt `--zrf…` aus den Farbmarken der Fassung auf `#sheet`;
-  Umschalter (dieselben Regeln wie `#q-scope`) und Knopf lesen sie von dort.
-- **Knöpfe:** *Art wählen* (aus) → *Eintragen*, bei bestehendem Eintrag *Speichern*. Daneben
-  *Abbrechen* an einem leeren Tag, *Zurücksetzen* nur, wenn es etwas zurückzusetzen gibt.
+  Umschalter und Knopf lesen sie von dort.
+- **Ein Umschalter für beides** (`.pseg`): Umfang und Einlösen/Sammeln, mit Schieber.
+- **Knöpfe** stehen im Fuß und nur, wenn es etwas zu tun gibt: *Eintragen* nach der Wahl, bei
+  bestehendem Eintrag *Speichern* und daneben *Zurücksetzen*. Hinaus führen Kreuz, Griff und ein
+  Tipp daneben.
 - **Bewegung:** beim Öffnen steigen Kopf, Kacheln und Knöpfe gestaffelt herauf (`#sheet.frisch`),
-  Schließen gleitet nach unten weg (`#sheet.zu`, 250 ms; nach einem Wurf mit dem Finger sofort),
+  Schließen gleitet nach unten weg (`popZu()`; nach einem Wurf mit dem Finger sofort),
   und der eingetragene Tag blitzt im Kalender auf (`tagBlitz()`). Die Meldung nennt die Art.
 
 **„Stunden als Arbeitszeit zählen"** beim eigenen Vermerk geht nur, wo laut Dienstplan
@@ -1427,7 +1459,7 @@ Wandern der Farben hineinschreibt, löscht damit das Auf- und Abblenden. Dazu sc
 |---|---|---|
 | Vorspann aus | `splashOut` über **5 s** — die Dauer kam aus `#splash.aurahg`, gleich stark und weiter unten; abgeräumt wurde nach 1,15 s, also mitten im Bild | `splashOut` 1,1 s |
 | Gruß ein/aus | gar keine Überblendung, er sprang | `halloRein` 0,62 s / `halloWeg` 0,9 s |
-| Geburtstagskarte | gar keine, sie sprang | `qdoneIn` 0,3 s |
+| Geburtstagskarte | gar keine, sie sprang | `qdoneIn` 0,3 s, hinaus `popGrundRaus` 0,3 s |
 | Schweinchen (bis 26.12.2026) | gar keine, es sprang | `bleibRein` 0,3 s / `bleibRaus` 0,5 s |
 
 Die Flächen tragen jetzt **beide** Animationen nebeneinander:
@@ -1707,7 +1739,7 @@ auch Kalender, Summen und PDF-Export. Profile ohne `schedAlt` verhalten sich exa
 
 | Antwort | Wirkung |
 |---|---|
-| *Nur korrigieren* | überschreibt den aktuellen Plan rückwirkend — für Tippfehler |
+| *Schon immer* | überschreibt den aktuellen Plan rückwirkend — für Tippfehler |
 | *Ab einem Datum* | legt eine neue Fassung an, Vorschlag ist der nächste Monatserste |
 
 Wer nur den Reiter umgestellt hat, sieht keine Frage: `schedGleich()` vergleicht nur Zeiten und
@@ -3598,7 +3630,7 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 
 | Datei | Wofür |
 |---|---|
-| `tests/alle.js` | startet alle 18 Reihen und fasst zusammen. `node tests/alle.js` prüft `index.html`, mit einem Pfad als Argument eine andere Fassung |
+| `tests/alle.js` | startet alle 19 Reihen und fasst zusammen. `node tests/alle.js` prüft `index.html`, mit einem Pfad als Argument eine andere Fassung |
 | `tests/test-rhythmus.js` | Wochenrhythmus über Jahre mit 53 Kalenderwochen |
 | `tests/test-dienstzeiten.js` | Dienstzeiten mit Datum, `schedAlt` und `schedFuer()` |
 | `tests/test-erinnerung.js` | die einmalige Frage nach der Monats-Erinnerung |
@@ -3608,6 +3640,7 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 | `tests/test-buero.js` | Post ans Büro: die Function mit nachgestelltem Server, Brief, Bremse, nichts Privates im Repo |
 | `tests/test-vorspann.js` | Vorspann, Übergabe an den Gruß, Anlauf der Kopfleiste |
 | `tests/test-menue.js` | Profilmenü, Wischgeste, Fassungswechsel |
+| `tests/test-popups.js` | alle Pop-ups: eine Form, ein Weg auf und zu, Kreuz, Grund und Escape, Meldungen |
 | `tests/test-kalender.js` | Kalender neu laden und das Osterei |
 | `tests/test-geraet.js` | was am Gerät bleibt: Abmelden, lokales Profil, feste Bibliotheken, Sicherheitsregel |
 | `tests/test-team.js` | Meine Firma: vorladen, auffrischen, Bubble Tea senden, ohne Netz, Abmelden |
@@ -4025,6 +4058,10 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **Alle Pop-ups neu** (26. Dezember 2026): Tagesblatt, Postfach, Verlauf, Getränkekarte, Rückfragen,
+  neue Version, Geburtstag und Meldungen haben eine Form und bewegen sich gleich. MOJI schaut bei
+  jeder Frage über die Kante, Rot heißt „danach ist etwas weg“, Fehler tragen keinen Haken mehr.
+  2625 Prüfungen in 19 Reihen
 - **Profil löschen und Abmelden** (26. Dezember 2026): Die Löschen-Seite hat die Form der anderen und
   MOJI spielt beim Ziehen mit, das Schweinchen ist weg. Beim Abmelden blitzt kein Kalender mehr auf,
   und am iPhone bläht sich der grüne Punkt nicht mehr auf. *Abmelden* steht ganz unten. 2538 Prüfungen

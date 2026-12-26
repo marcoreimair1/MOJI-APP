@@ -36,12 +36,17 @@ CAL.y = 2026; CAL.m = 8; renderCal();
 openSheet(2026, 8, 16);
 ok('Das Blatt ist offen', bl.classList.contains('on'));
 ok('Und steigt beim Oeffnen gestaffelt herauf', bl.classList.contains('frisch'));
-ok('Das Kalenderblatt zeigt Wochentag und Tag',
-   document.querySelector('#sh-wt').textContent === 'Mi' && document.querySelector('#sh-tag').textContent === '16');
+/* Seit 26.12.2026 steht das Datum nur noch einmal da: Monat und Tag am
+   Kalenderblatt, daneben gross der Wochentag. */
+ok('Das Kalenderblatt zeigt Monat und Tag',
+   document.querySelector('#sh-wt').textContent === 'Sep' && document.querySelector('#sh-tag').textContent === '16',
+   document.querySelector('#sh-wt').textContent);
 var jahr = new Date().getFullYear() === 2026 ? '' : ' 2026';
-ok('Daneben ausgeschrieben, das Jahr nur, wenn es nicht das laufende ist',
-   document.querySelector('#sh-title').textContent === 'Mittwoch, 16. September' + jahr,
+ok('Daneben der Wochentag, das Jahr nur, wenn es nicht das laufende ist',
+   document.querySelector('#sh-title').textContent === 'Mittwoch' + jahr,
    document.querySelector('#sh-title').textContent);
+ok('Vorgelesen wird das ganze Datum',
+   document.querySelector('#sh-title').getAttribute('aria-label') === 'Mittwoch, 16. September 2026');
 ok('Darunter der Dienstplan mit Uhr',
    !!document.querySelector('#sh-sub svg') && /8,00 h$/.test(document.querySelector('#sh-sub').textContent),
    document.querySelector('#sh-sub').textContent);
@@ -56,9 +61,9 @@ ok('Jede sagt in einem Satz, was sie bewirkt',
    && kachel('krank').querySelector('small').textContent === 'Ohne Abzug vom Urlaub');
 ok('Jede traegt einen Haken fuer spaeter', Array.prototype.every.call(alle, function(k){ return !!k.querySelector('.sho-haken svg'); }));
 ok('Noch keine gewaehlt', !document.querySelector('#sh-opts .sho.on') && !bl.classList.contains('hat'));
-ok('Der Knopf sagt, was fehlt', document.querySelector('#sh-save-t').textContent === 'Art wählen');
-ok('Und ist aus', document.querySelector('#sh-save').disabled);
-ok('Ohne Eintrag heisst der zweite Knopf Abbrechen', document.querySelector('#sh-del').textContent === 'Abbrechen');
+ok('Ohne Wahl gibt es keinen Knopf, der nichts tut', document.querySelector('#sh-fuss').hidden);
+ok('Und er waere aus', document.querySelector('#sh-save').disabled);
+ok('Ohne Eintrag gibt es nichts zurueckzusetzen', document.querySelector('#sh-del').hidden);
 
 /* ── 3 · Urlaub waehlen ── */
 tipp(kachel('urlaub'));
@@ -68,6 +73,8 @@ ok('Die anderen bleiben da und antippbar',
    document.querySelectorAll('#sh-opts .sho').length === 4 && document.querySelector('#sh-opts').classList.contains('gewaehlt'));
 ok('Das Blatt traegt die Farbe der Art', bl.classList.contains('hat') && !!bl.style.getPropertyValue('--zrf'));
 ok('Das Kalenderblatt federt beim Wechsel nach', document.querySelector('#sh-blatt').classList.contains('neu'));
+ok('Jetzt steht der Fuss da, nur mit Eintragen',
+   !document.querySelector('#sh-fuss').hidden && !document.querySelector('#sh-save').hidden && document.querySelector('#sh-del').hidden);
 ok('Der Umfang ist ein Umschalter ohne „Nur"',
    document.querySelector('#sh-scope').textContent.indexOf('Nur') < 0);
 ok('Der Knopf ist an und sagt Eintragen',
@@ -101,14 +108,18 @@ ok('Beim Oeffnen waehrend des Wegschliessens bleibt es offen',
    bl.classList.contains('on') && !bl.classList.contains('zu'));
 ok('Die Art ist schon gewaehlt', kachel('urlaub').classList.contains('on'));
 ok('Der Knopf heisst Speichern', document.querySelector('#sh-save-t').textContent === 'Speichern');
-ok('Der zweite Zuruecksetzen', document.querySelector('#sh-del').textContent === 'Zurücksetzen');
+ok('Daneben Zuruecksetzen', !document.querySelector('#sh-del').hidden && document.querySelector('#sh-del').textContent === 'Zurücksetzen');
+tipp(kachel('urlaub'));
+ok('Abgewaehlt bleibt nur Zuruecksetzen', document.querySelector('#sh-save').hidden && !document.querySelector('#sh-del').hidden
+   && !document.querySelector('#sh-fuss').hidden);
+tipp(kachel('urlaub'));
 tipp(document.querySelector('#sh-del'));
 /* Zurueckgesetzt wird nach der Abraeum-Animation — geprueft am Ende. */
 
-/* ── 7 · Abbrechen an einem leeren Tag ── */
+/* ── 7 · Das Kreuz an einem leeren Tag ── */
 openSheet(2026, 8, 17);
-tipp(document.querySelector('#sh-del'));
-ok('Abbrechen schliesst nur', bl.classList.contains('zu') && !ME.events['2026-09-17']);
+tipp(document.querySelector('#sheet .pop-zu svg'));
+ok('Das Kreuz schliesst nur, auch mitten aufs Zeichen getippt', bl.classList.contains('zu') && !ME.events['2026-09-17']);
 
 /* ── 8 · Zeitausgleich und Vermerk ── */
 openSheet(2026, 8, 18);
@@ -539,17 +550,20 @@ setTimeout(() => {
   const E = dom.window.__E || [];
   [['Das Kalenderblatt nimmt die Farbe der Art an', /#sheet\.hat \.shblatt\{background-color:var\(--zrf\)/],
    ['Die Kacheln stehen zwei und zwei', /#sh-opts\{display:grid;grid-template-columns:1fr 1fr;/],
-   ['Die nicht gewaehlten treten zurueck, statt zu verschwinden', /#sh-opts\.gewaehlt \.sho:not\(\.on\)\{opacity:\.48\}/],
+   ['Die nicht gewaehlten treten zurueck, statt zu verschwinden', /#sh-opts\.gewaehlt \.sho:not\(\.on\)\{opacity:\.6\}/],
    ['Die alten Zeilen, die weggeklappt wurden, sind weg', !/\.opt\.weg\{/.test(roh)],
    ['Andruecken ueber scale', /\.sho:active\{scale:\.96\}/],
-   ['Der Umfang hat einen Schieber', /#sh-scope::before\{/],
-   ['Schliessen gleitet nach unten weg', /#sheet\.zu \.sheet-card\{animation:shRaus/],
-   ['Nach einem Wurf mit dem Finger sofort', /karte\.classList\.contains\('weg'\)\)\)\{\s*\n\s*bl\.classList\.remove\('on', 'zu', 'frisch'\)/],
+   ['Gewaehlt ruecken sie zu einer Reihe zusammen', /#sh-opts\.gewaehlt\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/],
+   ['Der Umfang hat einen Schieber', /\.pseg::before\{[^}]*translateX\(calc\(100% \* var\(--i,0\)\)\)/],
+   ['Einloesen und Sammeln haben denselben', roh.includes('class="pseg zadir" id="sh-zadir"') && roh.includes('class="pseg" id="sh-scope"')],
+   ['Schliessen gleitet nach unten weg', /\.sheet\.zu \.sheet-card,\.pkbar\.zu \.pkbar-in\{animation:popRaus/],
+   ['Nach einem Wurf mit dem Finger sofort', /karte\.classList\.contains\('weg'\)\)\)\{ raeum\(\); return; \}/],
+   ['Der Fuss rollt nicht mit', /\.sheet-card\{display:flex;flex-direction:column;overflow:hidden;/.test(roh) && /\.sfuss\{flex:none;/.test(roh)],
    ['Die Farbe kommt aus den Marken der Fassung', /getPropertyValue\('--c-' \+ SH\.type\)/],
    ['Gesperrte Schalter sind blass', /\.toggle:disabled\{opacity:\.38;cursor:not-allowed\}/],
    ['Gespeichert wird aw nur, wo es Stunden gibt', /aw:SH\.type === 'eigen' \? \(SH\.aw && shAwStunden\(\) > 0\) : false/],
    ['Weniger Bewegung: alles ruhig',
-    /#sheet\.frisch \.shkopf,#sheet\.frisch \.sheet-actions,#sheet\.frisch \.fnote,#sheet\.frisch \.sho,\s*\n\s*\.shblatt\.neu/]
+    /#sheet\.frisch \.shkopf,#sheet\.frisch \.sfuss,#sheet\.frisch \.fnote,#sheet\.frisch \.sho,\s*\n\s*\.shblatt\.neu/]
   ].forEach(([n, t]) => {
     const b = t instanceof RegExp ? t.test(roh) : !!t;
     E.push({ n, ok: b, z: b ? '' : 'fehlt' });

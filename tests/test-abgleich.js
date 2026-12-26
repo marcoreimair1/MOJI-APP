@@ -324,7 +324,7 @@ try {
   const roh = document.documentElement.outerHTML;
   const loe = roh.indexOf('async function loeschenJetzt');
   ok('Konto löschen räumt auch die Basis weg', loe > 0 && roh.indexOf('basisSetzen(null);', loe) > 0
-     && roh.indexOf('basisSetzen(null);', loe) < roh.indexOf("toast('Profil und Konto gelöscht')", loe));
+     && roh.indexOf('basisSetzen(null);', loe) < roh.indexOf("toast('Profil " + "gelöscht')", loe));
 }
 
 } catch(e){ ok('Lauf ohne Ausnahme', false, e && e.stack); }
