@@ -775,7 +775,7 @@ roh('Und laufen nicht durch den Namen', (function(){
 roh('Die Wellen stehen nicht schon vor ihrem Einsatz da',
     /@keyframes halloWelle\{0%\{opacity:0;/.test(HTML));
 roh('Der Abschied kommt aus der Leiste', /function halloAnflug\(von\)\{/.test(HTML)
-    && /const von = art === 'ab' \? halloZiel\(\) : null;/.test(HTML));
+    && /const von = form === 'ab' \? halloZiel\(\) : null;/.test(HTML));
 roh('Dabei blendet nur der Grund auf, nicht das Bild',
     /\.hallo\.on\{display:grid\}/.test(HTML) && /\.hallo\.on \.hallo-grund\{animation:halloRein \.46s/.test(HTML)
     && /\.hallo\.kommt \.hallo-bild\{animation:none\}/.test(HTML));
@@ -786,8 +786,11 @@ roh('Der Grund deckt, bevor das Abmelden die Seite wechselt', (function(){
   return !!c && !!j && +j[1] >= +c[1] * 10 && !/\.hallo\.kommt \.hallo-grund\{/.test(HTML);
 })());
 roh('Zum Schluss schliesst sich das Bild wieder zum Punkt',
-    /\.hallo\.ab\.weg \.hallo-bild\{animation:bildZu \.36s[\s\S]{0,80}bildRund/.test(HTML)
-    && /@keyframes bildZu\{to\{transform:scale\(\.12\)\}\}/.test(HTML));
+    /\.hallo\.ab\.weg \.hallo-bild\{animation:bildZu \.9s \.04s linear forwards,\s*bildRund/.test(HTML)
+    && /@keyframes bildZu\{0%\{[^}]*\}40%\{transform:scale\(\.12\)\}78%\{transform:scale\(\.12\)[^}]*\}100%\{transform:scale\(0\)\}\}/.test(HTML));
+/* Safari vergisst ein fertiges transform, solange auf demselben Element
+   noch ein scale wartet: der Punkt wurde zur grossen gruenen Kugel. */
+roh('Und zwar in einer einzigen Bewegung', !/punktGeht/.test(HTML));
 roh('Und wird dabei gruen', /\.hallo\.ab\.weg \.hallo-bild::after\{animation:punktDa/.test(HTML));
 roh('Der Punkt faellt an MOJIs Platz auf der Anmeldeseite',
     /@keyframes punktFaellt\{to\{transform:translate\(var\(--zu-x,0px\),var\(--zu-y,0px\)\)\}\}/.test(HTML)
@@ -800,7 +803,18 @@ roh('MOJI steht dort erst, wenn der Punkt da ist', (function(){
 })());
 roh('Beim Abmelden greift der Cloud-Zuhoerer nicht vor',
     /evt === 'SIGNED_OUT' && ME && !_meldetAb/.test(HTML)
-    && /async function doLogout\(\)\{\s*_meldetAb = true;\s*try\{ await abmeldenMitAbschied\(\); \}\s*finally\{ _meldetAb = false; \}/.test(HTML));
+    && /async function doLogout\(\)\{\s*if\(_meldetAb\) return;\s*_meldetAb = true;\s*try\{ await abmeldenMitAbschied\(\); \}\s*finally\{ _meldetAb = false; abschiedFrei\(\); \}/.test(HTML));
+roh('Das Menue bleibt stehen, bis der Abschied deckt',
+    /const gedeckt = wait\(GRUSS_REIN\);\s*return gedeckt\.then\(\(\) => menuZu\(true\)\);/.test(HTML)
+    && /if\(b\.dataset\.act === 'logout'\)\{ doLogout\(\); return; \}[\s\S]{0,20}menuZu\(\);/.test(HTML));
+roh('Der Abschied wartet auf die Anmeldeseite',
+    /if\(el\.classList\.contains\('ab'\) && _meldetAb\)\{ _abWartet = true; return; \}/.test(HTML));
+roh('Gruen wird das Bild erst, wenn es klein ist', (function(){
+  const g = /punktDa \.(\d+)s \.(\d+)s/.exec(HTML), b = /bildZu \.(\d+)s \.(\d+)s/.exec(HTML);
+  const ms = z => Math.round(+('0.' + z) * 1000);
+  return !!g && !!b && ms(g[2]) >= ms(b[2]) + ms(b[1]) * .4 * .4 && ms(g[1]) + ms(g[2]) <= ms(b[1]) * .4 + ms(b[2]);
+})());
+roh('Die Zahl am Profilbild fliegt nicht allein weiter', /body\.halloflug #av-zaehler\{visibility:hidden\}/.test(HTML));
 roh('Das Abraeumen wartet, bis der Abschied fertig ist',
     /const GRUSS_WEG = 1000;/.test(HTML) && /\.hallo\.ab\.weg\{animation:halloBleibt 1s/.test(HTML));
 roh('Das Bild fliegt in die Leiste', /function halloFlug\(ziel\)\{/.test(HTML));

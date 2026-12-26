@@ -183,6 +183,44 @@ ok('Wisch AUF dem Loeschen-Griff schliesst nicht', dlOffen());
 wisch(40, 900);
 ok('Wisch daneben schliesst schon', !dlOffen());
 
+/* ── 6a · Profil loeschen: MOJI spielt mit, das Schweinchen ist weg ──
+   Es kam bis 26.12.2026 auch beim Pfeil und beim Wisch und lag dann
+   4,7 Sekunden ueber dem Menue. */
+ok('Keine Buehne fuers Abbrechen mehr', !document.getElementById('bleib') && typeof bleibZeigen === 'undefined');
+var sitz = Array.from(document.querySelectorAll('.mgruppe .mi')).map(function(b){ return b.dataset.act; });
+ok('Abmelden steht ganz unten, Loeschen eins darueber', sitz.slice(-2).join() === 'delete,logout', sitz.join());
+document.querySelector('.mgruppe .mi[data-act="delete"]').click();
+var dlM = document.getElementById('dl-mj'), dlZ = document.getElementById('dlz'), dlB = document.getElementById('dlbox');
+var fort = function(){ return +dlB.style.getPropertyValue('--fort'); };
+var dlTaste = function(k){ dlZ.dispatchEvent(new KeyboardEvent('keydown', { key:k, bubbles:true, cancelable:true })); };
+ok('Der Tipp oeffnet die Seite, das Menue bleibt', dlOffen() && m.classList.contains('on') && !m.classList.contains('zu'));
+ok('MOJI ist da und guter Dinge', !!dlM.firstChild && !dlM.classList.contains('bang') && !dlM.classList.contains('weint'));
+ok('Vier Zeilen, der Reihe nach', Array.from(document.querySelectorAll('#dl-liste .uzeile')).map(function(z){ return z.style.getPropertyValue('--n'); }).join('') === '0123');
+dlTaste('ArrowRight');
+ok('Beim Ziehen wird er bang', fort() === .2 && dlM.classList.contains('bang') && !dlM.classList.contains('weint'), fort());
+dlTaste('ArrowRight'); dlTaste('ArrowRight');
+ok('Weiter hinten kullert eine Traene', fort() === .6 && dlM.classList.contains('weint') && !dlZ.classList.contains('reif'), fort());
+dlTaste('End');
+ok('Am Ende sagt der Griff, was passiert', dlZ.classList.contains('reif') && document.getElementById('dlz-text').textContent === 'Loslassen zum Löschen');
+dlTaste('Home');
+ok('Zurueck auf Anfang ist alles wieder da', fort() === 0 && !dlM.classList.contains('bang') && !dlM.classList.contains('weint') && !dlZ.classList.contains('reif') && dlOffen());
+document.querySelector('#dlbox [data-zurueck]').click();
+ok('Der Pfeil schliesst sofort und ohne Zutat', !dlOffen() && m.classList.contains('on'));
+dlAuf();
+dlZ.classList.add('laeuft');
+document.querySelector('#dlbox [data-zurueck]').click(); wisch(40, 900);
+document.getElementById('dl-abbruch').click();
+ok('Waehrend geloescht wird, geht die Seite nicht zu', dlOffen() && !dlM.classList.contains('froh'));
+dlZ.classList.remove('laeuft');
+document.getElementById('dl-abbruch').click();
+ok('Bei Behalten freut sich MOJI', dlOffen() && dlM.classList.contains('froh') && dlM.classList.contains('hopp'));
+document.querySelector('#dlbox [data-zurueck]').click();
+ok('Und wer nicht warten will, ist sofort draussen', !dlOffen() && _dlT === null);
+dlAuf();
+document.getElementById('dl-pdf').click();
+ok('Vorher sichern fuehrt zum Export', !dlOffen() && !m.classList.contains('on') && document.querySelector('.view.on').id === 'v-export');
+go('v-cal'); menuAuf();
+
 /* ── 6b · MOJI als App: der Weg auf den Home-Bildschirm ──
    Safari sieht je Fassung anders aus, darum zeigt die Seite nur den
    Weg, der auf diesem Geraet auch stimmt. */

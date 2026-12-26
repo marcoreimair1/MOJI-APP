@@ -1293,26 +1293,11 @@ body.menuauf #avatar{transform:scale(.92)}
    Arbeitsleben. Verschlossen steht sie allein und gross da, aufgesperrt
    kommen Minus und Plus dazu und darunter die Einheit. */
 
-/* Löschen liegt auf derselben Fläche — nur eben in Rot gehalten. */
-.dlbox{position:absolute;inset:-4px -6px;z-index:4;display:flex;flex-direction:column;
-  justify-content:flex-start;padding:8px 7px 2px;border-radius:var(--r-s);
-  overflow:hidden;overscroll-behavior:contain;background:rgba(var(--s-hoch),.97);
-  opacity:0;visibility:hidden;transform:scale(.97) translateY(-8px);
-  transition:opacity .26s var(--ease),transform .32s var(--ease-out),visibility .32s}
-.menu-card.dlauf .dlbox{opacity:1;visibility:visible;transform:none}
+/* Profil löschen: eine Unterseite wie die anderen, Näheres bei .dl-kopf. */
+.dlbox{display:flex;flex-direction:column;opacity:0;visibility:hidden}
+.menu-card.dlauf .dlbox{opacity:1;visibility:visible}
 .menu-card.dlauf .mbody > :not(.dlbox){opacity:0;pointer-events:none}
 .dlbox > *{flex:none}
-.dlb-h{display:block;font-family:var(--font-dis);font-weight:400;font-size:27px;line-height:1.1;letter-spacing:-.02em;margin:16px 2px 0}
-.dlb-s{display:block;font-size:14px;color:var(--tx-2);margin:-5px 2px 6px}
-.dlbox .dl-liste{margin:0;padding:3px 15px}
-.dlbox .dl-zeile{min-height:46px;padding:0;font-size:14px;gap:12px}
-.dlbox .dl-warn{margin:2px 2px 4px}
-.dlb-weg{width:100%}
-.menu-card.dlauf .dlbox > :not(.ukopf){animation:kIn .46s var(--ease-out) both}
-.menu-card.dlauf .dlbox > :nth-child(3){animation-delay:.05s}
-.menu-card.dlauf .dlbox > :nth-child(4){animation-delay:.09s}
-.menu-card.dlauf .dlbox > :nth-child(5){animation-delay:.13s}
-.menu-card.dlauf .dlbox > :nth-child(6){animation-delay:.17s}
 @keyframes kIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 /* Der Balken unter der grossen Zahl: was vom Urlaub noch da ist. */
 .kbar{height:8px;border-radius:99px;background:rgba(var(--c-urlaub-rgb-f),.18);margin:13px 0 1px;overflow:hidden}
@@ -2418,136 +2403,6 @@ body.locked #tabbar{
 .qsum b{color:var(--butter);font-weight:600}
 .qhint{color:var(--tx-3)}
 
-/* Profil löschen — Liste, Warnung, Schieberegler */
-.dl-liste{margin:0 0 14px}
-.dl-zeile{display:flex;align-items:center;gap:11px;padding:9px 0;font-size:13.5px;color:var(--tx-2)}
-.dl-zeile + .dl-zeile{border-top:1px solid var(--line-2)}
-.dl-zeile svg{width:16px;height:16px;flex:none;color:var(--tx-3)}
-.dl-zeile b{color:var(--tx);font-weight:600}
-.dl-warn{font-size:13px;line-height:1.5;color:var(--tx-2)}
-.dl-warn b{color:var(--tx);font-weight:650}
-
-/* Der Zug muss über die ganze Breite gehen — genau das macht ihn zur
-   bewussten Handlung und nicht zum Verrutschen. */
-.dlz{position:relative;height:60px;border-radius:18px;overflow:hidden;
-  background:rgba(var(--za-minus-rgb),.1);
-  touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
-.dlz:active{cursor:grabbing}
-.dlz::before{content:'';position:absolute;inset:0;border-radius:17px;
-  background:linear-gradient(90deg,rgba(var(--za-minus-rgb),.32),rgba(var(--za-minus-rgb),0) 70%);
-  opacity:var(--fort,0);transition:opacity .18s}
-.dlz-text{position:absolute;inset:0;display:grid;place-items:center;padding-left:34px;
-  font-size:13.5px;font-weight:600;color:var(--za-minus);pointer-events:none;
-  transition:color .2s,opacity .2s}
-.dlz-knopf{position:absolute;left:4px;top:4px;width:52px;height:52px;border-radius:15px;
-  display:grid;place-items:center;color:#fff;
-  background:var(--za-minus);
-  box-shadow:0 8px 22px -8px rgba(var(--za-minus-rgb),.75);
-  transform:translateX(var(--zug,0px));pointer-events:none}
-.dlz-knopf svg{width:21px;height:21px}
-.dlz.zieht .dlz-knopf{transition:none}
-.dlz:not(.zieht) .dlz-knopf{transition:transform .34s var(--ease-out)}
-.dlz.reif{background:rgba(var(--za-minus-rgb),.2)}
-.dlz.laeuft .dlz-text{opacity:.55}
-.dlz.laeuft{pointer-events:none}
-@media(prefers-reduced-motion:reduce){
-  .dlz:not(.zieht) .dlz-knopf{transition:none}
-}
-
-/* Danke fürs Bleiben. Das Schweinchen — eigene Zeichnung von Marco —
-   schaut über der Nachricht hervor, trötet Konfetti und verschwindet
-   wieder; danach geht die Nachricht mit. Nur beim Abbrechen, nie nach
-   dem Löschen. Liegt über allem, nimmt aber keine Tipper an. */
-#bleib{position:fixed;inset:0;z-index:60;display:none;pointer-events:none;
-  background:rgba(var(--s-tief),.55);
-  -webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15)}
-#bleib.on{display:block;animation:bleibRein .3s var(--ease-out) both}
-#bleib.weg{animation:bleibRaus .5s ease-in both}
-@keyframes bleibRein{from{opacity:0}}
-@keyframes bleibRaus{to{opacity:0}}
-
-.bleib-buehne{position:absolute;left:50%;top:50%;translate:-50% -50%;
-  width:min(330px,86vw)}
-
-/* Sitzt über der Nachricht und ist unten von ihr verdeckt. */
-.bleib-schwein{position:absolute;left:12%;bottom:100%;width:146px;
-  margin-bottom:-10px;transform-origin:50% 100%;
-  animation:schweinRaus 4s .12s var(--ease-out) both}
-.bleib-schwein img{display:block;width:100%;height:auto;
-  filter:drop-shadow(0 14px 26px rgba(var(--s-schatten),.45))}
-
-/* Konfetti kommt aus der Trötenspitze — rechts unten am Bild. */
-.bleib-konf{position:absolute;right:6px;bottom:34%;width:0;height:0}
-.kf{position:absolute;left:0;top:0;opacity:0}
-.bleib-konf .k1{--dx:-39px;--dy:-82px;--dr:127deg;width:6px;height:6px;border-radius:2px;background:#79E8C6;animation:konfFlug 1218ms 639ms cubic-bezier(.2,.7,.35,1) both}
-.bleib-konf .k2{--dx:-106px;--dy:-59px;--dr:-389deg;width:5px;height:5px;border-radius:2px;background:#FF8E6E;animation:konfFlug 985ms 733ms cubic-bezier(.2,.7,.35,1) both}
-.bleib-konf .k3{--dx:-14px;--dy:-37px;--dr:-316deg;width:9px;height:5px;border-radius:2px;background:#A99BFF;animation:konfFlug 1264ms 678ms cubic-bezier(.2,.7,.35,1) both}
-.bleib-konf .k4{--dx:24px;--dy:-66px;--dr:400deg;width:6px;height:6px;border-radius:50%;background:#FBD3DE;animation:konfFlug 1379ms 632ms cubic-bezier(.2,.7,.35,1) both}
-.bleib-konf .k5{--dx:-84px;--dy:-84px;--dr:-161deg;width:7px;height:7px;border-radius:2px;background:var(--g-1);animation:konfFlug 1040ms 832ms cubic-bezier(.2,.7,.35,1) both}
-.bleib-konf .k6{--dx:40px;--dy:-67px;--dr:40deg;width:6px;height:3px;border-radius:2px;background:var(--butter);animation:konfFlug 980ms 636ms cubic-bezier(.2,.7,.35,1) both}
-.bleib-konf .k7{--dx:50px;--dy:-64px;--dr:-156deg;width:6px;height:6px;border-radius:2px;background:#79E8C6;animation:konfFlug 1177ms 772ms cubic-bezier(.2,.7,.35,1) both}
-.bleib-konf .k8{--dx:79px;--dy:-46px;--dr:-215deg;width:9px;height:9px;border-radius:50%;background:#FF8E6E;animation:konfFlug 1213ms 769ms cubic-bezier(.2,.7,.35,1) both}
-.bleib-konf .k9{--dx:62px;--dy:-73px;--dr:403deg;width:8px;height:4px;border-radius:2px;background:#A99BFF;animation:konfFlug 1159ms 651ms cubic-bezier(.2,.7,.35,1) both}
-.bleib-konf .k10{--dx:-82px;--dy:-60px;--dr:-387deg;width:7px;height:7px;border-radius:2px;background:#FBD3DE;animation:konfFlug 1332ms 794ms cubic-bezier(.2,.7,.35,1) both}
-.bleib-konf .k11{--dx:99px;--dy:-71px;--dr:164deg;width:7px;height:7px;border-radius:2px;background:var(--g-1);animation:konfFlug 1240ms 775ms cubic-bezier(.2,.7,.35,1) both}
-.bleib-konf .k12{--dx:90px;--dy:-30px;--dr:-22deg;width:8px;height:4px;border-radius:50%;background:var(--butter);animation:konfFlug 980ms 793ms cubic-bezier(.2,.7,.35,1) both}
-.bleib-konf .k13{--dx:42px;--dy:-26px;--dr:270deg;width:8px;height:8px;border-radius:2px;background:#79E8C6;animation:konfFlug 1143ms 694ms cubic-bezier(.2,.7,.35,1) both}
-.bleib-konf .k14{--dx:-114px;--dy:-62px;--dr:-279deg;width:8px;height:8px;border-radius:2px;background:#FF8E6E;animation:konfFlug 979ms 650ms cubic-bezier(.2,.7,.35,1) both}
-@keyframes konfFlug{
-  0%{opacity:0;transform:translate(0,0) scale(.4) rotate(0)}
-  12%{opacity:1;transform:translate(calc(var(--dx)*.16),calc(var(--dy)*.5)) scale(1) rotate(calc(var(--dr)*.2))}
-  100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 96px)) scale(.9) rotate(var(--dr))}
-}
-
-/* Auftauchen, zweimal trötend wippen, wieder abtauchen. */
-/* Auftauchen, zweimal trötend wippen, in Ruhe stehen bleiben, dann
-   hinter der Nachricht abtauchen. Am Schluss zusätzlich ausblenden —
-   sonst schaute der Hintern je nach Höhe der Nachricht unten heraus. */
-@keyframes schweinRaus{
-  0%{transform:translateY(74%) rotate(-4deg);opacity:1}
-  10%{transform:translateY(-7%) rotate(3deg)}
-  15%{transform:translateY(2%) rotate(-2deg)}
-  19%{transform:translateY(0) rotate(0)}
-  25%{transform:translateY(-6%) rotate(4deg)}
-  31%{transform:translateY(0) rotate(-1deg)}
-  38%{transform:translateY(-5%) rotate(3deg)}
-  45%{transform:translateY(0) rotate(0)}
-  52%{transform:translateY(-2%) rotate(-1.5deg)}
-  58%,84%{transform:translateY(0) rotate(0);opacity:1}
-  94%{opacity:1}
-  100%{transform:translateY(66%) rotate(-5deg);opacity:0}
-}
-
-/* Nachricht */
-.bleib-blase{position:relative;display:block;
-  padding:17px 19px;border-radius:22px;
-  /* Voll deckend: vorher schien der Körper des Schweinchens durch. */
-  /* Stand fest auf Dunkelblau und blieb im Hellmodus dunkel — jetzt
-     eine angehobene Flaeche wie ueberall sonst. */
-  background:var(--karte);
-  border:1px solid var(--line);box-shadow:var(--shadow);
-  animation:blaseRein .5s .34s var(--ease-out) both}
-.bleib-blase b{display:block;font-family:var(--font-dis);font-weight:400;font-size:20px;line-height:1.3;
-  color:var(--tx)}
-.bleib-blase small{display:block;margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--tx-2)}
-@keyframes blaseRein{from{opacity:0;transform:translateY(12px) scale(.95)}}
-
-@media(max-width:400px){
-  .bleib-schwein{width:124px;left:8%}
-  .bleib-blase b{font-size:18px}
-}
-@media(prefers-reduced-motion:reduce){
-  .bleib-schwein,.bleib-blase{animation:none;transform:none;opacity:1}
-  .bleib-schwein{position:relative;bottom:auto;left:auto;margin:0 auto 8px}
-  .kf{display:none}
-}
-
-/* Beim Löschblatt darf der Griff deutlicher und größer sein — hier will
-   man leicht wieder rauskommen. */
-#dl-grab{padding:13px 0 15px}
-#dlcard .grip{width:52px;height:5px;background:var(--tx-3)}
-#dl-grab:hover .grip{background:var(--butter)}
-
 /* ─── Meine Firma ─────────────────────────────────────────────────
    Neu am 25.12.2026. Vorher war jede Person eine hohe Karte mit Balken,
    Pille, Herz und Knopf; bei 23 Leuten scrollte man vier Schirme weit.
@@ -3245,7 +3100,8 @@ button.tm-kopf:active{ scale:.975 }
 /* ─── Der Abschied ───
    Die Anmeldung, rueckwaerts: das Bild hebt aus der Leiste ab und
    fliegt in die Mitte (halloAnflug()), dahinter geht der Grund auf.
-   Name und Satz warten, bis das Bild fast da ist. */
+   Name und Satz warten, bis das Bild fast da ist. Gilt auch nach dem
+   Loeschen (GRUSS.aus), dort nur mit anderen Worten. */
 .hallo.kommt{--hz-start:.66s;--zeile-start:.98s}
 .hallo.kommt .hallo-bild{animation:none}
 /* Zum Schluss schliesst sich das Bild zum Punkt, der faellt an MOJIs Platz
@@ -3258,12 +3114,16 @@ button.tm-kopf:active{ scale:.975 }
 .hallo.ab.weg .hallo-in b, .hallo.ab.weg .hallo-s{animation:halloTextWeg .26s ease-in forwards}
 .hallo.ab.weg .hallo-rahmen{animation:punktFaellt .42s .3s cubic-bezier(.5,0,.2,1) forwards}
 @keyframes punktFaellt{to{transform:translate(var(--zu-x,0px),var(--zu-y,0px))}}
-.hallo.ab.weg .hallo-bild{animation:bildZu .36s .04s cubic-bezier(.6,0,.3,1) forwards,
-  bildRund .24s .04s cubic-bezier(.4,0,.7,1) forwards, punktGeht .2s .74s ease-in forwards}
-@keyframes bildZu{to{transform:scale(.12)}}
+/* Zumachen (bis 40 %), als Punkt fallen, verschwinden (ab 78 %) — in EINER
+   Bewegung. Bis 26.12.2026 war das Verschwinden eine zweite, ueber scale:
+   solange die wartete, vergass Safari die fertige Verkleinerung, und der
+   Punkt stand eine halbe Sekunde lang als grosse gruene Kugel da. */
+.hallo.ab.weg .hallo-bild{animation:bildZu .9s .04s linear forwards,
+  bildRund .24s .04s cubic-bezier(.4,0,.7,1) forwards}
+@keyframes bildZu{0%{animation-timing-function:cubic-bezier(.6,0,.3,1)}40%{transform:scale(.12)}78%{transform:scale(.12);animation-timing-function:ease-in}100%{transform:scale(0)}}
 @keyframes bildRund{to{border-radius:50%}}
-@keyframes punktGeht{to{scale:0}}
-.hallo.ab.weg .hallo-bild::after{animation:punktDa .24s .1s var(--ease-blend) forwards}
+/* Gruen wird erst, was schon klein ist — sonst faerbt sich das Gesicht. */
+.hallo.ab.weg .hallo-bild::after{animation:punktDa .13s .2s linear forwards}
 @keyframes punktDa{to{opacity:1}}
 
 /* ─── Der Flug in die Leiste ─── */
@@ -3280,6 +3140,9 @@ button.tm-kopf:active{ scale:.975 }
 /* Solange das Bild fliegt, ist sein Platz in der Leiste leer — sonst
    stuende es dort schon, bevor es ankommt. */
 body.halloflug .tabbar .avatar, body.halloflug #av-zaehler{opacity:0;transition:none}
+/* Lief ihr Aufspringen gerade noch (meldungPop), hielt es die Deckkraft
+   fest: die Zahl stand allein in der Leiste. Darum zusaetzlich so. */
+body.halloflug #av-zaehler{visibility:hidden}
 /* Die Zahl daran springt erst nach der Landung auf. */
 #av-zaehler.nachflug{animation:zaehlerAuf .5s var(--ease-out) both}
 @keyframes zaehlerAuf{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.18);opacity:1}100%{transform:none;opacity:1}}
@@ -4938,7 +4801,7 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
   color:var(--tx); text-align:left;
 }
 .mgruppe .mi:last-child{ border-bottom:none }
-.mgruppe .mi:hover{ background:var(--mi-hover); color:var(--tx) }
+@media (hover:hover) and (pointer:fine){ .mgruppe .mi:hover{ background:var(--mi-hover); color:var(--tx) } }
 
 /* Symbolkachel — in der Referenz das auffälligste Element der Zeile */
 .mi > .miico, .mi > svg:first-child{
@@ -5395,11 +5258,6 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
 .avgrid{ align-content:start; gap:10px }
 .avgrid .ukopf{ margin-bottom:4px }
 
-/* Behalten steht ganz unten. Der weite Abstand zum Ziehgriff ist
-   Absicht — der loescht endgueltig, und die beiden sollen sich nicht im
-   Vorbeitippen verwechseln lassen. */
-.dlbox{ display:flex; flex-direction:column }
-.dlbox .dlb-weg{ margin-top:auto }
 
 
 
@@ -5431,14 +5289,13 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
    ueber background-position wandern.
 
    Warum nicht die .bg-Wolken wiederverwenden? Die liegen fest hinter
-   der App auf z-index 0. Vorspann, Gruss, Geburtstagskarte und das
-   Schweinchen legen sich darueber — sie brauchen ihre eigene Flaeche.
+   der App auf z-index 0. Vorspann, Gruss und Geburtstagskarte legen
+   sich darueber — sie brauchen ihre eigene Flaeche.
 
    Die Toene kommen aus --aura-1 bis -5 und wechseln damit automatisch
    mit Hell und Dunkel. --ink liegt als Grund darunter. */
 /* Die Verlaufsliste steht als Token, damit sie nicht dreimal im
-   Quelltext auftaucht. #bleib traegt eine ID und schlaegt sonst die
-   Klasse — deshalb wird es hier eigens genannt. */
+   Quelltext auftaucht. */
 :root{
   --aura-flaeche:
     radial-gradient(42% 34% at 16% 20%, var(--aura-1), transparent 70%),
@@ -5449,7 +5306,7 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
     var(--ink);
 }
 :root{ --aura-anim:auraWandern 26s ease-in-out infinite alternate }
-.aurahg, #bleib.aurahg, #geb.aurahg{
+.aurahg, #geb.aurahg{
   background:var(--aura-flaeche);
   background-size:220% 220%,220% 220%,220% 220%,220% 220%,220% 220%,auto;
   background-position:20% 24%, 78% 16%, 72% 80%, 28% 72%, 50% 50%, 0 0;
@@ -5461,8 +5318,8 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
 
 
 /* ─── Die verlorenen Ueberblendungen ─────────────────────────────
-   Vier Flaechen blenden auf und ab: Vorspann, Gruss, Geburtstagskarte
-   und das Schweinchen. Ihre Regeln stehen weiter oben als .on / .weg —
+   Drei Flaechen blenden auf und ab: Vorspann, Gruss und
+   Geburtstagskarte. Ihre Regeln stehen weiter oben als .on / .weg —
    und wurden beim Umbranden von .aurahg ueberschrieben. `animation` ist
    ein Kurzschreiben: wer nur das Wandern der Farben hineinschreibt,
    loescht damit das Auf- und Abblenden. Und #hallo.aurahg (eine ID)
@@ -5474,8 +5331,8 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
    Nachgemessen war das Ergebnis: der Vorspann lief splashOut ueber 5 s
    statt 1,1 s — die 5 s kamen aus #splash.aurahg, gleich stark und
    weiter unten — und wurde nach 1,15 s einfach abgeraeumt, also mitten
-   im Bild. Gruss, Geburtstagskarte und Schweinchen hatten gar keine
-   Ueberblendung mehr, sie sprangen.
+   im Bild. Gruss und Geburtstagskarte hatten gar keine Ueberblendung
+   mehr, sie sprangen.
 
    Jetzt tragen die Flaechen beide Animationen nebeneinander. Der
    Vorspann verzichtet beim Ausblenden auf das Farbwandern: 1,1 s reichen
@@ -5486,15 +5343,13 @@ section.view.on{display:block;animation:viewIn .5s var(--ease-out)}
    Ausblenden. */
 .hallo.fliegt .hallo-grund{ animation:halloGrundWeg .8s .2s var(--ease-blend) forwards }
 #geb.aurahg.on    { animation:var(--aura-anim), qdoneIn .3s var(--ease-blend) }
-#bleib.aurahg.on  { animation:var(--aura-anim), bleibRein .3s var(--ease-blend) both }
-#bleib.aurahg.weg { animation:var(--aura-anim), bleibRaus .5s ease-in both }
 
 @media (prefers-reduced-motion:reduce){
   .aurahg, #hallo.on, #hallo.weg,
-  #geb.aurahg.on, #bleib.aurahg.on, #bleib.aurahg.weg{ animation:none }
+  #geb.aurahg.on{ animation:none }
   /* Ohne Animation haelt kein forwards die Deckkraft — von Hand setzen,
      sonst bleibt das Abgeblendete sichtbar stehen. */
-  #splash.done, #hallo.weg, #bleib.weg{ opacity:0 }
+  #splash.done, #hallo.weg{ opacity:0 }
 }
 
 
@@ -5873,7 +5728,8 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
 .mj-froh, .mj-zu, .mj-m2, .mj-m3, .mj-m4, .mj-backe, .mj-zzz, .mj-ding{ opacity:0 }
 .mj-m1, .mj-m2, .mj-m3, .mj-m4, .mj-froh, .mj-auge, .mj-zu, .mj-backe{ transition:opacity .12s linear }
 .mj-m2{ transform-origin:344px 226px }
-.mj-zzz{ transform-box:fill-box; transform-origin:center }
+.mj-zzz, .mj-traene{ transform-box:fill-box; transform-origin:50% 0 }
+.mj-zzz{ transform-origin:center }
 /* Froh: Augen zu Bogen, Mund auf, rote Backen. */
 .mj.froh .mj-auge, .mj[data-pose="jubel"] .mj-auge, .mj[data-pose="schlaf"] .mj-auge,
 .mj.froh .mj-m1, .mj[data-pose="jubel"] .mj-m1, .mj[data-pose="uhr"]:not(.froh) .mj-m1,
@@ -5885,6 +5741,11 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
 .mj[data-pose="uhr"]:not(.froh):not(.oje) .mj-m3, .mj[data-pose="schlaf"] .mj-m3{ opacity:1 }
 .mj.oje .mj-m4{ opacity:1 }
 .mj.oje.froh .mj-m2, .mj.oje .mj-m3{ opacity:0 }
+.mj.bang .mj-m1, .mj.bang .mj-m2, .mj.bang .mj-m3{ opacity:0 }
+.mj.bang .mj-m4{ opacity:1 }
+.mj-traene{ opacity:0 }
+.mj.weint .mj-traene{ animation:mjTraene 1.25s cubic-bezier(.5,0,.8,.6) infinite }
+@keyframes mjTraene{ 0%{ opacity:0; transform:translateY(-14px) scale(.3) } 22%{ opacity:1; transform:none } 78%{ opacity:1 } 100%{ opacity:0; transform:translateY(128px) } }
 .mj[data-pose="schlaf"] .mj-zu{ opacity:1 }
 .mj[data-pose="schlaf"] .mj-zzz{ animation:mjZzz 3s ease-in-out infinite }
 .mj[data-pose="schlaf"] .mj-zzz + .mj-zzz{ animation-delay:1.1s }
@@ -6189,13 +6050,75 @@ body.ohnewolken .bg{ opacity:0 }
    Neu gebaut am 26.12.2026 nach dem Vorbild der Dienstzeiten: oben eine
    Zahl mit MOJI, darunter Zeilen, und was zum Verstellen gehoert, faltet
    sich erst beim Bearbeiten auf. ==================================== */
-.konten > .hzo{ margin-top:0; flex:none }
+.konten > .hzo, .dlbox > .hzo{ margin-top:0; flex:none }
 .konten > .ukarte, .konten > .useg{ flex:none }
 .menu-card.kauf #konten > :not(.ukopf, .uleiste), .menu-card.uaauf #uabox > :not(.ukopf, .uleiste){ animation:kIn .5s var(--ease-out) backwards }
 .menu-card.kauf #konten > :nth-child(3), .menu-card.uaauf #uabox > :nth-child(n+3){ animation-delay:.05s }
 .menu-card.kauf #konten > :nth-child(n+4){ animation-delay:.1s }
 .kstell{ padding:14px 15px 15px }
 .kstell h3{ margin:0 0 11px; font-size:14.5px; font-weight:600; letter-spacing:0 }
+/* ═══ PROFIL LÖSCHEN ════════════════════════════════════════════════
+   Neu gebaut am 26.12.2026. Vorher eine eigene Form mit viel Text, und
+   beim Abbrechen legte sich ein Schweinchen 4,7 Sekunden lang ueber das
+   Menue — auch beim Pfeil und beim Zurueckwischen. Jetzt dieselbe Form
+   wie die anderen Unterseiten, und MOJI spielt mit: --fort (0 bis 1)
+   sagt, wie weit der Regler gezogen ist. Je weiter, desto kleiner wird
+   er, und eine Zeile nach der anderen geht. Laesst man los, kommt alles
+   zurueck. Siehe dlLaune(). */
+.dl-kopf .hzo-zahl b{ font-size:29px; line-height:1.08; letter-spacing:-.02em }
+.dl-kopf .hzo-moji{ transform:scale(calc(1 - .2 * var(--fort,0))); transform-origin:50% 100% }
+#dl-liste{ overflow:hidden }
+#dl-liste .uzeile{ --w:clamp(0, calc(var(--fort,0) * 5 - .4 - var(--n)), 1);
+  opacity:calc(1 - .84 * var(--w)); transform:translateX(calc(20px * var(--w))) }
+.dlbox:not(.zieht) .hzo-moji, .dlbox:not(.zieht) #dl-liste .uzeile{ transition:transform .42s var(--ease-out), opacity .3s }
+.dl-pdf{ display:flex; align-items:center; gap:11px; width:100%; min-height:52px; padding:0 14px 0 16px; text-align:left;
+  font-size:14px; font-weight:600; color:var(--tx); transition:scale .22s var(--ease-out); -webkit-tap-highlight-color:transparent }
+.dl-pdf:active{ scale:.975 }
+.dl-pdf:focus-visible{ outline:2px solid var(--butter); outline-offset:2px }
+.dl-pdf span{ flex:1 }
+.dl-pdf svg{ flex:none; width:19px; height:19px; color:var(--butter) }
+.dl-pdf .dl-pf{ width:16px; height:16px; color:var(--tx-3) }
+.dl-fuss{ display:grid; gap:12px; margin-top:auto; padding-top:10px }
+.dl-fuss .btn{ width:100% }
+.menu-card.dlauf .dlbox > :not(.ukopf){ animation:kIn .5s var(--ease-out) backwards }
+.menu-card.dlauf .dlbox > :nth-child(3){ animation-delay:.05s }
+.menu-card.dlauf .dlbox > :nth-child(n+4){ animation-delay:.1s }
+/* Der Zug muss ueber die ganze Breite gehen — genau das macht ihn zur
+   bewussten Handlung und nicht zum Verrutschen. Die Spur fuellt sich
+   hinter dem Griff; ist er am Ende, ist sie ganz rot. */
+.dlz{ position:relative; height:58px; border-radius:var(--r-m); overflow:hidden; background:rgba(var(--za-minus-rgb),.1);
+  touch-action:none; -webkit-user-select:none; user-select:none; cursor:grab; -webkit-tap-highlight-color:transparent }
+.dlz:active{ cursor:grabbing }
+.dlz:focus-visible{ outline:2px solid var(--za-minus); outline-offset:2px }
+.dlz::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:calc(var(--zug,0px) + 58px); border-radius:inherit;
+  background:var(--dl-rot); opacity:calc(.12 + .3 * var(--fort,0)) }
+.dlz-text{ position:absolute; inset:0; display:grid; place-items:center; padding-left:50px; font-size:14px; font-weight:600;
+  color:var(--za-minus); pointer-events:none; opacity:calc(1 - 1.5 * var(--fort,0)) }
+.dlz-knopf{ position:absolute; left:4px; top:4px; width:50px; height:50px; border-radius:calc(var(--r-m) - 4px); display:grid;
+  place-items:center; color:#fff; background:var(--dl-rot); transform:translateX(var(--zug,0px)); pointer-events:none }
+.dlz-knopf svg{ width:21px; height:21px; transition:scale .3s var(--ease-out), opacity .2s }
+.dlz:not(.zieht) .dlz-knopf{ transition:transform .42s var(--ease-out) }
+.dlz:not(.zieht)::before{ transition:width .42s var(--ease-out), opacity .3s }
+.dlz:not(.zieht):not(.laeuft) .dlz-text{ transition:opacity .3s .16s }
+.dlz.reif::before{ opacity:1; transition:opacity .2s }
+.dlz.reif .dlz-text{ padding:0 50px 0 0; color:#fff; opacity:1 }
+.dlz.reif .dlz-knopf svg{ scale:1.16 }
+/* Waehrend geloescht wird, dreht sich statt des Kuebels ein Ring. */
+.dlz.laeuft{ pointer-events:none }
+.dlz.laeuft .dlz-knopf svg{ opacity:0; transition:none }
+.dlz.laeuft .dlz-knopf::after{ content:""; position:absolute; width:20px; height:20px; border-radius:50%;
+  border:2.4px solid rgba(255,255,255,.35); border-top-color:#fff; animation:neuvDreh .8s linear infinite }
+:root{ --dl-rot:#C5203E }
+@media(max-height:700px){ .dlbox{ gap:10px } .dlbox .uzeile{ padding-top:9px; padding-bottom:9px } .dl-pdf{ min-height:44px } .dl-fuss{ gap:10px; padding-top:0 } }
+@media(max-height:600px){ .dl-kopf{ padding:12px 92px 12px 15px } .dl-kopf .hzo-zahl b{ font-size:23px } .dl-kopf .hzo-moji{ width:80px }
+  .dl-kopf .hzo-satz{ margin-top:4px; font-size:12px } .dlbox .uzeile{ padding-top:7px; padding-bottom:7px } .dlbox{ gap:8px } }
+@media(prefers-reduced-motion:reduce){
+  .dl-kopf .hzo-moji, #dl-liste .uzeile{ transform:none }
+  .dlbox:not(.zieht) .hzo-moji, .dlbox:not(.zieht) #dl-liste .uzeile,
+  .dlz:not(.zieht) .dlz-knopf, .dlz:not(.zieht)::before{ transition:none }
+  .menu-card.dlauf .dlbox > :not(.ukopf){ animation:none }
+}
+
 /* Zeitausgleich: ein Strahl mit der Null in der Mitte. Plus waechst nach
    rechts, Minus nach links. */
 .zak{ padding:15px 16px 14px }
@@ -7044,18 +6967,27 @@ body.ohnewolken .bg{ opacity:0 }
           <button class="zurueckbtn" data-zurueck aria-label="Zurück zum Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
           <h2 class="ukt">Profil löschen</h2>
         </header>
-        <b class="dlb-h">Wirklich alles löschen?</b>
-        <small class="dlb-s">Das lässt sich nicht rückgängig machen.</small>
-        <div class="ukarte dl-liste" id="dl-liste"></div>
-        <p class="dl-warn">Brauchst du die Aufzeichnungen noch? <b>Exportiere sie vorher als PDF.</b></p>
-        <div class="dlz" id="dlz" role="slider" tabindex="0"
-             aria-label="Zum Löschen nach rechts ziehen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <span class="dlz-text" id="dlz-text">Zum Löschen ziehen</span>
-          <span class="dlz-knopf" id="dlz-knopf" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>
-          </span>
+        <div class="hzo ukarte dl-kopf">
+          <p class="hzo-zahl"><b>Alles löschen?</b></p>
+          <p class="hzo-satz" id="dl-satz" role="status">Das lässt sich nicht rückgängig machen.</p>
+          <span class="hzo-moji" aria-hidden="true"><span class="mj" id="dl-mj"></span></span>
         </div>
-        <button class="btn btn-g dlb-weg" id="dl-abbruch">Behalten</button>
+        <div class="ukarte" id="dl-liste"></div>
+        <button class="ukarte dl-pdf" id="dl-pdf" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 20h16"/></svg>
+          <span>Vorher als PDF sichern</span>
+          <svg class="dl-pf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <div class="dl-fuss">
+          <div class="dlz" id="dlz" role="slider" tabindex="0"
+               aria-label="Zum Löschen nach rechts ziehen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span class="dlz-text" id="dlz-text">Zum Löschen ziehen</span>
+            <span class="dlz-knopf" id="dlz-knopf" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>
+            </span>
+          </div>
+          <button class="btn btn-p" id="dl-abbruch" type="button">Behalten</button>
+        </div>
       </div>
     <!-- Die Liste aller Stufen stand frueher hier als eigene Flaeche und
          noch einmal als Blatt. Beides ist weg: der Stapel in der Karte
@@ -7091,9 +7023,8 @@ body.ohnewolken .bg{ opacity:0 }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4.6"/><path d="M12 8.6v6.8M8.6 12h6.8"/></svg>
       MOJI als App
     </button>
-        <button class="mi" data-act="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 12H4M8 8l-4 4 4 4M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4"/></svg>Abmelden</button>
-    
     <button class="mi danger" data-act="delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>Profil löschen</button>
+    <button class="mi" data-act="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 12H4M8 8l-4 4 4 4M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4"/></svg>Abmelden</button>
     </div>
     </div>
     <div class="mfoot">Eine App von <b>Studio MARU 丸</b><small class="mstand" id="m-stand"></small></div>
@@ -7429,22 +7360,6 @@ body.ohnewolken .bg{ opacity:0 }
      Adresse oder Firmenbuchnummer kennt die App nicht. -->
 <!-- Profil löschen — zweite Rückfrage mit Schieberegler.
      Ein Knopf lässt sich verrutschen, ein Zug über die ganze Breite nicht. -->
-<!-- Wer das Löschen abbricht, bekommt kurz ein Danke auf den geblurrten
-     Hintergrund. Nur beim Bleiben, nie nach dem Löschen. -->
-<div id="bleib" class="aurahg" aria-hidden="true">
-  <div class="bleib-buehne">
-    <!-- Das Schweinchen schaut über der Nachricht hervor, trötet Konfetti
-         und zieht sich wieder zurück. Danach geht die Nachricht mit. -->
-    <span class="bleib-schwein">
-      <img src="schwein-troete.png?v=1" alt="" aria-hidden="true">
-      <span class="bleib-konf" aria-hidden="true"><i class="kf k1"></i><i class="kf k2"></i><i class="kf k3"></i><i class="kf k4"></i><i class="kf k5"></i><i class="kf k6"></i><i class="kf k7"></i><i class="kf k8"></i><i class="kf k9"></i><i class="kf k10"></i><i class="kf k11"></i><i class="kf k12"></i><i class="kf k13"></i><i class="kf k14"></i></span>
-    </span>
-    <span class="bleib-blase">
-      <b>Schön, dass du dich<br>nochmal umentschieden hast</b>
-      <small>Deine Aufzeichnungen sind alle noch da.</small>
-    </span>
-  </div>
-</div>
 
 <div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span id="toast-t"></span></div>
 
@@ -7645,7 +7560,7 @@ function toast(msg, bleib){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-26-0102';
+const APP_STAND = '2026-12-26-0118';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -10101,6 +10016,7 @@ function mjBild(){
     +     '<g class="mj-m2"><path d="M284 232Q344 252 402 198Q412 292 348 304Q290 306 284 232Z" fill="' + schwarz + '" stroke="' + schwarz + '" stroke-width="10" stroke-linejoin="round"/><path d="M309 281Q340 250 384 260Q376 296 346 300Q322 302 309 281Z" fill="#FF6F91"/></g>'
     +     '<ellipse class="mj-m3" cx="346" cy="238" rx="20" ry="24" fill="' + schwarz + '"/>'
     +     '<path class="mj-m4" d="M302 262Q338 220 394 238" fill="none" stroke="' + schwarz + '" stroke-width="26" stroke-linecap="round"/>'
+    +     '<path class="mj-traene" d="M441 176C457 198 466 211 466 225A25 25 0 0 1 416 225C416 211 425 198 441 176Z" fill="#8CCBFF" stroke="#fff" stroke-width="8" stroke-linejoin="round" paint-order="stroke"/>'
     +     ding('sonne', 'translate(326 154) rotate(-16.9)', '<path d="M-30-16Q0-34 30-16" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round"/><path d="M-138-40H-34Q-20-40-22-22C-26 30-52 52-84 52C-122 52-148 24-152-22Q-153-40-138-40ZM138-40H34Q20-40 22-22C26 30 52 52 84 52C122 52 148 24 152-22Q153-40 138-40Z" fill="' + schwarz + '" stroke="#fff" stroke-width="15" stroke-linejoin="round" paint-order="stroke"/><path d="M-30-18Q0-32 30-18" fill="none" stroke="' + schwarz + '" stroke-width="14" stroke-linecap="round"/><path d="M-122-20L-92 22M-94-22L-76 4M52-20L82 22M80-22L98 4" stroke="#fff" stroke-opacity=".34" stroke-width="11" stroke-linecap="round"/>')
     +   '</g>'
     +   ding('hut', 'translate(334 36) rotate(9)', '<path d="M-74 0L0-176L74 0Q0 30-74 0Z" fill="url(#mjH)" stroke="#fff" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/><g fill="#fff" opacity=".85"><circle cx="-24" cy="-32" r="10"/><circle cx="22" cy="-56" r="9"/><circle cx="-6" cy="-98" r="8"/><circle cx="34" cy="-12" r="8"/></g><circle cx="0" cy="-180" r="25" fill="#FF8E6E" stroke="#fff" stroke-width="10"/>')
@@ -11733,7 +11649,7 @@ function enterApp(){
    Kalender steht darunter bereits fertig, die Begrüßung liegt nur
    davor und löst sich von selbst auf.
    ═══════════════════════════════════════════════════════════ */
-let _halloT = null;
+let _halloT = null, _abWartet = false;
 /* introLaeuft() und die Zeiten des Vorspanns stehen weiter oben, bei
    playIntro() — dort werden sie gebraucht, bevor es hier weitergeht. */
 const GRUSS_WEG = 1000;              /* Ausblenden der Begrüßung */
@@ -11750,8 +11666,11 @@ const GRUSS = {
          dauer: 2250 },
   neu: { kopf: n => 'Willkommen, <i>' + n + '</i>!',  zeile: () => 'Dein Profil ist angelegt.',
          dauer: 3600, konfetti: true },
-  ab:  { kopf: n => 'Bis bald, <i>' + n + '</i>!',    zeile: () => CLOUD_ON ? 'Deine Zeiten sind gesichert.' : 'Bis zum nächsten Mal.',
+  ab:  { kopf: n => 'Bis bald, <i>' + n + '</i>!',    zeile: () => CLOUD_ON && allesSicher() ? 'Deine Zeiten sind gesichert.' : 'Bis zum nächsten Mal.',
          dauer: 2400 },
+  /* Nach dem Loeschen: dieselbe Bewegung, andere Worte. */
+  aus: { kopf: n => 'Mach’s gut, <i>' + n + '</i>!',  zeile: () => 'Dein Profil ist gelöscht.',
+         dauer: 2600, wie: 'ab' },
   /* Das Ende des Funnels: der Punkt oeffnet sich, zwei feine Wellen gehen
      vom Bild aus, dann fliegt es in die Leiste. */
   fertig:{ kopf: n => 'Hi <i>' + n + '</i>!',  zeile: () => 'Willkommen bei MOJI.',
@@ -11766,8 +11685,9 @@ function zeigeGruss(art, wennOben){
      beide uebereinander und endeten gemeinsam — vom Symbol blieb dabei
      nur das Profilbild ueber. */
   if(introLaeuft()){ nachIntro(() => zeigeGruss(art, wennOben)); return; }
-  const g = GRUSS[art] || GRUSS.an;
+  const g = GRUSS[art] || GRUSS.an, form = g.wie || art;
   const el = $('#hallo');
+  _abWartet = false;
   clearTimeout(_halloT);
   $('#hallo-img').src = avDatei(avNummer());
   /* Hinter dem Motiv sein eigenes Pastell, wie in der Leiste. */
@@ -11777,9 +11697,9 @@ function zeigeGruss(art, wennOben){
   $('#hallo-s').textContent = g.zeile();
   halloAufraeumen();
   el.classList.remove('weg','ab','neu','fertig','fliegt','kommt','nachspann');
-  if(art !== 'an') el.classList.add(art);
+  if(form !== 'an') el.classList.add(form);
   /* Beim Abschied kommt das Bild aus der Leiste — wenn sie zu sehen ist. */
-  const von = art === 'ab' ? halloZiel() : null;
+  const von = form === 'ab' ? halloZiel() : null;
   if(von) el.classList.add('kommt');
   void el.offsetWidth;                       /* Animationen neu anstoßen */
   el.classList.add('on');
@@ -11887,6 +11807,10 @@ function halloAbtreten(){
   const el = $('#hallo');
   if(!el.classList.contains('on') || el.classList.contains('weg') || el.classList.contains('fliegt')) return;
   clearTimeout(_halloT);
+  /* Der Abschied wartet, bis dahinter die Anmeldeseite steht. Dauert das
+     Abmelden laenger als der Gruss (schwaches Netz), gab er sonst den Blick
+     auf den Kalender frei, bevor die Seite wechselte. */
+  if(el.classList.contains('ab') && _meldetAb){ _abWartet = true; return; }
   const ziel = !el.classList.contains('ab') && halloZiel();
   if(!ziel || !halloFlug(ziel)){
     if(el.classList.contains('ab')) abschiedZiel(el);
@@ -11895,6 +11819,11 @@ function halloAbtreten(){
   }
 }
 
+function abschiedFrei(){
+  if(!_abWartet) return;
+  _abWartet = false;
+  halloAbtreten();
+}
 /* Der Punkt am Ende des Abschieds faellt dorthin, wo MOJI auf der
    Anmeldeseite steht; ist er da, waechst MOJI aus ihm. Die Zeiten passen
    zu .hallo.ab.weg im CSS. */
@@ -15397,7 +15326,7 @@ function dtAuf(an){
   if(auf && avOffen()) avWahl(false);
   if(auf && kontenOffen()) kontenAuf(false);
   if(auf && uaOffen()) uaAuf(false);
-  if(auf && dlOffen()) dlZu(false);
+  if(auf && dlOffen()) dlZu(true);
   k.classList.toggle('dtauf', auf);
   if(auf) malDaten();
 }
@@ -15438,7 +15367,7 @@ function kontenAuf(an){
   if(auf && avOffen()) avWahl(false);
   if(auf && dtOffen()) dtAuf(false);
   if(auf && uaOffen()) uaAuf(false);
-  if(auf && dlOffen()) dlZu(false);
+  if(auf && dlOffen()) dlZu(true);
   k.classList.toggle('kauf', auf);
   kontenFrei(false);              /* immer gesperrt beginnen */
   if(auf){ mjWecken($('#konten')); malKonten(true); } else malMenuStand();
@@ -15514,7 +15443,7 @@ function hbAuf(an){
     if(dtOffen()) dtAuf(false);
     if(kontenOffen()) kontenAuf(false);
     if(uaOffen()) uaAuf(false);
-    if(dlOffen()) dlZu(false);
+    if(dlOffen()) dlZu(true);
     malHomeApp();
     $('#hbbox').scrollTop = 0;
   }
@@ -15556,7 +15485,7 @@ document.addEventListener('click', e => {
     if(kontenOffen())  return { el: $('#konten'),  tun: () => kontenAuf(false) };
     if(uaOffen())      return { el: $('#uabox'),   tun: () => uaAuf(false) };
     if(hbOffen())      return { el: $('#hbbox'),   tun: () => hbAuf(false) };
-    if(dlOffen())      return { el: $('#dlbox'),   tun: () => dlZu() };
+    if(dlOffen())      return dlLaeuft() ? null : { el: $('#dlbox'), tun: () => dlZu() };
     const k = $('#menu .menu-card');
     return k ? { el: k, tun: menuZu } : null;
   }
@@ -15698,7 +15627,7 @@ function uaAuf(an){
   if(auf){
     if(avOffen()) avWahl(false);
     if(kontenOffen()) kontenAuf(false);
-    if(dlOffen()) dlZu(false);
+    if(dlOffen()) dlZu(true);
   }
   k.classList.toggle('uaauf', auf);
   uaFrei(false);
@@ -18996,7 +18925,7 @@ function menuZu(ohneBlende){
     if(kontenOffen()) kontenAuf(false);
     if(uaOffen()) uaAuf(false);
     if(hbOffen()) hbAuf(false);
-    if(dlOffen()) dlZu(false);
+    if(dlOffen()) dlZu(true);
     clearTimeout(_menuZu);
     m.classList.remove('on','zu','sofort');
     document.body.classList.remove('menuauf');
@@ -19009,7 +18938,7 @@ function menuZu(ohneBlende){
   if(kontenOffen()) kontenAuf(false);
   if(uaOffen()) uaAuf(false);
   if(hbOffen()) hbAuf(false);
-  if(dlOffen()) dlZu(false);
+  if(dlOffen()) dlZu(true);
   m.classList.add('zu');
   document.body.classList.remove('menuauf');
   clearTimeout(_menuZu);
@@ -19126,6 +19055,8 @@ $('#menu').addEventListener('click', e => {
      kam 180 ms später vor einem leeren Kalender. */
   if(b.dataset.act === 'passkey'){ pkBarAuf(); return; }
   if(b.dataset.act === 'delete'){ doDelete(); return; }
+  /* Beim Abmelden nimmt der Abschied das Menue weg, siehe abschiedAuf(). */
+  if(b.dataset.act === 'logout'){ doLogout(); return; }
   menuZu();
   const a = b.dataset.act;
   if(a === 'hours'){
@@ -19145,8 +19076,6 @@ $('#menu').addEventListener('click', e => {
   }
   if(a === 'firma'){ _vonMenu = true; firmaAuf(); }
   if(a === 'karte'){ _vonMenu = true; karteAuf(); }
-  if(a === 'logout') doLogout();
-  if(a === 'delete') doDelete();
 });
 /* Solange doLogout() laeuft, raeumt nur doLogout() ab. Die Cloud meldet
    SIGNED_OUT, sobald signOut() durch ist — und der Zuhoerer dafuer rief
@@ -19155,9 +19084,18 @@ $('#menu').addEventListener('click', e => {
    Nachgemessen am 26.09.2026: 8 ms statt 620. */
 let _meldetAb = false;
 async function doLogout(){
+  if(_meldetAb) return;
   _meldetAb = true;
   try{ await abmeldenMitAbschied(); }
-  finally{ _meldetAb = false; }
+  finally{ _meldetAb = false; abschiedFrei(); }
+}
+/* Der Vorhang fuer beide Abschiede, Abmelden und Loeschen. Das Menue bleibt
+   stehen, bis er deckt, und ist dann mit einem Schlag weg. Bis 26.12.2026
+   klappte es gleichzeitig zu: dahinter blitzte der Kalender auf. */
+function abschiedAuf(art){
+  zeigeGruss(art);
+  const gedeckt = wait(GRUSS_REIN);
+  return gedeckt.then(() => menuZu(true));
 }
 async function abmeldenMitAbschied(){
   /* Erst der Abschied, dann das Abmelden: solange die Bühne oben liegt,
@@ -19169,9 +19107,7 @@ async function abmeldenMitAbschied(){
      gar keine —, war die Anmeldeseite nach wenigen Millisekunden da und
      schien durch den halbdurchsichtigen Gruss. Deshalb laeuft eine Uhr
      mit: der sichtbare Teil wartet, bis der Gruss wirklich deckt. */
-  zeigeGruss('ab');
-  menuZu();
-  const gedeckt = wait(GRUSS_REIN);
+  const gedeckt = abschiedAuf('ab');
   let offen = false;
   if(CLOUD_ON){
     if(_dirty) await Promise.race([cloudFlush(), wait(6000)]);
@@ -19208,26 +19144,16 @@ function dlZeilen(){
   const exporte   = expAnzahl();
   const st        = stufe();
   const seit      = seitText();
-  const zeile = (pfad, text) =>
-    '<div class="dl-zeile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-    + 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + pfad + '</svg>'
-    + '<span>' + text + '</span></div>';
-
-  let h = '';
-  h += zeile('<rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
-             '<b>' + eintraege + '</b> ' + (eintraege === 1 ? 'eingetragener Tag' : 'eingetragene Tage'));
-  h += zeile('<path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 20h16"/>',
-             '<b>' + exporte + '</b> ' + (exporte === 1 ? 'abgegebener Monat' : 'abgegebene Monate'));
-  h += zeile('<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="M3 10h18M7 14.5h4"/>',
-             'Mitgliedschaft <b>LVL ' + st + ' · ' + RAENGE[st-1].n + '</b>');
-  h += zeile('<circle cx="7.5" cy="12" r="3.8"/><path d="M11.3 12h9.4M16.8 12v3.3M20.3 12v2.3"/>',
-             'Passkey und Anmeldung');
-  h += zeile('<path d="M18 9.5a6 6 0 1 0-12 0c0 5-2 6.5-2 6.5h16s-2-1.5-2-6.5"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/>',
-             'Konto seit <b>' + seit + '</b>');
-  return h;
+  let n = 0;
+  const zeile = (was, wert) => '<div class="uzeile" style="--n:' + (n++) + '"><span>' + was + '</span><b>' + wert + '</b></div>';
+  return zeile(eintraege === 1 ? 'Eingetragener Tag' : 'Eingetragene Tage', eintraege)
+       + zeile(exporte === 1 ? 'Abgegebener Monat' : 'Abgegebene Monate', exporte)
+       + zeile('Mitgliedschaft', 'LVL ' + st + ' · ' + RAENGE[st-1].n)
+       + zeile(CLOUD_ON ? 'Konto' : 'Profil', 'seit ' + seit);
 }
 
-let _dlReif = false;
+const DL_SATZ = 'Das lässt sich nicht rückgängig machen.';
+let _dlReif = false, _dlT = null;
 function dlOffen(){
   const k = $('#menu .menu-card');
   return !!(k && k.classList.contains('dlauf'));
@@ -19238,38 +19164,53 @@ function dlAuf(){
   if(kontenOffen()) kontenAuf(false);
   if(uaOffen()) uaAuf(false);
   $('#dl-liste').innerHTML = dlZeilen();
+  $('#dl-satz').textContent = DL_SATZ;
+  mjWecken($('#dlbox'));
   dlZurueck();
   $('#dlbox').scrollTop = 0;
   k.classList.add('dlauf');
 }
-/* mitDank=false nur dort, wo tatsächlich gelöscht wurde. Das Menü bleibt
-   offen — der Hintergrund also durchgehend unscharf. */
-function dlZu(mitDank){
-  if(!dlOffen()) return;
+function dlLaeuft(){ return $('#dlz').classList.contains('laeuft'); }
+/* Zu ist zu: der Pfeil, der Wisch und Escape schliessen sofort und ohne
+   Zutat. Waehrend geloescht wird, bleibt die Seite stehen — nur das Menue
+   selbst (immer) darf sie dann noch wegnehmen. */
+function dlZu(immer){
+  if(!dlOffen() || (!immer && dlLaeuft())) return;
+  clearTimeout(_dlT); _dlT = null;
   $('#menu .menu-card').classList.remove('dlauf');
   dlZurueck();
-  if(mitDank !== false) bleibZeigen();
 }
-
-/* Das Schweinchen kommt vom linken Rand hereingetrötet und geht von
-   selbst wieder. Nur beim Abbrechen, nie nach dem Löschen. */
-function bleibZeigen(){
-  const el = $('#bleib'); if(!el) return;
-  clearTimeout(bleibZeigen._a); clearTimeout(bleibZeigen._b);
-  el.classList.remove('on','weg');
-  void el.offsetWidth;                       /* Animation neu anstoßen */
-  el.classList.add('on');
-  bleibZeigen._a = setTimeout(() => el.classList.add('weg'), 4180);
-  bleibZeigen._b = setTimeout(() => el.classList.remove('on','weg'), 4720);
+/* Behalten: MOJI freut sich kurz, dann geht es zurueck ins Menue. */
+function dlBehalten(){
+  if(!dlOffen() || dlLaeuft() || _dlT) return;
+  if(zaRuhig()){ dlZu(); return; }
+  const m = $('#dl-mj');
+  dlZurueck();
+  mjTut(m, 'froh hopp');
+  setTimeout(() => { if(dlOffen()) fnPerlen(m, 11); }, 200);
+  _dlT = setTimeout(() => { _dlT = null; dlZu(); }, 860);
 }
-function dlZurueck(){
+/* Wie weit gezogen ist, sieht man an MOJI: er schaut dem Griff nach, wird
+   bang und kleiner, und am Ende kullert eine Traene. */
+function dlLaune(anteil){
+  const m = $('#dl-mj');
+  $('#dlbox').style.setProperty('--fort', anteil.toFixed(3));
+  if(anteil > .1) m.classList.remove('froh');
+  m.classList.toggle('bang', anteil > .1);
+  m.classList.toggle('weint', anteil >= .6);
+  mjSchau(m, anteil > .02 ? $('#dlz-knopf') : null);
+}
+function dlZurueck(erleichtert){
   const z = $('#dlz');
+  const weit = z.getAttribute('aria-valuenow') > 15;
   _dlReif = false;
+  $('#dlbox').classList.remove('zieht');
   z.classList.remove('zieht','reif','laeuft');
   z.style.setProperty('--zug', '0px');
-  z.style.setProperty('--fort', 0);
   z.setAttribute('aria-valuenow', 0);
   $('#dlz-text').textContent = 'Zum Löschen ziehen';
+  dlLaune(0);
+  if(erleichtert && weit) mjTut($('#dl-mj'), 'froh hopp');
 }
 
 /* Der Zug. Weg = Breite minus Knopf; ab 92 % gilt er als vollzogen. */
@@ -19284,8 +19225,8 @@ function dlZurueck(){
     const x = Math.max(0, Math.min(weg, px));
     const anteil = x / weg;
     z.style.setProperty('--zug', x + 'px');
-    z.style.setProperty('--fort', anteil.toFixed(3));
     z.setAttribute('aria-valuenow', Math.round(anteil * 100));
+    dlLaune(anteil);
     const reif = anteil >= .92;
     if(reif !== _dlReif){
       _dlReif = reif;
@@ -19297,26 +19238,27 @@ function dlZurueck(){
 
   z.addEventListener('pointerdown', e => {
     if(z.classList.contains('laeuft')) return;
+    clearTimeout(_dlT); _dlT = null;
     zieht = true; weg = mass(); startX = e.clientX;
-    z.classList.add('zieht');
+    z.classList.add('zieht'); $('#dlbox').classList.add('zieht');
     try{ z.setPointerCapture(e.pointerId); }catch(err){}
   });
   z.addEventListener('pointermove', e => { if(zieht) setze(e.clientX - startX); });
   function los(){
     if(!zieht) return;
     zieht = false;
-    z.classList.remove('zieht');
+    z.classList.remove('zieht'); $('#dlbox').classList.remove('zieht');
     if(_dlReif){
       z.classList.add('laeuft');
       z.style.setProperty('--zug', mass() + 'px');
       txt.textContent = 'Wird gelöscht …';
       loeschenJetzt();
     }else{
-      dlZurueck();
+      dlZurueck(true);
     }
   }
   z.addEventListener('pointerup', los);
-  z.addEventListener('pointercancel', () => { zieht = false; z.classList.remove('zieht'); dlZurueck(); });
+  z.addEventListener('pointercancel', () => { zieht = false; dlZurueck(); });
 
   /* Tastatur: fünfmal Pfeil rechts oder Ende, dann Enter. */
   let tasten = 0;
@@ -19333,7 +19275,15 @@ function dlZurueck(){
   });
 })();
 
-$('#dl-abbruch').addEventListener('click', dlZu);
+$('#dl-abbruch').addEventListener('click', dlBehalten);
+/* Der sichere Weg zuerst: die Aufzeichnungen als PDF holen. */
+$('#dl-pdf').addEventListener('click', () => {
+  if(dlLaeuft()) return;
+  _vonMenu = false;
+  menuZu(true);
+  exYear();
+  go('v-export');
+});
 
 /* Erste Stufe: das Blatt. Kein confirm() mehr — das war zu schnell weggetippt. */
 function doDelete(){ dlAuf(); }
@@ -19343,37 +19293,46 @@ function doDelete(){ dlAuf(); }
    Jetzt erledigt eine Funktion in der Datenbank beides in einem Schritt,
    Datenzeile und Anmeldekonto, und ihr Fehler wird auch gezeigt. */
 async function loeschenJetzt(){
-  if(CLOUD_ON && UID){
+  const cloud = !!(CLOUD_ON && UID);
+  if(cloud){
+    const offen = _dirty;
     _dirty = false;                      /* nichts mehr hochschicken */
     const r = await sb.rpc('konto_loeschen');
     if(r.error){
       console.warn('[MOJI] Löschen fehlgeschlagen:', r.error);
+      _dirty = offen;
       dlZurueck();
-      toast('Löschen fehlgeschlagen — bitte später erneut versuchen');
+      $('#dl-satz').textContent = 'Das hat nicht geklappt. Probier es später noch einmal.';
+      mjTut($('#dl-mj'), 'oje');
+      if(!dlOffen()) toast('Löschen hat nicht geklappt');
       return;
     }
-    try{ localStorage.removeItem(cacheKey()); }catch(e){}
-    basisSetzen(null);
-    try{ localStorage.removeItem(pkHostSchluessel()); }catch(e){}
-    await sitzungBeenden();
-    UID = null; MAIL = ''; ME = null; PK_LISTE = null; teamVergessen();
-    dlZu(false);
-    menuZu();
+  }
+  /* Ab hier ist es weg. MOJI verabschiedet sich auf derselben Buehne wie
+     beim Abmelden, dahinter wechselt die Seite. Bis 26.12.2026 sprang die
+     App ohne Uebergang dorthin. */
+  _meldetAb = true;
+  try{
+    const gedeckt = abschiedAuf('aus');
+    clearTimeout(_saveT);
+    if(cloud){
+      try{ localStorage.removeItem(cacheKey()); }catch(e){}
+      basisSetzen(null);
+      try{ localStorage.removeItem(pkHostSchluessel()); }catch(e){}
+      await sitzungBeenden();
+      UID = null; MAIL = ''; PK_LISTE = null; teamVergessen();
+    }else{
+      DB.profiles = DB.profiles.filter(p => p.id !== ME.id); DB.activeId = null;
+      save();
+    }
+    ME = null;
+    await gedeckt;
     document.body.classList.remove('locked');
     _vonMenu = false;
     $('#avwrap').style.display = 'none'; $('#sync').style.display = 'none'; malZaehler();
-    loginScreen(); toast('Profil und Konto gelöscht');
-    return;
-  }
-  DB.profiles = DB.profiles.filter(p => p.id !== ME.id); DB.activeId = null;
-  ME = null; save();
-  dlZu(false);
-  menuZu();
-  document.body.classList.remove('locked');
-  _vonMenu = false;
-  $('#avwrap').style.display = 'none'; malZaehler();
-  if(DB.profiles.length) loginScreen(); else { obInit(); go('v-onboard'); }
-  toast('Profil gelöscht');
+    if(cloud || DB.profiles.length) loginScreen(); else { obInit(); go('v-onboard'); }
+    if(!$('#hallo').classList.contains('on')) toast('Profil gelöscht');
+  } finally{ _meldetAb = false; abschiedFrei(); }
 }
 /* ─── Dienstzeiten sichern ─────────────────────────────────────────
    Hat sich inhaltlich nichts geändert, wird ohne Frage gesichert —
@@ -20386,7 +20345,7 @@ $('#erin-ask-no').addEventListener('click', () => erinAskFertig(false));
        data-act="erscheinung" bleibt; er trifft jetzt die Kachel. */
 
     /* ─── Nach Themen gruppieren ─── */
-    const GRUPPEN = [{"titel":"Konto","punkte":["karte"]},{"titel":"Arbeitszeit","punkte":["hours","konten","anspruch"]},{"titel":"Einstellungen","punkte":["erinnerung","passkey","homeapp"]},{"titel":"Sitzung","punkte":["logout","delete"]}];
+    const GRUPPEN = [{"titel":"Konto","punkte":["karte"]},{"titel":"Arbeitszeit","punkte":["hours","konten","anspruch"]},{"titel":"Einstellungen","punkte":["erinnerung","passkey","homeapp"]},{"titel":"Sitzung","punkte":["delete","logout"]}];
     const anker = menu.querySelector('.mi[data-act="hours"]');
     if (anker) {
       const heim = anker.parentNode;

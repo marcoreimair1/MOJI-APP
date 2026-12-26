@@ -129,6 +129,26 @@ try{
   ok('Ungesichertes anderer bleibt', !!localStorage.getItem('simply.cloud.offen') && !!localStorage.getItem('simply.basis.offen'));
   ok('Das Eigene bleibt, die Hell-Dunkel-Wahl auch', !!localStorage.getItem('simply.cloud.ich') && localStorage.getItem('moji.erscheinung') === 'dark');
 
+  /* e2) Profil loeschen: erst wenn die Datenbank zugestimmt hat, geht es weiter */
+  const loeschWolke = fehler => { const w = neuerKlient(); let ruf = 0; w.rpc = async n => { ruf += n === 'konto_loeschen' ? 1 : 0; return { data:null, error: fehler ? { message:'weg' } : null }; }; w.rufe = () => ruf; return w; };
+  online(false);
+  await rein('u-a', person('Anna', 2000), person('Anna', 1000)); _dirty = true; sb = loeschWolke(true);
+  menuAuf(); dlAuf(); await loeschenJetzt();
+  ok('Scheitert das Loeschen, bleibt alles stehen', !!ME && UID === 'u-a' && dlOffen() && reste().length === 2 && sb.rufe() === 1);
+  ok('... die Seite sagt es', document.getElementById('dl-satz').textContent.indexOf('nicht geklappt') > 0, document.getElementById('dl-satz').textContent);
+  ok('... und Ungesichertes bleibt vorgemerkt', _dirty === true && !_meldetAb);
+  sb = loeschWolke(false); clearTimeout(_saveT);
+  const loescht = loeschenJetzt(); await wait(60);
+  ok('Klappt es, verabschiedet sich MOJI', document.getElementById('hallo').classList.contains('ab') && document.getElementById('hallo-t').textContent === 'Mach’s gut, Anna!', document.getElementById('hallo-t').textContent);
+  ok('... und das Menue steht noch, bis der Abschied deckt', document.getElementById('menu').classList.contains('on'));
+  halloAbtreten();
+  ok('... er gibt den Blick nicht zu frueh frei', !document.getElementById('hallo').classList.contains('weg') && _abWartet);
+  await loescht;
+  ok('Danach ist am Geraet nichts mehr', reste().length === 0 && localStorage.getItem(SCHL) === null && JSON.stringify(localStorage).indexOf('Anna') < 0, reste().join());
+  ok('... niemand mehr angemeldet, die Anmeldeseite steht', ME === null && UID === null && an() === 'v-login' && !document.getElementById('menu').classList.contains('on') && !dlOffen(), an());
+  ok('... und der Abschied tritt jetzt ab', document.getElementById('hallo').classList.contains('weg') && !_abWartet && !_meldetAb);
+  clearTimeout(_halloT); document.getElementById('hallo').className = 'hallo';
+
   /* f) Ein lokales Profil und eine neue Person */
   const HOCH = []; let klappt = true;
   const wolke = () => ({ auth:{ storageKey:SCHL, signOut:async () => ({ error:null }), updateUser:async () => ({}) }, rpc:async () => ({ data:'firma', error:null }),

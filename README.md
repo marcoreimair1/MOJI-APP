@@ -487,7 +487,7 @@ Drei weitere Paare stehen als Regeln bereit — Schibsted Grotesk, Gabarito, Fun
 über `data-font="b"` bis `"d"` am `<html>`. **Ihre Dateien liegen nicht im Repo:** Wer
 umschaltet, bekommt die Systemschrift, bis die betreffende `.woff2` dazukommt.
 
-**Vorspann, Gruß, Geburtstagskarte und das Schweinchen** teilen sich eine Fläche: `.aurahg`
+**Vorspann, Gruß und Geburtstagskarte** teilen sich eine Fläche: `.aurahg`
 malt dieselben fünf Farbwolken wie der App-Hintergrund, aber als **ein** Element statt fünf —
 fünf radiale Verläufe, die über `background-position` wandern. Die Töne kommen aus `--aura-1`
 bis `-5` und wechseln damit von selbst mit Hell und Dunkel.
@@ -1250,6 +1250,35 @@ sagen, ist damit überholt; geblieben sind Medaillon, Grund, Flug und Anflug.
 
 Geprüft in `tests/test-vorspann.js` und `tests/test-einstieg.js`.
 
+### Profil löschen und der Abschied *(26. Dezember 2026)*
+
+Marco: *„das schaut auch irgendwie verbuggt aus und funktioniert nicht wirklich"*. Drei Fehler
+steckten darin, alle drei erst am bewegten Bild zu sehen:
+
+| Was störte | Woran es lag | Jetzt |
+|---|---|---|
+| Das Schweinchen kam ständig | es hing an `dlZu()`, und das rufen auch der Pfeil, der Wisch und Escape; dann lag 4,7 s eine unscharfe Fläche über dem Menü | **ganz weg.** Pfeil, Wisch und Escape schließen sofort; nur bei **Behalten** hüpft MOJI kurz (`dlBehalten()`) |
+| Beim Abmelden blitzte der Kalender auf | der Tipp klappte das Menü zu, während der Abschied erst aufblendete | das Menü bleibt stehen, bis er deckt (`abschiedAuf()`) |
+| Am iPhone wurde der grüne Punkt zur großen Kugel | Safari vergisst ein fertiges `transform`, solange auf **demselben Element** noch eine Animation auf `scale` wartet | Zumachen, Halten und Verschwinden in **einer** Bewegung (`bildZu`) |
+
+**Die Seite** hat die Form der anderen Unterseiten: Karte mit MOJI, Zeilen, *Vorher als PDF sichern*
+(führt zum Export), Regler, *Behalten*. `--fort` (0 bis 1) an `#dlbox` sagt, wie weit gezogen ist;
+daraus rechnet das CSS, wie klein MOJI wird und welche Zeile schon verblasst. `dlLaune()` gibt ihm
+das Gesicht dazu: ab 10 % `bang`, ab 60 % `weint`, die Augen folgen dem Griff. Lässt man früher los,
+kommt alles zurück. Während gelöscht wird, dreht sich ein Ring, und die Seite lässt sich nicht
+schließen. Geht es schief, steht es im Satz der Karte, nicht in einer Meldung mit Haken.
+
+**Nach dem Löschen** verabschiedet sich MOJI auf derselben Bühne wie beim Abmelden (`GRUSS.aus`,
+„Mach's gut"), statt ohne Übergang zur Anmeldeseite zu springen.
+
+**Der Abschied wartet** auf die Anmeldeseite (`_abWartet`, `abschiedFrei()`): Dauert das Abmelden bei
+schwachem Netz länger als der Gruß, gab er sonst den Blick auf den Kalender frei. Und „Deine Zeiten
+sind gesichert" steht nur noch da, wenn das auch stimmt.
+
+Im Menü steht *Abmelden* jetzt ganz unten, *Profil löschen* eins darüber.
+
+Geprüft in `tests/test-menue.js`, `tests/test-geraet.js` und `tests/test-einstieg.js`.
+
 ### Vorspann, Gruß und Abschied neu gezeichnet *(11. November 2026)*
 
 Marco: *„schaut nicht sauber aus"* — Start, Anmelden, Abmelden, überall wo das Profilbild dabei
@@ -1399,7 +1428,7 @@ Wandern der Farben hineinschreibt, löscht damit das Auf- und Abblenden. Dazu sc
 | Vorspann aus | `splashOut` über **5 s** — die Dauer kam aus `#splash.aurahg`, gleich stark und weiter unten; abgeräumt wurde nach 1,15 s, also mitten im Bild | `splashOut` 1,1 s |
 | Gruß ein/aus | gar keine Überblendung, er sprang | `halloRein` 0,62 s / `halloWeg` 0,9 s |
 | Geburtstagskarte | gar keine, sie sprang | `qdoneIn` 0,3 s |
-| Schweinchen | gar keine, es sprang | `bleibRein` 0,3 s / `bleibRaus` 0,5 s |
+| Schweinchen (bis 26.12.2026) | gar keine, es sprang | `bleibRein` 0,3 s / `bleibRaus` 0,5 s |
 
 Die Flächen tragen jetzt **beide** Animationen nebeneinander:
 `animation:var(--aura-anim), halloRein …`. `--aura-anim` hält das Wandern an einer Stelle,
@@ -3526,7 +3555,7 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 | `icon-180.png`, `icon-512.png` | ebendieses Symbol, zwei Größen |
 | `av-1.webp` … `av-116.webp` | die 116 Profilbilder |
 | `firma-miller.png` | Logo Miller Optik, in der Ansicht *Meine Firma* im Profilmenü |
-| `schwein-troete.png` | Schwein mit Tröte. Erscheint im Block `#bleib`, wenn jemand das Löschen des Profils abbricht — „Schön, dass du dich nochmal umentschieden hast" |
+| `schwein-troete.png` | Schwein mit Tröte, Zeichnung von Marco. Kam bis 26.12.2026, wenn jemand das Löschen des Profils abbrach. **Derzeit nicht verwendet**, siehe [Profil löschen](#profil-löschen-und-der-abschied-26-dezember-2026) |
 | `moji-bricolage*.woff2`, `moji-jakarta*.woff2`, `moji-caveat*.woff2` | die drei Schriften, selbst gehostet |
 
 **Veröffentlichen**
@@ -3996,6 +4025,10 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **Profil löschen und Abmelden** (26. Dezember 2026): Die Löschen-Seite hat die Form der anderen und
+  MOJI spielt beim Ziehen mit, das Schweinchen ist weg. Beim Abmelden blitzt kein Kalender mehr auf,
+  und am iPhone bläht sich der grüne Punkt nicht mehr auf. *Abmelden* steht ganz unten. 2538 Prüfungen
+  in 18 Reihen
 - **Zurückwischen vom Rand** (26. Dezember 2026): *Dienstzeiten* und *Meine Firma* reichen bis an den
   Bildschirmrand, der Wisch zurück greift jetzt auch ganz außen und in Chrome. Mit ungesicherten
   Änderungen federt die Seite zurück und fragt. 2510 Prüfungen in 18 Reihen
