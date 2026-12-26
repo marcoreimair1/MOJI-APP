@@ -75,20 +75,27 @@ nichts zu sehen. Aus der Adresse geht nichts mit, denn ein Anmeldelink trägt do
 frühere Hinweisseite mit QR-Code (`#deskgate`) ist damit entfallen, ebenso die Ausnahme für schmale
 Fenster: wer die App am Rechner sehen will, hängt `?desktop=1` an.
 
-**Die Website** besteht aus zwei Bildschirmen. Oben läuft der Film im Vollbild, dazu je ein Wort:
+**Die Website** besteht aus drei Bildschirmen. Oben läuft der Film im Vollbild, dazu je ein Wort:
 *Tippen. Signieren. Fertig.* Wort und Balken folgen der Uhr des Films (`KAP`, `ENDE` in
 `website/index.html`); ein Tipp auf einen Balken springt dorthin, daneben sitzt die Pause. Darunter
-der QR-Code, am Handy stattdessen *MOJI öffnen*. Am Handy läuft die hohe Fassung des Films.
+sechs Karten zum Wischen, zuletzt der QR-Code, am Handy stattdessen *MOJI öffnen*. Am Handy laufen
+die hohen Fassungen von Film und Karten.
 
 - **Die Kopfleiste** steht auf allen drei Seiten fest und geht beim Scrollen mit. Ganz oben liegt sie
   frei auf dem Film, danach bekommt sie Glas (`animation-timeline:scroll()`); Browser, die das nicht
   kennen, etwa Safari unter iOS 18, zeigen das Glas immer. Am Handy steht das Wort zum Film klein und
   mittig darunter: groß und linksbündig stieß es sich mit dem Schriftzug (Marco, 25.12.2026).
+- **Die Karten** *(26. Dezember 2026)* zeigen, warum MOJI so leicht geht: Sicherheit, Plan, Urlaub, Blatt,
+  Büro, Team, in dieser Reihenfolge (Marco wollte die Sicherheit ganz vorne). Jede hat einen 3D-Clip
+  von 5 Sekunden, einen Satz und hinter dem Plus drei Einzelheiten. Es spielt nur die mittlere Karte,
+  die nächste lädt vor; nach zwei Durchläufen geht es von selbst weiter, außer bei Pause oder offenem
+  Plus. Geladen wird erst, wenn die Karten in die Nähe kommen. Versprochen wird nur, was die App kann:
+  nicht „rechtssicher“, nicht „alles in der EU“ (die Post ans Büro läuft über Resend in den USA).
 - **Das Logo ist das 2D-Original**, `website/moji.webp`, Byte für Byte `LOGO_MOJI` aus der App.
-  Gerendert ist MOJI nur im Film.
+  Gerendert ist MOJI nur im Film und in den Karten.
 - **Nur hell**, mit Absicht: der Film ist auf hellem Grund gerendert.
 - **Kein fremder Dienst, keine Cookies, keine Messung.** Dieselbe Sicherheitsregel wie in der App.
-- Mit *prefers-reduced-motion* startet der Film nicht von selbst, das Standbild bleibt.
+- Mit *prefers-reduced-motion* starten Film und Karten nicht von selbst, das Standbild bleibt.
 - **Der Film** entsteht aus der echten App, siehe [`film/LIESMICH.md`](film/LIESMICH.md). Person und
   Firma darin sind erfunden. Ändert sich die Oberfläche sichtbar, gehört er neu gerechnet.
 
@@ -3642,9 +3649,9 @@ Stand 14. September 2026, gegen `git ls-files` geprüft.
 
 | Datei | Wofür |
 |---|---|
-| `website/` | die Website: `index.html`, `stil.css` (auch für Impressum und Datenschutz), der Film quer und hoch samt Standbildern, das Logo (`moji.webp`), Vorschaubild für geteilte Links |
+| `website/` | die Website: `index.html`, `stil.css` (auch für Impressum und Datenschutz), der Film quer und hoch samt Standbildern, die Clips der Karten (`karten/`), das Logo (`moji.webp`), Vorschaubild für geteilte Links |
 | `impressum/`, `datenschutz/` | die zwei Rechtsseiten |
-| `film/` | womit der Film gebaut wird, mit eigener Anleitung. `film/arbeit/` ist Zwischenablage und nicht im Repo |
+| `film/` | womit Film und Karten gebaut werden, mit eigener Anleitung. `film/arbeit/` ist Zwischenablage und nicht im Repo |
 | `bibliothek/` | supabase-js, jsPDF und pdf.js in fester Fassung, mit ihren Lizenzen (Abschnitt 7) |
 | `CNAME` | `moji-app.at` für GitHub Pages |
 | `.nojekyll` | leer, schaltet die Jekyll-Verarbeitung bei Pages ab |

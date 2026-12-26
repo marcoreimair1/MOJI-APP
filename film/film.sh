@@ -8,12 +8,15 @@ aufnahme() {                       # 1 · die echte App abfilmen (Chrome, kuenst
   node server.js arbeit/app 8791 & S=$!; trap "kill $S 2>/dev/null" EXIT; sleep 1
   node aufnahme.js tippen; node aufnahme.js unterschreiben; node aufnahme.js fertig
   python3 schirm.py
-  node pdf.js; sips -s format png --resampleHeight 2574 arbeit/blatt.pdf --out arbeit/schirm/a4.png >/dev/null
-  python3 -c "from PIL import Image; p='arbeit/schirm/a4.png'; i=Image.open(p).convert('RGBA'); w=Image.new('RGBA',i.size,'white'); w.alpha_composite(i); w.convert('RGB').save(p)"
+  node pdf.js; osascript -l JavaScript pdf_bild.js $PWD/arbeit/blatt.pdf $PWD/arbeit/schirm/a4.png 2574 >/dev/null
   kill $S
 }
 bilder() {                         # 2 · 3D rechnen, je Format 582 Bilder; fertige Bilder bleiben liegen
-  for F in quer hoch; do $BL -b --factory-startup -P szene.py -- $F 0 581 1 arbeit/$F 12 75 | grep -E "Error|Traceback" || true; done
+  # Blender hoert selten einmal ohne Fehler auf: ein weiterer Lauf holt dann nur die fehlenden Bilder
+  for F in quer hoch; do for versuch in 1 2 3 4; do
+    [ $(ls arbeit/$F 2>/dev/null | wc -l) -ge 582 ] && break
+    $BL -b --factory-startup -P szene.py -- $F 0 581 1 arbeit/$F 12 75 | grep -E "BILD|Error|Traceback" || true
+  done; [ $(ls arbeit/$F | wc -l) -ge 582 ] || { echo "$F unvollstaendig"; exit 1; }; done
   PORTRAET=1 $BL -b --factory-startup -P szene.py -- quer 0 0 1 arbeit/moji >/dev/null
 }
 schnitt() {                        # 3 · Hintergrund darunter, Film, Standbilder

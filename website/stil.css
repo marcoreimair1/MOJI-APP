@@ -64,6 +64,57 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .halt svg{width:20px;height:20px;fill:currentColor}
 .halt .an{display:none}.halt[aria-pressed=true] .an{display:block}.halt[aria-pressed=true] .aus{display:none}
 
+/* ─── Karten unter dem Film ───
+   Eine Bahn zum Wischen, die naechste Karte schaut schon herein. --b ist die
+   Kartenbreite; sie haengt auch an der Hoehe, damit Karte und Balken zusammen
+   auf den Schirm passen. Schriften wachsen mit der Karte (cqw). */
+.karten{position:relative;padding:clamp(76px,13vh,150px) 0 clamp(20px,5vh,60px);background:var(--grund);--b:min(1320px,84vw,calc((100svh - 312px)*1.748))}
+.karten h2{margin:0 0 clamp(28px,4.4vh,52px);padding:0 var(--rand);font:700 clamp(36px,4.6vw,84px)/1 var(--dis);letter-spacing:-.045em;text-align:center;text-wrap:balance}
+.bahn{position:relative;display:flex;gap:clamp(14px,1.6vw,28px);padding:0 calc((100% - var(--b))/2);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:0}
+.bahn::-webkit-scrollbar{display:none}
+.bahn:focus-visible{outline-offset:-3px}
+.karte{position:relative;flex:none;width:var(--b);aspect-ratio:1888/1080;container-type:inline-size;scroll-snap-align:center;scroll-snap-stop:always;overflow:hidden;
+  border-radius:clamp(28px,2.8vw,46px);background:#EBD5F9;color:var(--tx);isolation:isolate;transition:scale .7s var(--auf)}
+.karte:not(.dran){scale:.965}
+.karte img,.karte video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.karte video{opacity:0;transition:opacity .45s}.karte.spielt video{opacity:1}
+.karte .txt{position:absolute;z-index:1;left:5.4cqw;top:0;bottom:0;width:38cqw;display:flex;flex-direction:column;justify-content:center;padding-bottom:3cqw}
+.karte h3{margin:0;font:700 max(24px,4.5cqw)/1 var(--dis);letter-spacing:-.042em;text-wrap:balance}
+.karte p,.karte li{font-size:max(14px,1.72cqw);line-height:1.5;text-wrap:pretty}
+.karte p{margin:1.9cqw 0 0;max-width:29em;color:rgba(25,11,36,.72)}
+.karte ul{list-style:none;margin:1.9cqw 0 0;padding:0;color:rgba(25,11,36,.80)}
+.karte li{padding:.85cqw 0;border-top:1px solid rgba(25,11,36,.14);animation:rein .5s var(--auf) both}
+.karte li:nth-child(2){animation-delay:60ms}.karte li:nth-child(3){animation-delay:120ms}
+@keyframes rein{from{opacity:0;transform:translateY(10px)}}
+.karte.offen p{display:none}
+.plus{position:absolute;z-index:2;left:5.4cqw;bottom:4.6cqw;width:48px;height:48px;border-radius:50%;background:var(--tx);color:#fff;transition:rotate .45s var(--auf),scale .3s var(--auf)}
+.plus::before,.plus::after{content:'';position:absolute;left:50%;top:50%;width:17px;height:2.500px;border-radius:2px;background:currentColor;translate:-50% -50%}.plus::after{rotate:90deg}
+.plus[aria-expanded=true]{rotate:45deg}.plus:active{scale:.92}
+.plus:focus-visible{border-radius:50%}
+.k-sicher{background:#150A24;color:#fff}.k-sicher p{color:rgba(255,255,255,.76)}.k-sicher ul{color:rgba(255,255,255,.84)}.k-sicher li{border-color:rgba(255,255,255,.18)}.k-sicher .plus{background:#fff;color:var(--tx)}
+.k-plan{background:#F0E6FD}.k-urlaub{background:#FFF1DA}.k-blatt{background:#F1EDFA}.k-buero{background:#DFF7E6}
+.steuer{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:clamp(14px,2.6vh,28px);padding:0 var(--rand)}
+.steuer button{height:44px;display:grid;place-items:center}
+.steuer .teil{width:clamp(30px,3.4vw,58px)}
+.pfeil{width:44px;border-radius:50%;background:rgba(25,11,36,.07);transition:background .3s,scale .3s var(--auf)}.pfeil svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#kvor{margin-left:10px}.pfeil:active{scale:.92}
+@media(hover:hover){.pfeil:hover{background:rgba(25,11,36,.14)}.plus:hover{background:var(--marke);color:#fff}}
+@media(max-aspect-ratio:4/5){
+  .karten{--b:min(84vw,calc((100svh - 210px)*.628))}
+  .karte{aspect-ratio:1080/1720}
+  .karte .txt{left:7.4cqw;right:7.4cqw;width:auto;bottom:auto;top:8cqw;padding:0;display:block}
+  .karte h3{font-size:max(25px,9.4cqw)}
+  .karte p,.karte li{font-size:max(14px,4.5cqw);line-height:1.42}
+  .karte p{margin-top:3.4cqw}
+  .plus{left:auto;right:5.6cqw;bottom:5.6cqw}
+  /* Zu wenig Platz fuer die Liste: sie legt sich als Glas ueber das Telefon */
+  .karte ul{position:absolute;left:-2.4cqw;right:-2.4cqw;top:100%;margin-top:5cqw;padding:2.4cqw 5cqw;border-radius:22px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6)}
+  .karte li{padding:3.2cqw 0}.karte li:first-child{border-top:0}
+  .karte.offen p{display:block}
+  .k-sicher ul{background:rgba(38,18,66,.74)}
+  .steuer .teil{flex:1;max-width:58px}
+}
+
 /* ─── Aufs Handy ─── */
 .holen{position:relative;overflow-x:clip;min-height:100svh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(32px,6vw,120px);
   padding:calc(clamp(72px,12vh,140px) + 150px) var(--rand) clamp(72px,12vh,140px);   /* oben mehr: dort sitzt MOJI, und darueber steht der Kopf */
@@ -114,4 +165,4 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .buehne{animation:zurueck linear both;animation-timeline:scroll();animation-range:0 100svh}
   @keyframes zurueck{to{transform:scale(.93);border-radius:44px}}
 }}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wort b i,.wort b.weg i,.code img{animation:none}.wort b.weg{display:none}@view-transition{navigation:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wort b i,.wort b.weg i,.code img,.karte li{animation:none}.karte,.karte video,.plus{transition:none}.wort b.weg{display:none}@view-transition{navigation:none}}

@@ -915,6 +915,19 @@ roh('Ruhige Geraete: der Film startet nicht von selbst', /will = !ruhig\.matches
   const mb = fs.existsSync(path.join(wurzelOrdner, 'website', f)) ? fs.statSync(path.join(wurzelOrdner, 'website', f)).size / 1048576 : 0;
   roh(f + ' ist da und unter 12 MB', mb > .2 && mb < 12, mb.toFixed(1) + ' MB');
 });
+/* Die Karten unter dem Film (26.12.2026). Ihre Clips setzt das Skript aus dem
+   Namen zusammen, die Dateipruefung oben sieht sie darum nicht. */
+const karten = [...seiten.website.matchAll(/<article class="karte k-([a-z]+)" data-k="([a-z]+)">([\s\S]*?)<\/article>/g)];
+roh('Sechs Karten unter dem Film, die Sicherheit zuerst', karten.length === 6 && karten[0][1] === 'sicher', karten.map(k => k[1]).join(' '));
+roh('Jede Karte hat Clip und Standbild, quer und hoch, je Clip unter 3 MB', karten.every(k => ['quer', 'hoch'].every(f => {
+  const z = e => path.join(wurzelOrdner, 'website', 'karten', k[2] + '-' + f + e);
+  return fs.existsSync(z('.webp')) && fs.existsSync(z('.mp4')) && fs.statSync(z('.mp4')).size < 3 * 1048576;
+})));
+roh('Hinter jedem Plus stehen drei Einzelheiten, zu Beginn zugeklappt', karten.every(k =>
+  (k[3].match(/<li>/g) || []).length === 3 && k[3].includes('<ul id="m-' + k[2] + '" hidden>') && k[3].includes('aria-expanded="false" aria-controls="m-' + k[2] + '"')));
+roh('Und je ein Balken darunter', (seiten.website.match(/aria-label="Karte \d, /g) || []).length === 6);
+roh('Ruhige Geraete: auch die Karten starten nicht von selbst', (seiten.website.match(/will = !ruhig\.matches/g) || []).length === 2);
+roh('Die Karten versprechen nicht mehr, als stimmt', !/rechtssicher|in der EU\b|Frankfurt/i.test(karten.map(k => k[3]).join(' ')));
 
 /* ── Einladungscode in der Datenbank (seit 25.12.2026) ──
    Das Schloss sitzt in der Migration, nicht in der App. */

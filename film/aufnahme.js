@@ -6,11 +6,13 @@ const Q=s=>`document.querySelector(${JSON.stringify(s)})`;
 (async()=>{
  const urlaub={'2027-10-04':{t:'urlaub',s:'full'},'2027-10-05':{t:'urlaub',s:'full'}};
  const b=await require('./app.js').auf('light',{events:kap==='tippen'?urlaub:{...urlaub,'2027-10-14':{t:'urlaub',s:'full'}},vor:UHR});
+ /* im Film spielt nur das 3D-MOJI: das flache aus der App bleibt weg */
+ await b.js(`(()=>{const s=document.createElement('style');s.textContent='.exv-moji,.sig-moji,.exmoji{opacity:0!important;animation:none!important}.filmweg,.filmweg *{opacity:0!important;visibility:hidden!important}';document.head.appendChild(s)})()`);
  const marken={}; let f=0;
  const drueck=(s,an)=>b.js(`(()=>{const e=${s};if(!e)return;${an?`e.style.transition='scale .12s';e.style.scale='.93'`:`e.style.scale=''`}})()`);
  const tipp=s=>b.js(`${s}.click()`);
  const merk=async(n,s)=>{marken[n]={f,r:await b.js(mitte(s))}};
- let plan={},laenge=0;
+ let plan={},laenge=0,vorlauf=0;
  if(kap==='tippen'){ laenge=150;
    const zelle=Q('#cal-grid .cell[data-d="14"]'), wahl=`document.querySelectorAll('#sh-opts > *')[0]`, ok=Q('#sh-save');
    plan={0:()=>merk('zelle',zelle),24:()=>drueck(zelle,1),27:async()=>{await drueck(zelle,0);await tipp(zelle)},
@@ -38,9 +40,11 @@ const Q=s=>`document.querySelector(${JSON.stringify(s)})`;
  }
  if(kap==='fertig'){ laenge=165;
    await b.js(`(()=>{EX.set.clear();EX.set.add('2027-9');document.querySelector('#tabbar .tab[data-go="v-export"]').click();SIG_BILD=window.__sig=${JSON.stringify('data:image/png;base64,'+(fs.existsSync('unterschrift.png')?fs.readFileSync('unterschrift.png').toString('base64'):''))}})()`);
-   plan={0:()=>b.js(`window.__ov=exOverlay(1)`),4:()=>b.js(`__ov.setz(100)`),50:async()=>{await b.js(`__ov.finish('PDF erstellt · 1 Seite','Arbeitszeit_Mia_Sommer_2027-10.pdf')`);await merk('blatt',Q('.exblatt.vorn'))},62:()=>merk('blattEnde',Q('.exblatt.vorn')),65:()=>b.js(`(()=>{document.querySelector('.exstapel').style.setProperty('visibility','hidden','important')})()`)};
+   vorlauf=56;   /* die App schreibt das Blatt rund zweieinhalb Sekunden lang, der Film steigt mittendrin ein */
+   plan={28:async()=>{await b.js(`__ov.finish('Dein Oktober ist fertig','')`);await merk('blatt',Q('.exblatt.vorn'))},62:()=>merk('blattEnde',Q('.exblatt.vorn')),65:()=>b.js(`(()=>{document.querySelector('.exstapel').classList.add('filmweg')})()`)};
  }
  await b.sleep(200); await b.ruhig(); await b.js('__an()');
+ if(vorlauf) await b.js(`window.__ov=exOverlay(1);0`); for(let i=0;i<vorlauf;i++) await b.js('__tick(1000/30)');
  for(f=0;f<laenge;f++){ if(plan[f]) await plan[f](); if(plan.jedes) await plan.jedes(); await b.js('__tick(1000/30)');
    await b.shot(`${OUT}/${String(f+1).padStart(4,'0')}.jpg`); }
  if(kap==='unterschreiben') fs.writeFileSync('unterschrift.png',Buffer.from((await b.js('sigBild()')).split(',')[1],'base64'));

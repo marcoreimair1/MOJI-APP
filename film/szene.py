@@ -242,12 +242,12 @@ WEG = [ # Abflug, Landung, Ziel, Sprunghoehe
  (K1+90, K1+112, r(T['zelleEnde'])+Vector((1.12, -.72, 0)), 1.5),
  (K1+164, K2+16, r(U['reiter'])+Vector((0, .05, 0)), 1.9),
  (K2+22, K2+40, r(U['okt'])+Vector((.12, 0, 0)), 1.6),
- (K2+48, K2+64, r(U['go'])+Vector((.30, 0, 0)), 1.0),
+ (K2+48, K2+64, r(U['go'])+Vector((1.12, 0, 0)), 1.1),
  (K2+74, K2+93, zugort(S0), 1.4),
  (SM, SM+(S1-SM)*.5, px(*tupf)+Vector((.42, -.10, 0)), .5),
  (K2+156, K2+172, r(U['ja'])+Vector((.0, 0, 0)), 1.5),
  (K3+12, K3+32, px(195, 672), 1.2),
- (K3+68, K3+94, px(92, 560), 2.3),
+ (K3+68, K3+94, px(350, 655), 2.3),
  (K3+142, K3+166, RUHE, 1.7),
 ]
 LAND = [w[1] for w in WEG]
