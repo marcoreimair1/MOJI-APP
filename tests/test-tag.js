@@ -536,8 +536,36 @@ window.__WEITER = function(){
   ok('Nach dem Wegschliessen ist es ganz zu', !bl.classList.contains('on') && !bl.classList.contains('zu'));
   ok('Zuruecksetzen hat den Tag wieder abgeraeumt', !ME.events['2026-09-16'],
      JSON.stringify(ME.events['2026-09-16']));
-  ME = null;
-  window.__FERTIG = true;
+
+  /* ── Das Blatt ueber der Tastatur ──
+     26.12.2026: am neueren Symbol lag die Tastatur ueber Speichern.
+     Nachgestellt mit den Zahlen aus dem Simulator (iPhone 18 Pro). */
+  var karte = bl.querySelector('.sheet-card'), feld = document.querySelector('#sh-text');
+  function lage(el, o, u){ el.getBoundingClientRect = function(){ return { top:o, bottom:u, left:0, right:402, width:402, height:u - o }; }; }
+  function hoch(){ return bl.style.getPropertyValue('--tast-u'); }
+  window.visualViewport = { scale:1, height:416, pageTop:284, offsetTop:284 };
+  window.scrollY = 284;
+  lage(bl, -284, 528); lage(karte, -88, 500); lage(feld, 171, 239);
+  openSheet(2026, 8, 16); tipp(kachel('eigen')); feld.focus();
+  blattHoch();
+  setTimeout(function(){
+    ok('Ohne Tastatur bleibt das Blatt, wo es ist', hoch() === '', hoch());
+    document.body.classList.add('tastatur'); blattHoch();
+    setTimeout(function(){
+      ok('Mit Tastatur rueckt es ganz darueber', hoch() === '120px', hoch());
+      window.visualViewport.height = 271; blattHoch();
+      setTimeout(function(){
+        ok('Auf kleinen Schirmen bleibt das Feld im Bild', hoch() === '187px', hoch());
+        document.body.classList.remove('tastatur'); blattHoch();
+        setTimeout(function(){
+          ok('Ist die Tastatur weg, steht es wieder unten', hoch() === '', hoch());
+          closeSheet();
+          ME = null;
+          window.__FERTIG = true;
+        }, 160);
+      }, 160);
+    }, 160);
+  }, 160);
 };
 setTimeout(window.__WEITER, 1500);
 `;
@@ -559,6 +587,9 @@ setTimeout(() => {
    ['Schliessen gleitet nach unten weg', /\.sheet\.zu \.sheet-card,\.pkbar\.zu \.pkbar-in\{animation:popRaus/],
    ['Nach einem Wurf mit dem Finger sofort', /karte\.classList\.contains\('weg'\)\)\)\{ raeum\(\); return; \}/],
    ['Der Fuss rollt nicht mit', /\.sheet-card\{display:flex;flex-direction:column;overflow:hidden;/.test(roh) && /\.sfuss\{flex:none;/.test(roh)],
+   ['Die Karte weicht der Tastatur aus', /\.sheet-card\{[^}]*bottom:max\(var\(--pop-u\), var\(--tast-u, 0px\)\);transition:bottom/],
+   ['Gemessen, wenn die Tastatur kommt und wenn das iPhone schiebt',
+    /visualViewport\.addEventListener\('resize', blattHoch\);\s+window\.visualViewport\.addEventListener\('scroll', blattHoch\);/],
    ['Die Farbe kommt aus den Marken der Fassung', /getPropertyValue\('--c-' \+ SH\.type\)/],
    ['Gesperrte Schalter sind blass', /\.toggle:disabled\{opacity:\.38;cursor:not-allowed\}/],
    ['Gespeichert wird aw nur, wo es Stunden gibt', /aw:SH\.type === 'eigen' \? \(SH\.aw && shAwStunden\(\) > 0\) : false/],
@@ -578,4 +609,4 @@ setTimeout(() => {
   console.log('');
   console.log(E.length + ' Prüfungen, ' + (E.length - schlecht) + ' bestanden, ' + schlecht + ' gescheitert');
   process.exit(schlecht || !dom.window.__FERTIG ? 1 : 0);
-}, 2200);
+}, 3400);

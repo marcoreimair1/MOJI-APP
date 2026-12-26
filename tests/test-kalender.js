@@ -236,7 +236,8 @@ ok('Wieder weg, wenn die Eintraege weg sind', kacheln().join(',') === 'Arbeit');
   mass(karte, function(){ return reihen * zh() + 150 + 2 * luft(); });
   mass(leiste, function(){ return 80; });
   Object.defineProperty(gitter, 'clientWidth', { configurable:true, value:320 });
-  function setz(h){ window.innerHeight = h; fitAll(); var a = [zh(), luft()]; fitAll(); return { zh:zh(), luft:luft(), gleich: a[0] === zh() && a[1] === luft() }; }
+  function neu(h){ window.innerHeight = h; window.dispatchEvent(new Event('resize')); }
+  function setz(h){ neu(h); var a = [zh(), luft()]; fitAll(); return { zh:zh(), luft:luft(), gleich: a[0] === zh() && a[1] === luft() }; }
   var klein = setz(480), gross = setz(900), winzig = setz(200);
   ok('Auf einem niedrigen Schirm werden die Tage flacher', klein.zh < gross.zh && klein.zh >= 24, klein.zh + ' / ' + gross.zh);
   ok('Dort bleibt keine Luft uebrig', klein.luft === 0, klein.luft);
@@ -245,8 +246,21 @@ ok('Wieder weg, wenn die Eintraege weg sind', kacheln().join(',') === 'Arbeit');
   ok('Nochmal gemessen kommt dasselbe heraus', klein.gleich && gross.gleich && winzig.gleich);
   ok('Unter 24 px geht es nie', winzig.zh === 24, winzig.zh);
   ok('Unten ist die Leiste freigehalten', parseFloat(v.style.getPropertyValue('--unten')) === 92, v.style.getPropertyValue('--unten'));
+  /* Marco, 26.12.2026: ein Vermerk, bei offener Tastatur gespeichert, und
+     der Kalender blieb zusammengeschoben. Das iPhone macht das Fenster
+     dabei von 874 auf 559 kleiner, ohne resize zu melden. */
+  neu(874); var voll = zh(), lang = v.style.minHeight;
+  window.innerHeight = 559; renderCal();
+  ok('Bei offener Tastatur gespeichert bleiben die Tage gross', zh() === voll, zh() + ' / ' + voll);
+  ok('Und die Seite so lang wie vorher', v.style.minHeight === lang, v.style.minHeight + ' / ' + lang);
+  window.innerHeight = 874; fitAll();
+  ok('Ist die Tastatur weg, aendert sich nichts', zh() === voll, zh());
+  window.innerHeight = 800; fitAll();
+  ok('Ein wenig niedriger gilt sofort, das ist die Leiste vom Browser', v.style.minHeight === '800px', v.style.minHeight);
+  neu(480);
+  ok('Ein wirklich niedriges Fenster gilt auch', zh() < voll, zh());
   [gitter, karte, leiste].forEach(function(e){ delete e.offsetHeight; }); delete gitter.clientWidth;
-  window.innerHeight = echt; fitAll();
+  neu(echt);
 })();
 /* Heute */
 CAL.y = new Date().getFullYear(); CAL.m = new Date().getMonth(); renderCal();
@@ -315,6 +329,10 @@ setTimeout(() => {
    ['Der Kopf ist ohne Flaeche', /body\.titeloben \.topbar\{[^}]*background:none;border-bottom-color:transparent/],
    ['Im Kalender geht er beim Rollen mit', /body\.titeloben\.kal \.topbar\{position:relative;top:0\}/],
    ['Vom Homebildschirm kommt der Abstand zur Statusleiste nicht zweimal', /--ko:18px;--kw:calc\(var\(--ko\) - min\(var\(--oben\),var\(--ko\) - 4px\)\)/],
+   /* Ob die Tastatur weg ist, sagt am iPhone nur der sichtbare Ausschnitt. */
+   ['Geht die Tastatur, wird neu gemessen', /visualViewport\.addEventListener\('resize', \(\) => \{ if\(window\.visualViewport\.scale < 1\.05\) fitAll\(\); \}\)/],
+   ['Ein echtes resize misst immer neu', /addEventListener\('resize', \(\) => \{ FENSTER\.b = 0; fitAll\(\); \}\)/],
+   ['Auch die Buehne erkennt die Tastatur an der Hoehe ohne sie', /const tast = fensterHoch\(\) - h > 120;/],
    ['Die Hoehe der Tage wird gemessen, bevor die Seite ihre bekommt', /if\(el\.id === 'v-cal'\) kalPasst\(\);\s*el\.style\.minHeight = '0px';/]
   ].forEach(([n, re]) => { const b = typeof re === 'function' ? !!re(roh) : re.test(roh); E.push({ n, ok: b, z: b ? '' : 'fehlt' }); });
 

@@ -643,6 +643,12 @@ body{
   touch-action:manipulation;
 }
 body.locked{overflow:hidden}
+/* Export, Meine Firma und die Dienstzeiten rollen in #app und nicht im
+   Fenster — so wie das Profilmenue in seiner Karte. Das Fenster darf nicht
+   nachfedern (siehe oben), und ohne Nachfedern stiess die Seite an beiden
+   Enden hart an (Marco, 26.12.2026). Hier federt nur der Inhalt: Die Leiste
+   unten liegt ausserhalb von #app und bleibt stehen. */
+body.flaeche #app{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 /* Ohne padding:0 und appearance:none setzt iOS eigene Polster an Knöpfe —
    dadurch saßen Postfachsymbol und Statuspille leicht verschoben. */
@@ -2533,7 +2539,9 @@ button.tm-kopf:active{ scale:.975 }
 @keyframes popGrundRaus{to{opacity:0}}
 
 /* ─── Das Blatt ─── */
+/* --tast-u: so weit reicht die Tastatur ins Blatt, siehe blattHoch(). */
 .sheet-card{display:flex;flex-direction:column;overflow:hidden;
+  bottom:max(var(--pop-u), var(--tast-u, 0px));transition:bottom .26s var(--ease-out);
   max-height:calc(100% - var(--pop-u) - var(--pop-o))}
 /* Der Griff ist auch die Zugflaeche. Der Kopf darunter zieht ebenso mit,
    siehe wireSheetDrag(). */
@@ -2598,7 +2606,7 @@ button.tm-kopf:active{ scale:.975 }
 /* Ein Tag aus einer Serie: solange gefragt wird, macht das Tagesblatt
    Platz und kommt danach wieder. Abgedunkelt ist dann schon. */
 #serbar .pkbar-hg{background:none}
-#sheet .sheet-card{transition:translate .38s var(--ease-blatt)}
+#sheet .sheet-card{transition:translate .38s var(--ease-blatt),bottom .26s var(--ease-out)}
 #serbar.on:not(.zu) ~ #sheet .sheet-card{translate:-50% calc(100% + 70px)}
 /* Am Tablet steht die Karte in der Mitte. */
 @media(min-width:700px) and (min-height:640px){
@@ -7694,7 +7702,7 @@ function popEscape(){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-26-1204';
+const APP_STAND = '2026-12-26-1206';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -9996,8 +10004,12 @@ function renderZeiten(host, sched, onChange){
    ROUTING
    ═══════════════════════════════════════════════════════════ */
 /* Der Kopf zieht sich zusammen, sobald die Seite ein Stueck gerollt ist. */
-function malRollt(){ document.body.classList.toggle('rollt', window.scrollY > 12); }
+function malRollt(){ document.body.classList.toggle('rollt', Math.max(window.scrollY, $('#app').scrollTop) > 12); }
 window.addEventListener('scroll', malRollt, { passive:true });
+$('#app').addEventListener('scroll', malRollt, { passive:true });
+/* Diese Seiten rollen in #app, siehe body.flaeche. Der Kalender passt immer
+   ganz auf den Schirm, die Buehne misst sich selbst. */
+const FLAECHE = ['v-export','v-firma','v-hours'];
 function go(id){
   /* Der erste Bildschirm heisst: der Start ist durch. Der Vorspann darf
      sich dann verabschieden — fruehestens nach seiner Mindestzeit. */
@@ -10031,7 +10043,13 @@ function go(id){
   /* Und hier faengt das lebende Maennchen an zu laden — bis jemand die
      Monate gewaehlt und unterschrieben hat, ist es da. */
   else { try{ bueroHolen(); }catch(e){} }
+  const schonDa = $('#' + id).classList.contains('on'), app = $('#app');
   $$('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  k.toggle('flaeche', FLAECHE.indexOf(id) >= 0);
+  /* Eine neue Seite faengt oben an, sofort. Nur wer schon da ist und noch
+     einmal tippt, sieht sie hinaufrollen. */
+  if(schonDa && app.scrollTo) app.scrollTo({ top:0, behavior:'smooth' });
+  else { app.scrollTop = 0; malRollt(); }
   fnAuftritt($('#' + id));
   /* Die Leiste steht auf jeder Seite — auch in den Unteransichten und
      im Profilmenue. Nur der Einstieg kennt sie nicht: dort gibt es
@@ -10270,6 +10288,21 @@ function obInit(){
   fnGeh('hallo', 'still');
 }
 
+/* Wie hoch das Fenster ohne Tastatur ist. Als App vom Homebildschirm mit
+   einem aelteren Symbol macht das iPhone innerHeight kleiner, solange die
+   Tastatur offen ist (559 statt 874), und meldet kein resize, wenn sie
+   geht. Wer bei offener Tastatur speicherte, bekam deshalb einen
+   zusammengeschobenen Kalender, der so blieb (Marco, 26.12.2026).
+
+   Faellt die Hoehe bei gleicher Breite ohne resize um mehr als 120 px, ist
+   es die Tastatur, und es gilt weiter die alte. Ein echtes resize misst
+   neu. */
+const FENSTER = { b:0, h:0 };
+function fensterHoch(){
+  const b = window.innerWidth, h = window.innerHeight;
+  if(b !== FENSTER.b || h > FENSTER.h - 120){ FENSTER.b = b; FENSTER.h = h; }
+  return FENSTER.h;
+}
 /* Eine Ansicht reicht genau bis zum unteren Bildschirmrand — nicht weiter.
    Sonst klebt die Knopfleiste mitten im Bild oder es erscheint ein Rollbalken,
    obwohl der Inhalt längst auf den Schirm passt. Die Buehne (.fn) misst
@@ -10284,7 +10317,7 @@ function fitScreen(el){
      unten. */
   let oben = 0;
   for(let e = el; e; e = e.offsetParent) oben += e.offsetTop;
-  el.style.minHeight = Math.max(0, Math.round(window.innerHeight - oben)) + 'px';
+  el.style.minHeight = Math.max(0, Math.round(fensterHoch() - oben)) + 'px';
 }
 /* Der Kalender passt immer ganz auf den Schirm. Gemessen wird, was neben
    den Tagen Platz braucht; der Rest gehoert ihnen (--zh). Hoeher als
@@ -10308,8 +10341,9 @@ function kalPasst(){
     + ($('#zrk').classList.contains('weg') ? 0 : mass('--zrk-h') + mass('--zrk-m'))
     + karte.offsetHeight - g.offsetHeight - (zahlen ? luftAlt : 0) + (reihen - 1) * luecke
     + 1;                          /* offsetHeight rundet */
-  const unten = $(zrModus() ? '#fabbar' : '#tabbar').offsetHeight + (innerHeight < 700 ? 12 : 20);
-  const rest = innerHeight - oben - fest - unten;
+  const schirm = fensterHoch();
+  const unten = $(zrModus() ? '#fabbar' : '#tabbar').offsetHeight + (schirm < 700 ? 12 : 20);
+  const rest = schirm - oben - fest - unten;
   const breite = (g.clientWidth - 6 * luecke) / 7;
   const hoch = Math.max(24, Math.min(rest / reihen, breite * 1.22, 96));
   v.style.setProperty('--unten', unten + 'px');
@@ -10317,7 +10351,7 @@ function kalPasst(){
   g.style.setProperty('--zh', hoch.toFixed(2) + 'px');
 }
 function fitAll(){ $$('.view.on').forEach(fitScreen); }
-window.addEventListener('resize', fitAll);
+window.addEventListener('resize', () => { FENSTER.b = 0; fitAll(); });
 
 /* Faehrt am Handy die Tastatur hoch, wird am iPhone nicht die Seite
    kleiner, sondern nur ihr sichtbarer Ausschnitt. Die Buehne nimmt dessen
@@ -10326,7 +10360,7 @@ function fnHoehe(){
   const vv = window.visualViewport;
   const h = Math.round((vv && vv.scale < 1.05 && vv.height) || window.innerHeight);
   document.documentElement.style.setProperty('--fn-h', h + 'px');
-  const tast = window.innerHeight - h > 120;
+  const tast = fensterHoch() - h > 120;
   document.body.classList.toggle('tastatur', tast);
   document.body.classList.toggle('eng', tast && h < 390);
   fnMehr();
@@ -10340,10 +10374,37 @@ function fnHoch(){
   const vv = window.visualViewport, da = document.body.classList.contains('tastatur') && $('.view.fn.on');
   document.documentElement.style.setProperty('--fn-o', (da && vv ? Math.max(0, Math.round(vv.pageTop)) : 0) + 'px');
 }
+/* Ein Blatt steht unten am Schirm, also genau dort, wo die Tastatur
+   aufgeht: bei neueren Symbolen am Homebildschirm lag sie ueber Speichern
+   (26.12.2026). Gemessen wird erst, wenn das iPhone fertig geschoben hat.
+   pageTop minus scrollY und nicht offsetTop: als App meldet es denselben
+   Versatz in beiden. Auf ganz kleinen Schirmen rueckt es nur so weit, dass
+   das Feld, in das man gerade schreibt, oben nicht hinausrutscht. */
+let _blattT = null;
+function blattHoch(){
+  clearTimeout(_blattT);
+  _blattT = setTimeout(() => {
+    const vv = window.visualViewport, auf = document.body.classList.contains('tastatur') && $('.sheet.on');
+    $$('.sheet').forEach(s => { if(s !== auf) s.style.removeProperty('--tast-u'); });
+    if(!auf || !vv) return;
+    const oben = vv.pageTop - window.scrollY, grund = auf.getBoundingClientRect().bottom;
+    let hoch = grund - (oben + vv.height) + 8;
+    const feld = document.activeElement, karte = $('.sheet-card', auf);
+    if(karte && karte.contains(feld)){
+      const bis = karte.getBoundingClientRect().bottom - feld.getBoundingClientRect().top;
+      hoch = Math.min(hoch, grund - oben - 12 - bis);
+    }
+    auf.style.setProperty('--tast-u', Math.max(0, Math.round(hoch)) + 'px');
+  }, 90);
+}
 window.addEventListener('resize', fnHoehe);
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize', fnHoehe);
+  /* Das einzige Zeichen, dass die Tastatur weg ist, siehe fensterHoch(). */
+  window.visualViewport.addEventListener('resize', () => { if(window.visualViewport.scale < 1.05) fitAll(); });
   window.visualViewport.addEventListener('scroll', fnHoch);
+  window.visualViewport.addEventListener('resize', blattHoch);
+  window.visualViewport.addEventListener('scroll', blattHoch);
 }
 fnHoehe();
 

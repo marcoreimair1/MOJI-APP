@@ -451,10 +451,25 @@ ok('Die Ansicht zu wechseln beendet es', !document.body.classList.contains('sigm
      derselbe Kopf wie im Kalender, rechts nur noch Zeichen und Zahl. */
   ok('Neben dem Titel nur Zeichen und Zahl', !kE.querySelector('span') && !kF.querySelector('span') && kF.querySelector('.exh').innerHTML === 'Meine Firma', kF.querySelector('.exh').innerHTML);
   ok('Was die Zahl bedeutet, wird vorgelesen', /Getränkekarte ansehen$/.test(document.getElementById('fi-tee').getAttribute('aria-label')), document.getElementById('fi-tee').getAttribute('aria-label'));
-  const rolle = y => { Object.defineProperty(window, 'scrollY', { configurable:true, value:y }); window.dispatchEvent(new Event('scroll')); return document.body.classList.contains('rollt'); };
+  /* Seit 26.12.2026 rollen diese Seiten in #app: im Fenster stiessen sie an
+     beiden Enden hart an, das Menue federte weich nach. */
+  const kApp = document.getElementById('app'), flaeche = () => document.body.classList.contains('flaeche');
+  const rolle = y => { kApp.scrollTop = y; kApp.dispatchEvent(new Event('scroll')); return document.body.classList.contains('rollt'); };
+  ok('Der Kalender rollt nicht in einer eigenen Flaeche', flaeche() === false);
+  ok('Export, Meine Firma und Dienstzeiten schon', ['v-export', 'v-firma', 'v-hours'].every(i => { go(i); return flaeche(); }));
+  ok('Die Leiste unten liegt ausserhalb und federt nicht mit', !kApp.contains(document.getElementById('tabbar')) && !kApp.contains(document.getElementById('hr-nav')));
+  go('v-export');
   ok('Oben auf der Seite ist der Titel gross', rolle(0) === false && rolle(12) === false);
   ok('Gerollt zieht sich der Kopf zusammen', rolle(13) === true);
   ok('Und wieder oben geht er auf', rolle(0) === false);
+  rolle(300); go('v-firma');
+  ok('Eine neue Seite faengt oben an, mit grossem Titel', kApp.scrollTop === 0 && !document.body.classList.contains('rollt'), kApp.scrollTop);
+  rolle(300);
+  let hinauf = null; const altTo = kApp.scrollTo; kApp.scrollTo = o => { hinauf = o; };
+  go('v-firma');
+  ok('Noch einmal getippt rollt sie weich hinauf', !!hinauf && hinauf.top === 0 && hinauf.behavior === 'smooth' && kApp.scrollTop === 300, JSON.stringify(hinauf));
+  kApp.scrollTo = altTo; go('v-cal');
+  ok('Zurueck im Kalender ist nichts verschoben', kApp.scrollTop === 0 && !flaeche());
 }
 
 /* ── Die Buehne: MOJIs Kugel schreibt das Blatt ──
@@ -840,6 +855,8 @@ setTimeout(function auswerten(){
    ['Beim Rollen kommt eine deckende Flaeche dahinter, ohne Weichzeichner',
     /body\.titeloben \.topbar::before\{[^}]*background:rgb\(var\(--s-hoch\)\);[^}]*opacity:0/.test(roh)
     && roh.includes('body.titeloben.rollt:not(.kal) .topbar::before{opacity:1}')],
+   ['Die eigene Flaeche federt fuer sich, wie das Profilmenue',
+    /body\.flaeche #app\{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;/.test(roh)],
    ['Der Leerraum darueber rollt mit, 4 px bleiben',
     /body\.titeloben \.topbar\{[^}]*top:calc\(4px - var\(--kw\)\)/.test(roh)],
    ['Das Wort darueber traegt die Markenfarbe',

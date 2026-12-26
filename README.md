@@ -917,6 +917,10 @@ nie unscharf. Am Tablet steht sie in der Mitte. Zwei Bauarten:
 - **Ein Weg auf, ein Weg zu:** `popAuf(el)` und `popZu(el)`. Beim Schließen trägt das Pop-up
   `POP_DAUER` ms lang `.zu` und nimmt keine Tipps mehr an; mit dem Finger hinausgeworfen oder bei
   abgestellter Bewegung ist es sofort weg. `popOffen(el)` sagt, ob es wirklich offen ist.
+- **Über der Tastatur:** Ein Blatt steht unten am Schirm, also dort, wo die Tastatur aufgeht. Bei
+  neueren Symbolen am Homebildschirm lag sie über *Speichern*. `blattHoch()` misst, wie weit sie
+  hineinreicht, und schiebt das Blatt darüber (`--tast-u`) — höchstens so weit, dass das Feld, in das
+  man schreibt, im Bild bleibt.
 - **Die Karte wächst mit:** `popHoehe(karte, tu)` misst vorher und nachher und bewegt die Höhe.
 - **Escape** schließt nur das Oberste (`popEscape()`), zuerst die Frage, dann das Blatt darunter.
   Die neue Version lässt sich nicht wegdrücken.
@@ -1243,6 +1247,13 @@ Im Zeitraum-Modus wird darum erst das Feld mit Von und Bis gefüllt und danach g
 (`zrMalen()` vor `renderCal()`), und das Band wird erst nach dem Messen gelegt (`zrBand()`).
 Nachgemessen auf 16 Größen von 320 × 568 bis zum Tablet, im Browser und vom Homebildschirm, in
 allen Monaten, mit allen Arten und beim Eintragen: nichts rollt, nichts ist abgeschnitten.
+
+**Auch nach der Tastatur** (Marco, 26.12.2026, behoben): Wer einen Vermerk schrieb und bei offener
+Tastatur speicherte, sah danach einen zusammengeschobenen Kalender, und er blieb so. Mit offener
+Tastatur meldet das iPhone vom Homebildschirm ein Fenster von 559 statt 874 px, `kalPasst()` maß
+genau dann, und wenn die Tastatur geht, kommt kein `resize` am Fenster. Seither fragt alles, was
+misst, `fensterHoch()`: Es merkt sich die Höhe je Breite und glaubt keinem Fenster, das plötzlich
+um mehr als 120 px niedriger ist. Und `visualViewport` meldet, wann neu gemessen wird.
 
 ### Weihnachtszeit *(seit 1. Dezember 2026)*
 
@@ -2114,6 +2125,13 @@ Hereingleiten der Ansicht. Nachgemessen im Simulator (iOS 27.3, iPhone 18 Pro, 8
 Seither gilt vom Homebildschirm (`html.heim`, gesetzt im Kopfskript) eine Mindesthöhe von `100vh` —
 aber nur, wenn oben ein Sicherheitsabstand da ist. Bei neuen Symbolen zählt `100vh` die Statusleiste
 mit, und jede Seite ließe sich um 62 px schieben. `fitScreen()` misst jetzt über `offsetTop`.
+
+**Lange Seiten rollen in einer eigenen Fläche** *(seit 26. Dezember 2026)*. Marco fiel auf, dass
+*Meine Firma* anders rollt als das Menü: Dort federt es am Ende weich nach, hier blieb es hart
+stehen. Das Fenster darf nämlich nicht federn (`overscroll-behavior-y:none`), sonst zieht es die
+Leiste unten mit. Export, Meine Firma und Dienstzeiten rollen darum jetzt in `#app` selbst
+(`body.flaeche`, Liste `FLAECHE`), so wie das Menü in seiner Karte. Die Leisten liegen außerhalb und
+bleiben stehen. Jede Seite beginnt oben, ein zweiter Tipp auf das Symbol rollt weich hinauf.
 
 **Und die Größen hatten kein Verhältnis zueinander:** 23 px Symbole in einer 57 px hohen Leiste,
 daneben ein 38 px großes Bild, das unverändert aus der alten Kopfleiste übernommen war. Jetzt sind
@@ -4134,6 +4152,9 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **Rollen und Tastatur** (26. Dezember 2026): *Meine Firma*, Export und Dienstzeiten rollen so weich
+  wie das Menü. Der Kalender bleibt groß, wenn man bei offener Tastatur speichert, und der Knopf
+  im Tagesblatt steht über der Tastatur statt darunter. 2776 Prüfungen in 19 Reihen
 - **MOJI ist Beta, Postfach und Zeichen neu** (26. Dezember 2026): Neue Post an alle: MOJI geht vom *Early
   Release* in die *Beta*, mit einer Tafel, die umklappt, und allen Neuerungen in acht Bereichen. Das Postfach
   zeigt zuerst eine Liste, ein Tipp holt den Brief darüber. Die Zeichen im Profilmenü sind gefüllt, farbig
