@@ -910,6 +910,8 @@ body.weihnacht .sp-lichter{display:block}
    Vorspann ist durchsichtig, der Schnee schaute also durch. Er setzt erst
    ein, wenn der Kalender wirklich zu sehen ist. */
 body.locked #schnee{opacity:0}
+/* Auch ueber die offene Wahl der Art schneit es nicht. */
+body.zrkoffen #schnee{opacity:0}
 
 @media (prefers-reduced-motion:reduce){
   .mark-wrap.da .mark-muetze, .sp-lichter{animation:none}
@@ -1769,15 +1771,29 @@ body.sigmodus .sig-moji{display:block;animation:exSpaeht .55s .42s var(--feder) 
    darunter die Wahl auf: jede Art mit einem Satz dazu, und unten steht,
    wie es weitergeht. Die Kachel bleibt 52 px hoch, so hoch wie der Kopf im
    Export — so beginnt die Karte in beiden Ansichten auf derselben Höhe. */
-.zrk-halt{position:relative;z-index:9}
+.zrk-halt{position:relative;z-index:9;transition:z-index 0s .3s}
+/* Solange die Wahl offen ist, liegt dahinter dieselbe Flaeche wie bei den
+   Pop-ups. Sie faengt jeden Tipp daneben ab: der schliesst nur. Vorher
+   ging die Wahl schon beim Aufsetzen des Fingers zu, und der Rest des
+   Tipps oeffnete den Kalendertag darunter (Marco, 26.12.2026). */
+.zrk-grund{position:fixed;inset:0;z-index:-1;background:rgba(var(--s-schatten),.44);touch-action:none;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s var(--ease-blend),visibility 0s .3s}
+#v-cal.zrk-offen .zrk-halt{z-index:48;transition:none}
+#v-cal.zrk-offen .zrk-grund{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s var(--ease-blend),visibility 0s}
+/* Die Leiste unten liegt in einer eigenen Ebene darueber. Sie wird mit
+   abgedunkelt und laesst Tipps auf die Flaeche dahinter durch. */
+.tabbar::after{content:"";position:absolute;inset:0;background:rgba(var(--s-schatten),.44);opacity:0;pointer-events:none;
+  transition:opacity .3s var(--ease-blend)}
+body.zrkoffen .tabbar{pointer-events:none}
+body.zrkoffen .tabbar::after{opacity:1}
 .zrk{position:relative;height:52px;margin:0 0 11px;border-radius:16px;overflow:hidden;
   border:1px solid rgba(var(--marke-rgb),.2);
   background:linear-gradient(115deg,rgba(var(--marke-rgb),.11),rgba(var(--s-hoch),.5) 58%,rgba(var(--c-eigen-rgb),.07));
   box-shadow:0 12px 30px -22px rgba(var(--marke-rgb),.6);
   transition:height .38s var(--ease),opacity .26s var(--ease),margin .38s var(--ease),
-             border-color .26s,box-shadow .3s var(--ease),scale .2s var(--ease)}
+             border-color .26s,background-color .26s,box-shadow .3s var(--ease),scale .2s var(--ease)}
 .zrk:active{scale:.985}
-.zrk.auf{border-color:rgba(var(--marke-rgb),.38)}
+.zrk.auf{border-color:transparent;background-color:rgb(var(--s-hoch))}
 /* Ist eine Art gewählt, fällt die Kachel zusammen und der Kalender rückt nach. */
 .zrk.weg{height:0;opacity:0;margin-bottom:0;border-width:0;pointer-events:none}
 /* Ein Glanz wandert ab und zu darüber — er sagt „hier geht etwas". */
@@ -1817,10 +1833,8 @@ body.sigmodus .sig-moji{display:block;animation:exSpaeht .55s .42s var(--feder) 
 
 /* Die Wahl klappt unter der Kachel auf und legt sich über den Kalender —
    es verschiebt sich nichts. Sie wächst aus der Kachel heraus. */
-.zrk-wahl{position:absolute;left:0;right:0;top:58px;padding:7px;border-radius:20px;
-  border:1px solid var(--line-2);background:rgba(var(--s-hoch),.94);
-  backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);
-  box-shadow:0 28px 60px -24px rgba(0,0,0,.45),0 0 0 1px rgba(var(--marke-rgb),.06);
+.zrk-wahl{position:absolute;left:0;right:0;top:60px;padding:8px;border-radius:26px;background:rgb(var(--s-hoch));
+  box-shadow:0 34px 80px -34px rgba(var(--s-schatten),.75),inset 0 0 0 1px rgba(255,255,255,.05);
   transform-origin:50% -24px;opacity:0;visibility:hidden;pointer-events:none;
   transform:translateY(-12px) scale(.94);
   transition:opacity .2s var(--ease),transform .26s var(--ease),visibility 0s .26s}
@@ -1861,9 +1875,7 @@ body.sigmodus .sig-moji{display:block;animation:exSpaeht .55s .42s var(--feder) 
 .zrk-wie span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .zrk-wie em{font-style:normal;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;
   font-size:9.5px;font-weight:700;color:var(--butter);background:rgba(var(--marke-rgb),.13)}
-/* Solange die Wahl offen ist, tritt der Kalender zurück. */
-#v-cal .card{transition:border-color .4s var(--ease),box-shadow .4s var(--ease),opacity .3s var(--ease)}
-#v-cal.zrk-offen .card{opacity:.42}
+#v-cal .card{transition:border-color .4s var(--ease),box-shadow .4s var(--ease)}
 @media (prefers-reduced-motion:reduce){
   .zrk::before,.zrk-arten i{animation:none}
   .zrk.auf + .zrk-wahl,.zrk-wahl{transition:opacity .2s,visibility 0s}
@@ -6444,6 +6456,7 @@ body.ohnewolken .bg{ opacity:0 }
            verschwindet die Kachel und der Kalender rückt nach oben. Die
            Zeichen setzt das Skript aus ICONS ein (data-zi). -->
       <div class="zrk-halt">
+        <div class="zrk-grund" id="zrk-grund" aria-hidden="true"></div>
         <div class="zrk" id="zrk">
           <button class="zrk-kopf" id="qopen" aria-expanded="false" aria-controls="zrk-wahl">
             <span class="zrk-arten" aria-hidden="true"><i data-zi="urlaub"></i><i data-zi="krank"></i><i data-zi="eigen"></i></span>
@@ -7448,7 +7461,7 @@ function popEscape(){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-26-1021';
+const APP_STAND = '2026-12-26-1030';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -9758,6 +9771,8 @@ function go(id){
   /* Einstieg, Funnel, Face-ID-Frage und die Dienstzeiten gehoeren der
      ganzen Flaeche — sie bringen ihre eigene Kopfzeile mit. Und ein offenes Blatt der Anmeldung darf
      nirgends stehenbleiben: es liegt fest ueber allem. */
+  /* Die Wahl der Art gehoert zum Kalender — offen wuerde sie die Leiste sperren. */
+  if(id !== 'v-cal') zrkAuf(false);
   document.body.classList.toggle('nobar',
     id === 'v-onboard' || id === 'v-zugang' || id === 'v-lokal' || id === 'v-pkask' || id === 'v-erinask' || id === 'v-wait' || id === 'v-hours'
     || (id === 'v-login' && CLOUD_ON));
@@ -15780,6 +15795,8 @@ let _wischEnde = 0;
   const gitter = () => $('#cal-grid');
   flaeche.addEventListener('pointerdown', e => {
     if(_blaettert) return;
+    /* Ist die Wahl offen, schliesst ein Wisch daneben nur sie. */
+    if(flaeche.classList.contains('zrk-offen')) return;
     if(e.pointerType === 'mouse' && e.button !== 0) return;
     /* Eingabefelder und Regler ziehen selbst — die bleiben unberührt. */
     if(e.target.closest('input, textarea, [role="slider"], .zastepper, .rad')) return;
@@ -16904,6 +16921,7 @@ function zrkAuf(an){
   const auf = (an === undefined) ? !k.classList.contains('auf') : !!an;
   k.classList.toggle('auf', auf);
   $('#v-cal').classList.toggle('zrk-offen', auf);
+  document.body.classList.toggle('zrkoffen', auf);
   $('#qopen').setAttribute('aria-expanded', auf ? 'true' : 'false');
   /* Beim Urlaub steht gleich dabei, wie viel noch offen ist. */
   if(auf && ME){
@@ -16911,10 +16929,18 @@ function zrkAuf(an){
     $('#zo-urlaub').textContent = 'Vom Urlaub abgezogen · ' + urlaubText(ME, st.urlaubW || 0, true) + ' offen';
   }
 }
-/* Ein Tipp daneben oder Escape schließt die Wahl wieder. */
-document.addEventListener('pointerdown', e => {
-  if($('#zrk').classList.contains('auf') && !e.target.closest('.zrk-halt')) zrkAuf(false);
-}, true);
+/* Ein Tipp daneben oder Escape schließt die Wahl wieder — und tut sonst
+   nichts. Geschlossen wird erst mit dem fertigen Tipp (click): beim
+   Aufsetzen des Fingers waere die Flaeche weg, bevor er zu Ende ist, und
+   er traefe, was darunter liegt. Ein Wisch daneben schliesst ebenso, er
+   loest aber kein click aus. */
+{
+  const grund = $('#zrk-grund');
+  let x = 0, y = 0;
+  grund.addEventListener('click', () => zrkAuf(false));
+  grund.addEventListener('pointerdown', e => { x = e.clientX; y = e.clientY; });
+  grund.addEventListener('pointerup', e => { if(Math.hypot(e.clientX - x, e.clientY - y) > 12) zrkAuf(false); });
+}
 document.addEventListener('keydown', e => {
   if(e.key === 'Escape' && $('#zrk').classList.contains('auf')) zrkAuf(false);
 });

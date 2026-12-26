@@ -859,12 +859,18 @@ Pille sah aus wie ein Suchfeld. Neu gebaut:
 - **Die Wahl erklärt jede Art.** Ein Tipp klappt darunter ein Blatt auf (`.zrk-wahl`), das sich
   über den Kalender legt statt ihn zu schieben und aus der Kachel herauswächst: *Urlaub* (mit den
   offenen Tagen), *Krankenstand* (ohne Abzug vom Urlaub), *Eigener Vermerk* (z. B. Schulung).
-  Darunter die drei Schritte. Der Kalender tritt so lange zurück; ein Tipp daneben oder Escape
+  Darunter die drei Schritte. Dahinter wird es dunkler; ein Tipp daneben oder Escape
   schließt.
 - **Der Kalender zeigt, dass er jetzt die Auswahl ist.** Beim Einstieg läuft eine Welle schräg
   über die wählbaren Tage (`zrWelle()`). Im Kopf, wo sonst *Kalender von …* steht, steht der
   nächste Schritt mit atmendem Punkt: *Ersten Tag antippen* → *Letzten Tag antippen* →
   *11 Arbeitstage gewählt* (`zrSchritt()`).
+- **Ein Tipp daneben schließt nur** *(26. Dezember 2026)*. Ist die Wahl offen, liegt dahinter eine
+  Fläche über dem ganzen Bildschirm (`#zrk-grund`), so dunkel wie bei den Pop-ups. Vorher ging die
+  Wahl schon beim Aufsetzen des Fingers zu (`pointerdown`), und der Rest desselben Tipps öffnete den
+  Kalendertag darunter oder wechselte zum Export. Jetzt schließt erst der fertige Tipp (`click`);
+  ein Wisch daneben schließt auch und blättert den Monat nicht um. Die Leiste unten liegt in einer
+  eigenen Ebene, sie lässt Tipps so lange durch (`body.zrkoffen`).
 - **Von und Bis wie in einem Buchungskalender** (`.zrp-spann`): das gefragte Feld leuchtet in
   der Farbe der Art. Ein Tipp auf ein ausgefülltes Feld nimmt den Tag wieder heraus — Von fängt
   neu an, Bis fragt nur das Ende. Darunter die Zahl der Arbeitstage und wie viele davon schon
@@ -4058,6 +4064,8 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **Wegtippen schließt nur** (26. Dezember 2026): Ein Tipp neben die Wahl *Urlaub, Krankenstand &
+  mehr* öffnet nicht mehr den Tag, der darunter liegt. 2636 Prüfungen in 19 Reihen
 - **Alle Pop-ups neu** (26. Dezember 2026): Tagesblatt, Postfach, Verlauf, Getränkekarte, Rückfragen,
   neue Version, Geburtstag und Meldungen haben eine Form und bewegen sich gleich. MOJI schaut bei
   jeder Frage über die Kante, Rot heißt „danach ist etwas weg“, Fehler tragen keinen Haken mehr.

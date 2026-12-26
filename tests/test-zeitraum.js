@@ -66,8 +66,27 @@ ok('Beim Urlaub steht, wie viel noch offen ist',
    document.querySelector('#zo-urlaub').textContent);
 ok('Darunter die drei Schritte', document.querySelectorAll('.zrk-wie em').length === 3);
 
-document.body.dispatchEvent(new window.Event('pointerdown', { bubbles:true }));
+/* Marco, 26.12.2026: Lag unter dem Tipp daneben ein Kalendertag, ging der
+   gleich mit auf. Jetzt faengt eine Flaeche ihn ab. */
+var grund = document.querySelector('#zrk-grund');
+function zeig(el, art, x, y){ el.dispatchEvent(new window.MouseEvent(art, { bubbles:true, clientX:x, clientY:y })); }
+zeig(grund, 'pointerdown', 100, 500);
+ok('Beim Aufsetzen des Fingers bleibt sie noch offen, sonst traefe der Tipp den Tag darunter', zrk.classList.contains('auf'));
+zeig(grund, 'pointerup', 101, 501);
+ok('Auch beim Abheben, bis der Tipp fertig ist', zrk.classList.contains('auf'));
+tipp(grund);
 ok('Ein Tipp daneben schliesst sie', !zrk.classList.contains('auf'));
+ok('Und oeffnet keinen Tag', !document.querySelector('#sheet').classList.contains('on'));
+ok('Die Leiste unten ist wieder frei', !document.body.classList.contains('zrkoffen'));
+zrkAuf(true);
+ok('Solange sie offen ist, laesst die Leiste Tipps durch', document.body.classList.contains('zrkoffen'));
+var monatVor = CAL.m;
+zeig(grund, 'pointerdown', 300, 500); zeig(grund, 'pointermove', 200, 500); zeig(grund, 'pointermove', 60, 500); zeig(grund, 'pointerup', 60, 500);
+ok('Ein Wisch daneben schliesst sie auch', !zrk.classList.contains('auf'));
+ok('Und blaettert den Monat nicht um', CAL.m === monatVor && !document.querySelector('#cal-grid').style.transform);
+zrkAuf(true); go('v-export');
+ok('Wechselt die Ansicht, geht sie zu', !zrk.classList.contains('auf') && !document.body.classList.contains('zrkoffen'));
+go('v-cal'); zrkAuf(true); tipp(grund);
 ok('Und der Kalender ist wieder da', !document.querySelector('#v-cal').classList.contains('zrk-offen'));
 zrkAuf(true);
 document.querySelector('.zo').dispatchEvent(new window.Event('pointerdown', { bubbles:true }));
@@ -281,6 +300,9 @@ const E = dom.window.__E || [];
  ['Die Welle fragt matchMedia in try/catch — jsdom kennt es nicht',
   /function zrWelle\(\)\{[\s\S]{0,120}try\{ if\(matchMedia/],
  ['Das Band folgt Groessenaenderungen', /addEventListener\('resize', \(\) => \{ if\(zrModus\(\)\) zrBand\(\); \}\);/],
+ ['Hinter der Wahl liegt die Flaeche der Pop-ups, ueber den ganzen Bildschirm', /\.zrk-grund\{position:fixed;inset:0;z-index:-1;background:rgba\(var\(--s-schatten\),\.44\);touch-action:none;/],
+ ['Und es schneit nicht ueber die Wahl', /body\.zrkoffen #schnee\{opacity:0\}/],
+ ['Auch auf der Leiste unten schliesst ein Tipp nur', /body\.zrkoffen \.tabbar\{pointer-events:none\}/],
  ['Die alte Pille ist weg', !roh.includes('<span class="zrk-txt">Zeitraum eintragen</span>')],
  ['„Eintrag verwerfen" heisst jetzt Abbrechen', !roh.includes('Eintrag verwerfen')]
 ].forEach(([n, t]) => {
