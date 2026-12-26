@@ -6158,7 +6158,14 @@ body.tastatur.eng .fn-inhalt{ margin-top:12px }
    Zeitstrahl zeigt, wann gearbeitet wird, ohne dass man Uhrzeiten lesen
    muss. Verschlossen ist die Seite eine Uebersicht in voller Farbe;
    alles zum Verstellen faltet sich erst beim Bearbeiten auf. ========= */
-#v-hours{ margin-left:calc(50% - 50vw + var(--u-rand)); margin-right:calc(50% - 50vw + var(--u-rand)) }
+#v-hours{ padding-left:var(--u-rand); padding-right:var(--u-rand) }
+/* Beide Seiten reichen bis an den Bildschirmrand, der Abstand sitzt
+   INNEN. Zurueck wischt man vom Rand her: bis 26.12.2026 begannen sie
+   erst 14 bzw. 20 px daneben, der Finger traf ins Leere und nichts
+   geschah. Und wie im Menue zieht seitlich der Finger, nicht der
+   Browser — sonst bricht Chrome den Zug ab (pointercancel). */
+#v-hours, #v-firma{ margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); touch-action:pan-y }
+#v-firma{ padding-left:calc(50vw - 50%); padding-right:calc(50vw - 50%) }
 /* Die Seite gehoert zu den Einstellungen und hat deren ruhigen Grund. */
 .bg{ transition:opacity .3s var(--ease) }
 body.ohnewolken .bg{ opacity:0 }
@@ -7104,7 +7111,7 @@ body.ohnewolken .bg{ opacity:0 }
   <div class="pkbar-hg" data-hrzu></div>
   <div class="pkbar-in" role="dialog" aria-modal="true" aria-labelledby="hrbar-b">
     <span class="pkbar-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5v5"/><circle cx="12" cy="16.6" r=".8" fill="currentColor"/><circle cx="12" cy="12" r="9"/></svg></span>
-    <span class="pkbar-txt"><b id="hrbar-b">Änderungen verwerfen?</b><small>Zum Behalten weiter oben auf Speichern tippen.</small></span>
+    <span class="pkbar-txt"><b id="hrbar-b">Änderungen verwerfen?</b><small>Du hast noch nicht gespeichert.</small></span>
     <span class="pkbar-btns">
       <button class="pkbar-no" data-hrzu>Behalten</button>
       <button class="pkbar-ja" id="hrbar-ja">Verwerfen</button>
@@ -7638,7 +7645,7 @@ function toast(msg, bleib){
    Am Handy hieß das: Änderungen sind da, aber man sieht sie nicht. Also
    fragt die App beim Start und beim Zurückkehren selbst nach — ohne
    Zwischenspeicher — und meldet sich, wenn etwas Neues bereitliegt. */
-const APP_STAND = '2026-12-26-0045';
+const APP_STAND = '2026-12-26-0102';
 let _updZeit = 0, _updBereit = false;
 async function pruefeStand(){
   if(_updBereit || Date.now() - _updZeit < 12e4) return;
@@ -19408,8 +19415,12 @@ $('#hr-cancel').addEventListener('click', () => { DRAFT = null; go('v-cal'); zur
 /* ─── Aus den Dienstzeiten hinauswischen ─────────────────────────
    Wie im Profilmenue: nach rechts ziehen fuehrt zurueck. Wer dabei
    etwas geaendert hat, wird gefragt — ein Wisch darf keine Arbeit
-   verwerfen. Die Raeder sind ausgenommen, die ziehen selbst.        */
-function wireWischRaus(viewId, raus){
+   verwerfen. Die Raeder sind ausgenommen, die ziehen selbst.
+
+   bleibt() sagt, ob erst gefragt wird. Dann federt die Seite zurueck
+   und die Frage kommt — sie glitt sonst ganz hinaus und stand einen
+   Augenblick spaeter ohne Uebergang wieder da.                       */
+function wireWischRaus(viewId, raus, bleibt){
   const el = document.getElementById(viewId);
   if(!el) return;
   let x0 = 0, y0 = 0, dx = 0, an = false, quer = false, t0 = 0;
@@ -19439,12 +19450,14 @@ function wireWischRaus(viewId, raus){
     const breite = el.clientWidth || innerWidth || 320;
     const schnell = dx / Math.max(1, performance.now() - t0) > .45;
     el.style.transition = 'transform .24s var(--ease-out)';
-    if(dx > breite * .25 || (schnell && dx > 45)){
+    const weit = dx > breite * .25 || (schnell && dx > 45);
+    if(weit && !(bleibt && bleibt())){
       el.style.transform = 'translateX(100%)';
       setTimeout(() => { el.style.transition = ''; el.style.transform = ''; raus(); }, 210);
     } else {
       el.style.transform = '';
       setTimeout(() => { el.style.transition = ''; }, 260);
+      if(weit) raus();
     }
   };
   el.addEventListener('touchstart', e => {
@@ -19461,8 +19474,9 @@ function wireWischRaus(viewId, raus){
     if(e.pointerType === 'mouse' && e.button === 0) ab(e.clientX, e.clientY, e.target);
   });
   el.addEventListener('pointermove', e => { if(e.pointerType === 'mouse') zug(e.clientX, e.clientY, null); });
-  el.addEventListener('pointerup', () => los());
-  el.addEventListener('pointercancel', () => los());
+  /* Nur fuer die Maus: der Finger hat oben seine eigenen Ereignisse. */
+  el.addEventListener('pointerup', e => { if(e.pointerType === 'mouse') los(); });
+  el.addEventListener('pointercancel', e => { if(e.pointerType === 'mouse') los(); });
 }
 /* ─── Das Schloss auf der Dienstzeiten-Seite ──────────────────────
    Verschlossen: alles zu sehen, nichts zu treffen, und die Leiste mit
@@ -19476,7 +19490,7 @@ function hrSchloss(auf){
   /* Speichern bleibt, solange etwas Ungesichertes da ist — auch wenn man
      wieder zusperrt. Sonst kam die Leiste unten zurueck, und ein Tipp
      darauf liess die Aenderung still fallen (Marco, 02.11.2026). */
-  const offen = _hrAuf || !!(DRAFT && ME && !schedGleich(ME.sched, DRAFT));
+  const offen = _hrAuf || hrGeaendert();
   $('#hr-nav').classList.toggle('hide', !offen);
   /* Dann weicht die Leiste unten, sonst laege sie ueber Speichern. */
   document.body.classList.toggle('hrmodus', offen);
@@ -19499,8 +19513,9 @@ $('#hr-sperre').addEventListener('click', e => {
 });
 $('#hr-back').addEventListener('click', () => hoursRaus());
 
+function hrGeaendert(){ return !!(DRAFT && ME && !schedGleich(ME.sched, DRAFT)); }
 function hoursRaus(){
-  if(!DRAFT || schedGleich(ME.sched, DRAFT)){
+  if(!hrGeaendert()){
     DRAFT = null; go('v-cal'); zurueckInsMenu(); return;
   }
   hrBarAuf();
@@ -19521,7 +19536,7 @@ $('#hrbar').addEventListener('click', e => { if(e.target.closest('[data-hrzu]'))
 $('#hrbar-ja').addEventListener('click', () => {
   hrBarZu(); DRAFT = null; go('v-cal'); zurueckInsMenu();
 });
-wireWischRaus('v-hours', hoursRaus);
+wireWischRaus('v-hours', hoursRaus, hrGeaendert);
 
 /* ─── Die Leiste mit der Frage ───────────────────────────────── */
 const SAB_UHR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '

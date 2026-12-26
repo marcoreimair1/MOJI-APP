@@ -335,9 +335,47 @@ window.__WEITER = function(){
 
   /* Hinauswischen fragt nur, wenn sich etwas geaendert hat. */
   ok('Geaendert heisst fragen',       !schedGleich(ME.sched, DRAFT));
-  hoursRaus();
+  /* 26.12.2026: gezogen wie mit dem Finger, ganz vom linken Rand. */
+  function finger(el, art, x, y){
+    var e = new window.Event(art, { bubbles:true, cancelable:true });
+    e.touches = art === 'touchend' ? [] : [{ clientX:x, clientY:y }];
+    el.dispatchEvent(e);
+    return e;
+  }
+  function fingerZug(el, von, bis, y1){
+    finger(el, 'touchstart', von, 300);
+    finger(el, 'touchmove', von + (bis > von ? 12 : -12), 300 + (y1 || 0) / 4);
+    var e = finger(el, 'touchmove', bis, 300 + (y1 || 0));
+    var unterwegs = el.style.transform;
+    finger(el, 'touchend');
+    return { haelt: e.defaultPrevented, unterwegs: unterwegs };
+  }
+  var hv = document.getElementById('v-hours'), hvAn = hv.classList.contains('on');
+  hv.classList.add('on');
+  var hz = fingerZug(hv, 1, 300);
+  ok('Die Seite haengt am Finger',    hz.unterwegs === 'translateX(299px)' && hz.haelt, hz.unterwegs);
+  ok('Geaendert bleibt sie beim Wischen da', hv.style.transform === '', hv.style.transform);
   ok('Die Rueckfrage kommt',          document.getElementById('hrbar').classList.contains('on'));
+  hv.classList.toggle('on', hvAn);
+
+  /* Derselbe Baustein auf einer eigenen Flaeche, ohne die App zu bewegen. */
+  var probe = document.createElement('section'), probeRaus = 0;
+  probe.id = 'wischprobe'; probe.className = 'on';
+  probe.innerHTML = '<div class="rad"><i></i></div>';
+  document.body.appendChild(probe);
+  wireWischRaus('wischprobe', function(){ probeRaus++; });
+  fingerZug(probe, 1, 300);
+  ok('Unveraendert gleitet sie hinaus', probe.style.transform === 'translateX(100%)', probe.style.transform);
+  probe.style.transform = '';
+  fingerZug(probe, 300, 1);
+  ok('Nach links fuehrt nichts hinaus', probe.style.transform === '');
+  fingerZug(probe, 1, 20, 200);
+  ok('Senkrecht bleibt Rollen',       probe.style.transform === '');
+  fingerZug(probe.querySelector('.rad i'), 1, 300);
+  ok('Auf dem Rad zieht das Rad',     probe.style.transform === '');
+  probe.remove();
   ok('Und nennt das Verwerfen',       /verwerfen/i.test(document.getElementById('hrbar').textContent));
+  ok('Ohne auf einen Knopf zu zeigen, der woanders sitzt', !/oben/i.test(document.getElementById('hrbar').textContent));
   document.querySelector('#hrbar [data-hrzu]').click();
 
   /* ── Das Schloss ──
@@ -1362,7 +1400,13 @@ setTimeout(() => {
    /* Das meint die zwei Schloesser im alten Formular, nicht das eine,
       das seit 14.09.2026 die ganze Seite sperrt. */
    ['Kein schlossHtml aus dem alten Formular', !/function schlossHtml\(/.test(roh)],
-   ['Hinauswischen ist verdrahtet',        /wireWischRaus\('v-hours', hoursRaus\)/],
+   ['Hinauswischen ist verdrahtet',        /wireWischRaus\('v-hours', hoursRaus, hrGeaendert\)/],
+   /* 26.12.2026: Beide Seiten begannen neben dem Bildschirmrand, der
+      Wisch vom Rand her traf ins Leere. Und Chrome brach ihn ab. */
+   ['Bis an den Rand, und seitlich zieht der Finger',
+    roh.includes('#v-hours, #v-firma{ margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); touch-action:pan-y }')],
+   ['Der Abstand sitzt innen',             roh.includes('#v-hours{ padding-left:var(--u-rand); padding-right:var(--u-rand) }')
+    && roh.includes('#v-firma{ padding-left:calc(50vw - 50%); padding-right:calc(50vw - 50%) }')],
    ['Die Raeder ziehen nur senkrecht',     /\.rad-roll\{[\s\S]{0,200}touch-action:pan-y/],
    /* Die Seite bringt ihre eigene Kopfzeile mit — dann darf die der App
       dort nicht auch noch stehen. */

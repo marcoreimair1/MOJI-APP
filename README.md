@@ -342,7 +342,15 @@ Feinjustierung. Das neue ist eines für die ganze Seite.
 **Hinauswischen** geht wie im Profilmenü: nach rechts ziehen führt zurück (`wireWischRaus()`).
 Wer dabei etwas geändert hat, wird gefragt — *Änderungen verwerfen?* mit *Behalten* und
 *Verwerfen* —, denn ein Wisch darf keine Arbeit wegwerfen. Die Räder sind von der Geste
-ausgenommen, die ziehen selbst.
+ausgenommen, die ziehen selbst. Wird gefragt, federt die Seite zurück, statt ganz hinauszugleiten
+und einen Augenblick später wieder dazustehen (`hrGeaendert()` als drittes Argument).
+
+> **Vom Bildschirmrand ging es nicht, behoben am 26. Dezember 2026.** *Dienstzeiten* begann 14 px
+> neben dem Rand, *Meine Firma* 20 px. Wer wie am iPhone üblich ganz außen ansetzt, traf den
+> leeren Streifen daneben (`.wrap`), und nichts geschah. In Chrome mit Fingerbedienung brach der
+> Browser den Zug auf beiden Seiten überall ab, weil `touch-action:pan-y` fehlte. Jetzt reichen
+> beide bis an den Rand und halten den Abstand **innen**. Neue Seiten außerhalb des Menüs, die
+> `wireWischRaus()` benutzen, brauchen beides.
 
 Was der gemeinsame Baustein ist: `zeitBlock(cfg, aendert)` baut einen ganzen Tag (zwei
 Abschnitte plus Summe) und hängt an nichts außer dem übergebenen `cfg`. Funnel und Profilmenü
@@ -3988,6 +3996,9 @@ Gedächtnis des Projekts, zusammen mit den Kommentaren im Code.
   freigestellt — ohne Kachel, ohne Hintergrund. Einzelheiten in [Abschnitt 3](#3--rechnen),
   Unterabschnitt *Das Osterei*. Geprüft mit 35 jsdom-Testfällen und im Browser in beiden
   Fassungen angesehen
+- **Zurückwischen vom Rand** (26. Dezember 2026): *Dienstzeiten* und *Meine Firma* reichen bis an den
+  Bildschirmrand, der Wisch zurück greift jetzt auch ganz außen und in Chrome. Mit ungesicherten
+  Änderungen federt die Seite zurück und fragt. 2510 Prüfungen in 18 Reihen
 - **Karte, Zeit & Urlaub, Urlaubsanspruch** (26. Dezember 2026): Der Ausweis dreht sich zur Karte auf und
   wieder zurück, statt durch alle Karten zu fahren, und das Menü baut sich danach nicht mehr neu auf. Beide
   Urlaubsseiten haben Übersicht, Zeilen und MOJI wie die Dienstzeiten. Nebenbei: Das Urlaubsrad stellt genau
